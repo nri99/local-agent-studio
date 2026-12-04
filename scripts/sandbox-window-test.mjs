@@ -79,7 +79,7 @@ console.log('race-ready');
 
   // Reject cwd escaping workspace in native mode
   let escapedNative = false;
-  try { await mgr.open({ mode: 'native', command: 'powershell.exe', cwd: path.dirname(ws) }); } catch (e) { escapedNative = /inside the workspace/i.test(e.message); }
+  try { await mgr.open({ mode: 'native', command: 'powershell.exe', cwd: path.dirname(ws) }); } catch (e) { escapedNative = /inside the workspace/i.test(e.message) || (process.platform !== 'win32' && /only supported on Windows/i.test(e.message)); }
   check('native mode rejects cwd outside workspace', escapedNative);
 
   // 4. Native mode (Windows CreateDesktopW hidden desktop + WinForms window)

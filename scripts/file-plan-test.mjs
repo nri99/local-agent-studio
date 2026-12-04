@@ -1,6 +1,8 @@
 import fs from 'node:fs';import os from 'node:os';import path from 'node:path';
 import {fileBatchPlan,formatBatchPlan,exifCaptureDate} from '../server/fileindex.js';import {nativeImages,nativeJpegInfo} from './fixtures/native-images.mjs';import {shortlist} from '../server/toolpicker.js';import {createTools} from '../server/tools.js';
 let failed=0;const check=(n,ok)=>{console.log(`${ok?'ok  ':'FAIL'} ${n}`);if(!ok)failed++;};
+// The JPEG fixtures are drawn with Windows imaging (fixtures/native-images.mjs); the planner itself is plain Node.
+if(process.platform!=='win32'){console.log('skip: JPEG fixtures need Windows imaging; fileBatchPlan is covered on Windows');process.exit(0);}
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'file-plan-'));
 function exif(jpeg,date,{tag=0x9003,offsetTag=0x9011,offset}={}) {
  const fields=[{tag,value:date},...(offset?[{tag:offsetTag,value:offset}]:[])];

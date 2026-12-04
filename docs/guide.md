@@ -10,7 +10,7 @@ screenshots too. Everything runs on your machine.
 
 ## Run
 
-Double-click `start.bat`, or:
+Windows: double-click `start.bat`. Linux: `./start.sh`. Or on either:
 
 ```
 npm start            # http://localhost:4777
@@ -21,8 +21,12 @@ llama.cpp Vulkan engine. `npm run setup-engine` updates llama.cpp later.
 
 ### Getting started (new users)
 
-- **Needs:** Windows 10/11 (the launcher scripts and some PC tools are Windows-only), Node.js 20+,
-  and a GPU with ~8 GB VRAM for the default local model (smaller models work on less).
+- **Needs:** Windows 10/11 or Linux (x64 or arm64), Node.js 20+, and a GPU with ~8 GB VRAM for the
+  default local model (smaller models work on less; with no GPU it runs on the CPU at a smaller context).
+  `npm run setup` fetches the matching llama.cpp Vulkan build on both. The desktop-control tools (Windows UI
+  automation) and a few PC tools (disk walk, Windows OCR) are Windows-only and are left out on Linux. On
+  Linux, saved API keys are AES-256-GCM encrypted with a master key kept in the system keyring
+  (`secret-tool`), or in `~/.config/agent-studio/master.key` (owner-only) when there is no keyring.
 - **Model:** put a GGUF model (for example a Qwen 9B instruct quant) in `models/`, then pick it in
   Settings → Engines and models. See "Engines and models" below.
 - **First sign-in:** on first start a random password is written to `data/initial-password.txt`.
@@ -32,8 +36,9 @@ llama.cpp Vulkan engine. `npm run setup-engine` updates llama.cpp later.
   them on in Settings, and cloud providers get data only after you allow each one.
 - **Optional:** Settings → Cloud models (your own API keys, stored encrypted), Sign in with ChatGPT,
   `backupDir` for backups, `publicHosts` + Cloudflare Access for remote use (see "Login and remote access").
-- **Run at logon (optional):** create a scheduled task that runs `run-forever.ps1`; it restarts the
-  server if it stops.
+- **Run at logon (optional):** on Windows, create a scheduled task that runs `run-forever.ps1`; it restarts
+  the server if it stops. On Linux, a systemd user service works the same way (`ExecStart=/path/to/start.sh`,
+  `Restart=always`, then `systemctl --user enable --now`). Releases and the autopilot are Windows-only for now.
 - Paths, cities and names in tests and comments are examples.
 - License: MIT (see `LICENSE`).
 
@@ -153,8 +158,8 @@ themselves. In testing, this turned broken workbooks into correct ones for both 
 ### The model can't reach the internet
 
 A model file (`.gguf`) is only weights: it runs no code of its own and has no network access. It is
-run by llama.cpp (open source, ggml-org; `npm run setup-engine` downloads the official Windows
-Vulkan build from its GitHub releases), started with `--host 127.0.0.1` so only this PC can talk to
+run by llama.cpp (open source, ggml-org; `npm run setup-engine` downloads the official Vulkan build
+for Windows or Linux from its GitHub releases), started with `--host 127.0.0.1` so only this PC can talk to
 it. On this PC a Windows Firewall rule also blocks all outbound traffic from
 `engine\llama.cpp\llama-server.exe` (added 2026-10-12; agents still work, since loopback traffic
 isn't filtered). On a new PC, in an administrator PowerShell:

@@ -407,7 +407,7 @@ export async function endProfileProcesses(dir, run = execFileAsync) {
       const { stdout } = await run('powershell', ['-NoProfile', '-Command', ps], { env: { ...process.env, AS_PROFILE_DIR: target }, windowsHide: true, timeout: 20000 });
       return Number(String(stdout).trim()) || 0;
     }
-    await run('pkill', ['-f', `--user-data-dir=${target}`], { timeout: 10000 }).catch(() => {});
+    await run('pkill', ['-f', `--user-data-dir=${target}`], { env: { ...process.env, AS_PROFILE_DIR: target }, timeout: 10000 }).catch(() => {});
     return 1;
   } catch { return 0; }
 }

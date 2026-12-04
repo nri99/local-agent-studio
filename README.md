@@ -95,11 +95,12 @@ More detail: [docs/architecture.md](docs/architecture.md).
 
 ## Getting started
 
-You need Windows 10/11, Node.js 20+ and a GPU with about 8 GB of VRAM.
+Runs on **Windows 10/11 and Linux** (x64 or arm64). You need Node.js 20+ and, for the default model, a GPU with about
+8 GB of VRAM. Vulkan works on AMD, NVIDIA and Intel. Without a GPU it runs on the CPU at a smaller context.
 
 ```
 npm install && npm run setup   # downloads Chromium and the llama.cpp engine
-npm start                      # http://localhost:4777
+npm start                      # http://localhost:4777 (or start.bat on Windows, ./start.sh on Linux)
 ```
 
 1. Put a GGUF model in `models/` and choose it in Settings → Engines and models.
@@ -112,7 +113,8 @@ npm start                      # http://localhost:4777
 ## Tech
 
 Node.js (ES modules, Express), a plain HTML/JS web UI, llama.cpp (Vulkan), Playwright and Patchright
-(Chromium), WebSockets, and Windows DPAPI.
+(Chromium), WebSockets. Keys are encrypted with Windows DPAPI on Windows and with AES-256-GCM and the system
+keyring on Linux.
 
 ## License
 

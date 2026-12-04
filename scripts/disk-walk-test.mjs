@@ -3,6 +3,8 @@ import fs from 'node:fs';import os from 'node:os';import path from 'node:path';
 import {execFile} from 'node:child_process';import {promisify} from 'node:util';import {gzipSync} from 'node:zlib';
 import {diskUsage,formatDiskUsage} from '../server/fileindex.js';
 let failed=0;const check=(n,ok)=>{console.log(`${ok?'ok  ':'FAIL'} ${n}`);if(!ok)failed++;};
+// The native folder walk is Windows-only (PowerShell + Win32 allocation sizes); elsewhere diskUsage says so.
+if(process.platform!=='win32'){console.log('skip: the native disk walk is Windows-only');process.exit(0);}
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'walk-'));
 const root=path.join(tmp,'fixture'),drives=[{root:path.parse(root).root,type:'fixed',size:1e10,used:8e9,free:2e9}];
 try {

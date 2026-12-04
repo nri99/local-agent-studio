@@ -18,7 +18,9 @@ const EXPECTED = [
 const agent = { id: 'tool-list-test', name: 'tool-list-test', role: 'general', workspace: '.', browser: null, messages: [], extraTools: [], currentRequest: () => '', recordFileChange: () => {}, setActivity: () => {}, askUser: async () => '', hub: { broadcast: () => {} } };
 const tools = createTools(agent);
 const names = Object.keys(tools);
-check(`all ${EXPECTED.length} tools are offered, in the same order`, JSON.stringify(names) === JSON.stringify(EXPECTED), `\n  missing: ${EXPECTED.filter((n) => !names.includes(n))}\n  extra: ${names.filter((n) => !EXPECTED.includes(n))}`);
+// Linux/macOS leave out the Windows desktop-control tools (2026-12-04).
+const OFFERED = process.platform === 'win32' ? EXPECTED : EXPECTED.filter((n) => !n.startsWith('desktop_'));
+check(`all ${OFFERED.length} tools are offered, in the same order`, JSON.stringify(names) === JSON.stringify(OFFERED), `\n  missing: ${OFFERED.filter((n) => !names.includes(n))}\n  extra: ${names.filter((n) => !OFFERED.includes(n))}`);
 check('TOOL_ORDER is that order', JSON.stringify(TOOL_ORDER) === JSON.stringify(EXPECTED));
 check('every tool has its schema (named for it, with a description) and run', names.every((n) => tools[n]?.schema?.function?.name === n && String(tools[n].schema.function.description || '').length > 20 && typeof tools[n].run === 'function'));
 // Each area file makes its own tools, none twice (a repeated name would silently replace another area's tool).

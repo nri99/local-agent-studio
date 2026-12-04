@@ -545,6 +545,8 @@ async function isBinary(file) {
 const APP_DATA = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'data');
 export function isSecretPath(abs) {
   const rel = path.relative(APP_DATA, path.resolve(abs));
+  // The master key that encrypts saved keys on Linux/macOS (chatgpt.js) lives outside data/.
+  if (/[\\/]\.config[\\/]agent-studio[\\/]master\.key$/i.test(path.resolve(abs))) return true;
   return !rel.startsWith('..') && !path.isAbsolute(rel) && /^(browser-state|agent-profile|auth\.json|sessions\.json|initial-password\.txt|email\.json|push\.json|chatgpt-auth\.dat(?:\.tmp)?|cloud-keys\.dat(?:\.tmp)?|transactions\.json|finance\.json)(?=$|[\\/])/i.test(rel);
 }
 // Commands and code that mention any of these always ask the user, even with auto-approve: Agent
@@ -559,6 +561,7 @@ const SECRET_MENTION = new RegExp([
   '\\.\\.[\\\\/]+(\\.\\.[\\\\/]+)*data\\b',
   'Login Data|Web Data|[\\\\/]Network[\\\\/]+Cookies|Local State|logins\\.json|key4\\.db|cookies\\.sqlite',
   '\\bcmdkey\\b|\\bvaultcmd\\b|CredentialManager|Get-StoredCredential|keymgr|\\bdpapi\\b|ProtectedData',
+  'master\\.key|secret-tool|\\bkeyring\\b|gnome-keyring|kwallet|Library[\\\\/]+Keychains|\\bsecurity\\s+find-(generic|internet)-password',
 ].join('|'), 'i');
 
 async function* walk(dir, depth = 0) {
@@ -735,6 +738,8 @@ export const TOOL_ORDER = [
 ];
 
 // Each area file's tools as it made them (scripts/tool-list-test.mjs checks none is made twice or lost).
+// Windows UI automation (desktop.js): left out of the list on Linux/macOS.
+export const WINDOWS_ONLY_TOOLS = new Set(['desktop_windows', 'desktop_read', 'desktop_click', 'desktop_type', 'desktop_keys', 'desktop_launch', 'desktop_look']);
 export const toolsByArea = (agent) => createToolList(agent, { byArea: true });
 function createToolList(agent, { byArea = false } = {}) {
   const resolve = (p) => {
@@ -993,5 +998,6 @@ Note: this file is OUTSIDE your workspace folder (${agent.workspace}). Files for
     if (orig) made[n] = { ...orig, async run(...a) { const { financeBlock } = await import('./finance.js'); return financeBlock(agent?.model) || orig.run.apply(orig, a); } };
   }
   // The order the model sees them in, as before the move.
-  return Object.fromEntries(TOOL_ORDER.map((n) => [n, made[n]]));
+  // Desktop control is Windows UI automation: on Linux/macOS those tools are left out (2026-12-04).
+  return Object.fromEntries(TOOL_ORDER.map((n) => [n, made[n]]).filter(([n, t]) => t && (process.platform === 'win32' || !WINDOWS_ONLY_TOOLS.has(n))));
 }

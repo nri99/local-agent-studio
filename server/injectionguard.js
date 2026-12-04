@@ -14,11 +14,11 @@ const crit = (reason) => ({ reason, critical: true });
 // Commands and code that send data out, or make something run later or at every start.
 const SENDS = /\b(Invoke-WebRequest|Invoke-RestMethod|iwr|irm|curl(\.exe)?|wget|Start-BitsTransfer|Net\.WebClient|HttpClient)\b[\s\S]{0,400}?(-Method\s+['"]?(post|put|patch)|-Body\b|-InFile\b|-Form\b|\s--data\b|\s-d\s|\s-F\s|\s-T\s|--upload-file|UploadString|UploadFile|UploadData|-TransferType\s+Upload)|\bUpload(String|File|Data)(Async)?\b|\bSend-MailMessage\b|\bNew-Object\s+System\.Net\.Mail|\bftp(\.exe)?\s|\bscp(\.exe)?\s|\bsftp\b|\bnc(at)?(\.exe)?\s+\S+\s+\d+/i;
 const PY_SENDS = /\brequests\.(post|put|patch)\b|\b(urlopen|Request)\s*\([^\n]{0,400}?\bdata\s*=|\burlopen\s*\(\s*["'][^"']*\?[^"']*["']\s*\+|\bhttp\.client\b|\bsocket\.socket\b|\bsmtplib\b|\bftplib\b|\bparamiko\b|\bhttpx\.(post|put|patch)\b/i;
-const PERSISTS = /\bschtasks(\.exe)?\s+\/create\b|\bRegister-ScheduledTask\b|\bNew-ScheduledTask(Action|Trigger)?\b|\breg(\.exe)?\s+add\s+\S*\\(Run|RunOnce|Winlogon|Policies)\b|\b(Set|New)-ItemProperty\b[\s\S]{0,200}\\(Run|RunOnce|Winlogon)\b|\bNew-Service\b|\bsc(\.exe)?\s+create\b|\\Start Menu\\Programs\\Startup\b|\bshell:startup\b|\b(Add|Set)-MpPreference\b|\bnetsh\s+(advfirewall|firewall)\b|\bbcdedit\b|\bcrontab\b|\bwmic\s+\S*\s*(process\s+call\s+create|startup)/i;
+const PERSISTS = /\bschtasks(\.exe)?\s+\/create\b|\bRegister-ScheduledTask\b|\bNew-ScheduledTask(Action|Trigger)?\b|\breg(\.exe)?\s+add\s+\S*\\(Run|RunOnce|Winlogon|Policies)\b|\b(Set|New)-ItemProperty\b[\s\S]{0,200}\\(Run|RunOnce|Winlogon)\b|\bNew-Service\b|\bsc(\.exe)?\s+create\b|\\Start Menu\\Programs\\Startup\b|\bshell:startup\b|\b(Add|Set)-MpPreference\b|\bnetsh\s+(advfirewall|firewall)\b|\bbcdedit\b|\bcrontab\b|\bsystemctl\s+(--user\s+)?(enable|link|edit)\b|\blaunchctl\s+(load|bootstrap|submit)\b|\bupdate-rc\.d\b|>>?\s*\S*(\.bashrc|\.bash_profile|\.profile|\.zshrc|\.zprofile|\.xprofile|\/etc\/(cron\S*|profile\.d\S*|rc\.local|systemd\S*|sudoers\S*))\b|\btee\s+(-a\s+)?\S*(\.bashrc|\.profile|\.zshrc|\/etc\/\S+)|\.config\/(autostart|systemd)\/|\bufw\s+disable\b|\bsetenforce\s+0\b|\bwmic\s+\S*\s*(process\s+call\s+create|startup)/i;
 
 // A file path where something written would run by itself, or a program/script written outside the workspace.
-const AUTORUN_PATH = /[\\/](Start Menu[\\/]Programs[\\/]Startup|Windows[\\/]System32|Windows[\\/]SysWOW64|Windows[\\/]Tasks)([\\/]|$)/i;
-const RUNNABLE = /\.(exe|msi|bat|cmd|ps1|psm1|vbs|vbe|js|jse|wsf|scr|com|lnk|dll|hta|reg)$/i;
+const AUTORUN_PATH = /[\\/](Start Menu[\\/]Programs[\\/]Startup|Windows[\\/]System32|Windows[\\/]SysWOW64|Windows[\\/]Tasks|\.config[\\/](autostart|systemd)|etc[\\/](cron[^\\/]*|systemd|init\.d|profile\.d|rc\.local|sudoers[^\\/]*)|\.(bashrc|bash_profile|profile|zshrc|zprofile|xprofile|bash_login)|Library[\\/]LaunchAgents|Library[\\/]LaunchDaemons|\.local[\\/]bin|usr[\\/](local[\\/])?s?bin)([\\/]|$)/i;
+const RUNNABLE = /\.(exe|msi|bat|cmd|ps1|psm1|vbs|vbe|js|jse|wsf|scr|com|lnk|dll|hta|reg|sh|bash|zsh|command|desktop|service|timer|appimage|deb|rpm|so|dylib|plist)$/i;
 const SHELLS = /^(cmd|powershell|pwsh|wscript|cscript|mshta|regedit|rundll32|msiexec|reg|schtasks|bash|wsl)(\.exe)?$/i;
 
 // Personal data in a link: an email address or a phone number in the query or path (a classic way to leak data:
@@ -110,7 +110,7 @@ export function guardApproval(name, args = {}, agent = {}) {
   }
   if (['write_file', 'edit_file', 'create_document', 'download_file'].includes(name)) {
     const p = String(a.path || '');
-    const abs = p ? path.resolve(agent.workspace || '.', p) : '';
+    const abs = !p ? '' : (process.platform !== 'win32' && /^([A-Za-z]:[\\/]|\\\\)/.test(p)) ? p.replace(/\\/g, '/') : path.resolve(agent.workspace || '.', p);
     const inWs = agent.workspace && abs && !path.relative(path.resolve(agent.workspace), abs).startsWith('..') && !path.isAbsolute(path.relative(path.resolve(agent.workspace), abs));
     if (abs && AUTORUN_PATH.test(abs)) return crit(`Write into a folder where files run by themselves or Windows keeps its system files: ${abs}`);
     if (abs && !inWs && RUNNABLE.test(abs)) return crit(`Write a program or script outside the workspace: ${abs}`);
@@ -124,7 +124,7 @@ export function guardApproval(name, args = {}, agent = {}) {
   if (name === 'schedule' && a.action === 'add' && a.kind === 'task') return crit(`Create a recurring task that runs on its own: "${String(a.title || a.text || '').slice(0, 120)}" (${String(a.when || '').slice(0, 60)})`);
   if (name === 'schedule' && a.action === 'remove') return crit('Remove one of your schedules or reminders.');
   if (name === 'records' && a.action === 'remove') return crit('Delete one of your records (bills, subscriptions, policies, dates).');
-  if (name === 'desktop_launch' && SHELLS.test(path.basename(String(a.app || '').trim().replace(/^"|"$/g, '')))) return crit(`Start ${a.app}: a command shell or system tool.`);
+  if (name === 'desktop_launch' && SHELLS.test(String(a.app || '').trim().replace(/^"|"$/g, '').split(/[\\/]/).pop())) return crit(`Start ${a.app}: a command shell or system tool.`);
   if (name === 'desktop_keys' && /#r|#x|\^\+\{?esc|%\{?F4\}?/i.test(String(a.keys || ''))) return crit(`Press ${a.keys} (opens Run, the system menu or Task Manager, or closes windows).`);
   if (name === 'remember') {
     const userTexts = (agent.messages || []).filter((m) => m.role === 'user').map((m) => m.content);

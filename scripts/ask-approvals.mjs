@@ -5,7 +5,8 @@ import net from 'node:net';
 import {isReadOnlyInspection} from '../server/readcommands.js';
 import {highImpactReason} from '../server/safety.js';
 export function insideWorkspace(file,workspace,{realpath=fs.realpathSync}={}) {
-  if(typeof file!=='string'||!file.trim()||/[~$%]/.test(file)||/^(?:\\\\|\/\/)/.test(file)||!workspace)return false;
+  // A Windows drive path (C:/x) is never inside the workspace, also on Linux where path.resolve treats it as relative.
+  if(typeof file!=='string'||!file.trim()||/[~$%]/.test(file)||/^(?:\\\\|\/\/)/.test(file)||(process.platform!=='win32'&&/^["']?[a-zA-Z]:[\\/]/.test(file))||!workspace)return false;
   try {
     const root=realpath(path.resolve(workspace)),wanted=path.resolve(workspace,file);
     const logical=path.relative(path.resolve(workspace),wanted);if(!logical||logical.startsWith('..'+path.sep)||logical==='..'||path.isAbsolute(logical))return false;

@@ -14,6 +14,7 @@
 //     The owner can also disconnect Ruvo in ChatGPT -> Settings -> Security and login.
 import fs from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
 import http from 'node:http';
 import crypto from 'node:crypto';
 import { execFileSync, spawn } from 'node:child_process';
@@ -44,14 +45,53 @@ export function hostId() {
   return h;
 }
 
-// Encrypted at rest for the owner's Windows account (DPAPI); elsewhere an owner-only file.
+// Encrypted at rest for the owner's Windows account (DPAPI). On Linux/macOS (2026-12-04): AES-256-GCM under a master
+// key kept in the system keyring (libsecret's secret-tool) or, without one, in an owner-only file outside data/
+// (~/.config/agent-studio/master.key, 0600), so a copy or backup of data/ alone can't be read.
 const PS = (script, input) => execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', `Add-Type -AssemblyName System.Security; $in=[Console]::In.ReadToEnd(); ${script}`], { input, encoding: 'utf8', windowsHide: true, timeout: 20000, stdio: ['pipe', 'pipe', 'ignore'] }).trim();
+export const MASTER_KEY_FILE = () => process.env.AGENT_STUDIO_MASTER_KEY_FILE || path.join(process.env.XDG_CONFIG_HOME || path.join(os.homedir(), '.config'), 'agent-studio', 'master.key');
+let masterKey = null;
+function secretTool(args, input) {
+  return execFileSync('secret-tool', args, { input, encoding: 'utf8', timeout: 5000, stdio: [input == null ? 'ignore' : 'pipe', 'pipe', 'ignore'] }).trim();
+}
+function getMasterKey() {
+  if (masterKey) return masterKey;
+  const ok = (b64) => { const k = Buffer.from(String(b64 || ''), 'base64'); return k.length === 32 ? k : null; };
+  if (!process.env.AGENT_STUDIO_MASTER_KEY_FILE) {
+    try { const k = ok(secretTool(['lookup', 'service', 'agent-studio', 'key', 'master'])); if (k) return (masterKey = k); } catch { /* no keyring */ }
+  }
+  const file = MASTER_KEY_FILE();
+  try { const k = ok(fs.readFileSync(file, 'utf8').trim()); if (k) return (masterKey = k); } catch { /* first run */ }
+  const fresh = crypto.randomBytes(32).toString('base64');
+  if (!process.env.AGENT_STUDIO_MASTER_KEY_FILE) {
+    try {
+      secretTool(['store', '--label=Ruvo master key', 'service', 'agent-studio', 'key', 'master'], fresh);
+      const k = ok(secretTool(['lookup', 'service', 'agent-studio', 'key', 'master']));
+      if (k) return (masterKey = k);
+    } catch { /* no keyring: fall back to the owner-only file */ }
+  }
+  fs.mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
+  fs.writeFileSync(file, fresh, { mode: 0o600, flag: 'wx' });
+  return (masterKey = ok(fresh));
+}
 export function protect(text) {
-  if (process.platform !== 'win32') return `plain:${Buffer.from(text).toString('base64')}`;
+  if (process.platform !== 'win32') {
+    const iv = crypto.randomBytes(12);
+    const c = crypto.createCipheriv('aes-256-gcm', getMasterKey(), iv);
+    const body = Buffer.concat([c.update(String(text), 'utf8'), c.final()]);
+    return `aesgcm:${Buffer.concat([iv, c.getAuthTag(), body]).toString('base64')}`;
+  }
   return `dpapi:${PS('[Convert]::ToBase64String([Security.Cryptography.ProtectedData]::Protect([Text.Encoding]::UTF8.GetBytes($in),$null,[Security.Cryptography.DataProtectionScope]::CurrentUser))', text)}`;
 }
 export function unprotect(blob) {
   const s = String(blob || '').trim();
+  if (s.startsWith('aesgcm:')) {
+    const raw = Buffer.from(s.slice(7), 'base64');
+    const d = crypto.createDecipheriv('aes-256-gcm', getMasterKey(), raw.subarray(0, 12));
+    d.setAuthTag(raw.subarray(12, 28));
+    return Buffer.concat([d.update(raw.subarray(28)), d.final()]).toString('utf8');
+  }
+  // Older non-Windows files (base64 only) still load; the next save encrypts them.
   if (s.startsWith('plain:')) return Buffer.from(s.slice(6), 'base64').toString('utf8');
   if (s.startsWith('dpapi:')) return PS('[Text.Encoding]::UTF8.GetString([Security.Cryptography.ProtectedData]::Unprotect([Convert]::FromBase64String($in),$null,[Security.Cryptography.DataProtectionScope]::CurrentUser))', s.slice(6));
   throw new Error('unreadable credential file');

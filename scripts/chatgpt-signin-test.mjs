@@ -9,6 +9,7 @@ import crypto from 'node:crypto';
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'chatgpt-'));
 process.env.AGENT_STUDIO_CLOUD_KEYS_FILE = path.join(os.tmpdir(), `cloud-keys-test-${process.pid}.dat`); // never the owner's real keys
 process.env.AGENT_STUDIO_CHATGPT_AUTH_FILE = path.join(tmp, 'chatgpt-auth.dat');
+process.env.AGENT_STUDIO_MASTER_KEY_FILE = path.join(tmp, 'master.key'); // Linux/macOS: never the real one
 process.env.AGENT_STUDIO_CHATGPT_HOST_FILE = path.join(tmp, 'chatgpt-host.json');
 process.env.AGENT_STUDIO_SETTINGS_FILE = path.join(tmp, 'settings.json');
 process.env.AGENT_STUDIO_CLOUD_CONSENT_FILE = path.join(tmp, 'cloud-consent.json');
@@ -84,7 +85,7 @@ const exch = calls.find((c) => c.url.endsWith('/oauth/token'));
 const ef = new URLSearchParams(exch.body);
 check('the code exchange uses the issued client id, the PKCE verifier, the same redirect and the resource; no secret', ef.get('grant_type') === 'authorization_code' && ef.get('client_id') === 'oaiapp_test1' && ef.get('code') === 'c2' && ef.get('code_verifier')?.length === 43 && ef.get('redirect_uri') === au2.searchParams.get('redirect_uri') && ef.get('resource') === 'https://api.openai.com/v1' && !ef.has('client_secret'));
 const onDisk = fs.readFileSync(process.env.AGENT_STUDIO_CHATGPT_AUTH_FILE, 'utf8');
-check('tokens are stored encrypted (no token text in the file)', !onDisk.includes('AT-1-secret') && !onDisk.includes('RT-1-secret') && /^(dpapi|plain):/.test(onDisk));
+check('tokens are stored encrypted (no token text in the file)', !onDisk.includes('AT-1-secret') && !onDisk.includes('RT-1-secret') && (process.platform === 'win32' ? /^dpapi:/ : /^aesgcm:/).test(onDisk));
 check('the status Settings shows has no token', !JSON.stringify(g.status()).includes('secret'));
 await finished; // the first attempt's onDone already fired
 

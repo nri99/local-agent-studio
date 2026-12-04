@@ -16,6 +16,11 @@ check('tokenFromCookie handles malformed percent-encoding without throwing', !co
 
 // 2. Read-only command classifier blocks Tee-Object file writes and dangerous git diff flags while preserving read-only commands.
 check('isReadOnlyCommand rejects Tee-Object', !isReadOnlyCommand('Get-Process | Tee-Object out.txt'));
+// Linux/macOS inspections (2026-12-04): reads pass, anything that writes or changes the system doesn't.
+for (const c of ['uname -sr', 'df -h', 'free -m', 'cat /etc/os-release', 'head -5 notes.md', 'grep foo notes.md | wc -l', 'ip addr', 'lsb_release -a', 'Get-Content notes-2026.md'])
+  check(`isReadOnlyCommand allows the read ${c}`, isReadOnlyCommand(c));
+for (const c of ['ip link set eth0 down', 'date -s 2020-01-01', 'sort -o out.txt in.txt', 'uniq in.txt out.txt', 'find . -delete', 'sed -i s/a/b/ x', 'tee x', './Remove-All.ps1', 'cat x | ./Invoke-Evil', 'Remove-Item x', 'cat /etc/os-release > x'])
+  check(`isReadOnlyCommand refuses ${c}`, !isReadOnlyCommand(c));
 check('isReadOnlyCommand rejects git --output, --ext-diff, --textconv, and -c',
   !isReadOnlyCommand('git diff --output pwn.txt')
   && !isReadOnlyCommand('git diff --ext-diff')

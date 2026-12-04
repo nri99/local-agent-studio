@@ -9,13 +9,17 @@ const READ_VERBS = new Set(['get', 'select', 'where', 'sort', 'measure', 'format
 const READ_CMDLETS = new Set(['out-string', 'out-null', 'out-host', 'write-output', 'write-host', 'foreach-object']);
 // Native programs and aliases that only read (some only with certain subcommands).
 const READ_PROGRAMS = {
-  dir: true, ls: true, gci: true, cat: true, type: true, gc: true, echo: true, pwd: true, cd: true, sl: true, gl: true, gps: true, ps: true, gsv: true, gal: true, gcm: true, select: true, where: true, sort: true, ft: true, fl: true, '%': true, '?': true,
+  dir: true, ls: true, gci: true, cat: true, type: true, gc: true, echo: true, pwd: true, cd: true, sl: true, gl: true, gps: true, ps: true, gsv: true, gal: true, gcm: true, select: true, where: true, sort: (a) => !/(^|\s)(-o|--output)\b/.test(a), ft: true, fl: true, '%': true, '?': true,
   whoami: true, hostname: true, ipconfig: (a) => !/\/(release|renew|flushdns|registerdns)/i.test(a), systeminfo: true, tasklist: true, netstat: true, nslookup: true, ping: true, tracert: true, pathping: true, findstr: true, 'where.exe': true, ver: true, tree: true, getmac: true, arp: (a) => !/-d|-s/i.test(a), route: (a) => /^\s*print\b/i.test(a), driverquery: true, wmic: (a) => !/\b(call|delete|create|set)\b/i.test(a),
   git: (a) => /^\s*(status|log|diff|show|branch|remote|rev-parse|ls-files|blame|describe|tag\s*$|config\s+--get)/i.test(a) && !/(^|\s)(--output(=|\s|$)|--ext-diff\b|--textconv\b|-c\s)/i.test(a),
   python: (a) => /^\s*(--version|-V)\s*$/.test(a), py: (a) => /^\s*(--version|-V)\s*$/.test(a), node: (a) => /^\s*(-v|--version)\s*$/.test(a),
   pip: (a) => /^\s*(list|show|freeze|--version)\b/i.test(a), npm: (a) => /^\s*(ls|list|view|outdated|-v|--version)\b/i.test(a),
   winget: (a) => /^\s*(list|search|show|--version)\b/i.test(a), choco: (a) => /^\s*(list|search|info|--version)\b/i.test(a),
   dotnet: (a) => /^\s*(--info|--version|--list-sdks|--list-runtimes)\b/i.test(a), nmap: false, wsl: (a) => /^\s*(-l|--list|--status)\b/i.test(a),
+  // Linux/macOS inspections (2026-12-04). Nothing that can write: no sort -o, uniq, tee, find (-exec/-delete), sed -i.
+  uname: true, lsb_release: true, uptime: true, free: true, df: true, nproc: true, lscpu: true, lsblk: true, id: true,
+  head: true, tail: true, wc: true, stat: true, file: true, which: true, grep: true, egrep: true, cut: true, du: true, ss: true, sw_vers: true,
+  date: (a) => !/(^|\s)(-s|--set)\b/.test(a), ip: (a) => /^\s*(-\w+\s+)*(a|addr|address|r|route|l|link)(\s+(show|list))?\s*$/i.test(a),
 };
 // Method calls allowed inside read-only commands (formatting values, not acting on objects).
 const SAFE_METHODS = /^(tostring|substring|trim|trimstart|trimend|split|replace|tolower|toupper|contains|startswith|endswith|padleft|padright|indexof|getvalue|round|floor|ceiling|abs|join|format|tostringfixed|getfiles|count|adddays|addhours|addminutes|addseconds|addmonths)$/i;
@@ -54,7 +58,8 @@ export function isReadOnlyCommand(command) {
   if (/::/.test(bare.replace(/\[math\]::\w+/gi, ''))) return false; // .NET static calls other than [math]
   for (const m of bare.matchAll(/\.(\w+)\s*\(/g)) if (!SAFE_METHODS.test(m[1])) return false;
   // Every Verb-Noun cmdlet anywhere (including inside { } blocks) must be read-only.
-  for (const m of bare.matchAll(/(?<![\w-])([A-Za-z]+)-([A-Za-z]+)\b/g)) {
+  // A hyphenated name inside a path or file name (/etc/os-release, notes-2026.md) is not a cmdlet.
+  for (const m of bare.matchAll(/(?<![\w./-])([A-Za-z]+)-([A-Za-z]+)\b(?![./])/g)) {
     const name = `${m[1]}-${m[2]}`.toLowerCase();
     if (READ_CMDLETS.has(name)) continue;
     if (!READ_VERBS.has(m[1].toLowerCase())) return false;

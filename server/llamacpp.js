@@ -327,8 +327,32 @@ async function deviceTotalMiB() {
   return totalMiB;
 }
 
-// Dedicated VRAM in use on the busiest GPU (Windows performance counters), in MiB.
+// Linux: AMD cards report VRAM in use in sysfs (bytes); NVIDIA through nvidia-smi (MiB). The busiest card counts.
+// AGENT_STUDIO_DRM_DIR points tests at a stand-in for /sys/class/drm.
+export function linuxDrmUsedMiB(dir = process.env.AGENT_STUDIO_DRM_DIR || '/sys/class/drm') {
+  let best = null;
+  let cards = [];
+  try { cards = fs.readdirSync(dir).filter((d) => /^card\d+$/.test(d)); } catch { return null; }
+  for (const c of cards) {
+    try { const b = Number(fs.readFileSync(path.join(dir, c, 'device', 'mem_info_vram_used'), 'utf8').trim()); if (b > 0) best = Math.max(best || 0, Math.round(b / 1048576)); } catch { /* not an AMD card */ }
+  }
+  return best;
+}
+function linuxUsedMiB() {
+  const drm = linuxDrmUsedMiB();
+  if (drm != null) return Promise.resolve(drm);
+  return new Promise((resolve) => {
+    const p = spawn('nvidia-smi', ['--query-gpu=memory.used', '--format=csv,noheader,nounits'], { stdio: ['ignore', 'pipe', 'ignore'] });
+    let out = '';
+    p.stdout.on('data', (d) => (out += d));
+    p.on('close', () => { const v = String(out).split(/\r?\n/).map(Number).filter((n) => Number.isFinite(n) && n > 0); resolve(v.length ? Math.max(...v) : null); });
+    p.on('error', () => resolve(null));
+  });
+}
+
+// Dedicated VRAM in use on the busiest GPU (Windows performance counters; sysfs or nvidia-smi on Linux), in MiB.
 function dedicatedUsedMiB() {
+  if (process.platform === 'linux') return linuxUsedMiB();
   if (process.platform !== 'win32') return Promise.resolve(null);
   return new Promise((resolve) => {
     const cmd = "(Get-Counter '\\GPU Adapter Memory(*)\\Dedicated Usage').CounterSamples | Measure-Object CookedValue -Maximum | ForEach-Object Maximum";
@@ -718,16 +742,26 @@ class LlamaServer {
     if (model.moe && total != null && model.size / 1048576 > total - VRAM_MARGIN_MIB - 1024) return this.fitMoe(model, vision);
     const max = Math.min(MAX_AUTO_CTX * this.slots, model.contextLength || Infinity);
     const sizes = [65536, 49152, 32768, 24576, 16384, 12288, 8192, 4096].filter((c) => c <= max && c / this.slots >= 2048);
+    // No GPU llama.cpp can use (a PC without one, WSL, a server): run on the CPU, and the largest context that fits in
+    // RAM wins (2026-12-04: on a GPU-less Linux box every load asked for 32K on the GPU and failed three times).
+    const cpuOnly = total == null;
     const attempts = [];
-    if (vision && MMPROJ_MODE !== 'off') {
+    if (vision && MMPROJ_MODE !== 'off' && !cpuOnly) {
       const gpuSizes = MMPROJ_MODE === 'on' ? sizes : sizes.filter((c) => c / this.slots >= MIN_GPU_VISION_CTX);
       attempts.push(...gpuSizes.map((ctx) => ({ ctx, gpuVision: true })));
     }
-    if (!vision || MMPROJ_MODE !== 'on') attempts.push(...sizes.map((ctx) => ({ ctx, gpuVision: false })));
+    if (!vision || MMPROJ_MODE !== 'on' || cpuOnly) attempts.push(...sizes.map((ctx) => ({ ctx, gpuVision: false })));
 
     for (const [i, a] of attempts.entries()) {
-      this.emit({ loading: `${model.name} (testing ${a.ctx / 1024}K context${vision ? `, vision on ${a.gpuVision ? 'GPU' : 'CPU'}` : ''})` });
-      const perSlot = await this.spawn(model, { ctx: a.ctx, vision, gpuVision: a.gpuVision });
+      this.emit({ loading: `${model.name} (testing ${a.ctx / 1024}K context${cpuOnly ? ' on the CPU: no GPU found' : ''}${vision ? `, vision on ${a.gpuVision ? 'GPU' : 'CPU'}` : ''})` });
+      let perSlot;
+      try {
+        perSlot = await this.spawn(model, { ctx: a.ctx, vision, gpuVision: a.gpuVision, cpuOnly });
+      } catch (e) {
+        // Too big for the memory at this context: try the next smaller one (the last size reports the error).
+        if (i < attempts.length - 1 && /fit params|unable to fit|out of memory|failed to allocate|alloc.*fail|exited while loading/i.test(String(e?.message))) { await this.stop(); continue; }
+        throw e;
+      }
       if (vision && a.gpuVision) await this.warmUpVision();
       const used = await dedicatedUsedMiB();
       const last = i === attempts.length - 1;
@@ -756,7 +790,18 @@ export const llamaServer = new LlamaServer();
 // survives and keeps holding VRAM and the port. Clean those up at startup (only our binary).
 export async function killOrphanedServers() {
   const bin = findServerBinary();
-  if (process.platform !== 'win32' || !bin) return 0;
+  if (!bin) return 0;
+  if (process.platform === 'linux') {
+    // Our own binary only: /proc/<pid>/exe points at it.
+    let n = 0;
+    let pids = [];
+    try { pids = fs.readdirSync('/proc').filter((d) => /^\d+$/.test(d)); } catch { return 0; }
+    for (const pid of pids) {
+      try { if (fs.readlinkSync(`/proc/${pid}/exe`) === path.resolve(bin) && Number(pid) !== process.pid) { process.kill(Number(pid)); n++; } } catch { /* gone or not ours */ }
+    }
+    return n;
+  }
+  if (process.platform !== 'win32') return 0;
   const script = `$b = '${bin.replace(/'/g, "''")}'; $n = 0; Get-CimInstance Win32_Process -Filter "Name='llama-server.exe'" | Where-Object { $_.ExecutablePath -eq $b } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force; $n++ }; $n`;
   return new Promise((resolve) => {
     const p = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', script], { stdio: ['ignore', 'pipe', 'ignore'], windowsHide: true });

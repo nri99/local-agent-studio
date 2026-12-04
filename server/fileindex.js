@@ -288,7 +288,7 @@ export async function listDiskDrives({platform=process.platform,execute,signal,t
 export async function diskUsage(root,{depth=1,limit=10,timeoutMs=45000,signal,drives,platform=process.platform,execute,scopeAll=false}={}) {
   const started=Date.now(),budget=Math.min(120000,Math.max(100,Number(timeoutMs)||45000));
   const inventory=signal?.aborted?{drives:[],error:'stopped; inventory not measured'}:drives?{drives:drives.map(d=>({...d,type:diskDriveType(d)})),error:''}:await listDiskDrives({platform,execute,signal,timeout:Math.min(6000,budget)});
-  const result={root:path.resolve(root),inventory,scopeAll,depth:Math.min(4,Math.max(1,Math.floor(Number(depth)||1))),limit:Math.min(50,Math.max(1,Math.floor(Number(limit)||10))),scan:null};
+  const result={root:(/^([A-Za-z]:|\\\\)/.test(String(root))?path.win32:path).resolve(root),inventory,scopeAll,depth:Math.min(4,Math.max(1,Math.floor(Number(depth)||1))),limit:Math.min(50,Math.max(1,Math.floor(Number(limit)||10))),scan:null};
   if(signal?.aborted){result.error='stopped; no folder sizes measured';return result;}
   if(platform!=='win32'||/^\\\\/.test(result.root)){result.error='Native usage scan supports local Windows paths only; network folders were not measured';return result;}
   const drive=inventory.drives.filter(d=>result.root.toLowerCase().startsWith(String(d.root).toLowerCase())).sort((a,b)=>b.root.length-a.root.length)[0];
@@ -299,6 +299,8 @@ export async function diskUsage(root,{depth=1,limit=10,timeoutMs=45000,signal,dr
   result.seconds=(Date.now()-started)/1000;return result;
 }
 export function formatDiskUsage(r) {
+  // Windows roots (C:\, \\server) keep Windows path rules on any OS.
+  const P=/^([A-Za-z]:|\\\\)/.test(String(r.root||''))?path.win32:path;
   const s=r.scan,fmt=n=>n==null?'not measured':`${Number(n).toLocaleString('en-US')} B (${(n/1024**3).toFixed(3)} GiB)`;
   const drive=r.inventory.drives.filter(d=>r.root.toLowerCase().startsWith(String(d.root).toLowerCase())).sort((a,b)=>b.root.length-a.root.length)[0];
   const allocated=s?.allocatedBytes||0;
@@ -314,13 +316,13 @@ export function formatDiskUsage(r) {
     // 2026-11-09: mixing logical and allocated maxima makes sparse children look dominant.
     // Use one basis throughout, and never extrapolate a partial branch into a whole-drive claim.
     const basis=s.allocatedBytes>0?'allocatedBytes':'logicalBytes',size=f=>f[basis]||0;
-    const level=f=>f.depth||path.relative(r.root,f.path).split(/[\\/]/).filter(Boolean).length;
+    const level=f=>f.depth||P.relative(r.root,f.path).split(/[\\/]/).filter(Boolean).length;
     const every=(s.folders||[]).filter(f=>low(f.path)!==low(r.root)).sort((a,b)=>b.allocatedBytes-a.allocatedBytes||b.logicalBytes-a.logicalBytes);
     // Rows are tracked deeper than the report depth so the dominant path below can be followed.
     const rows=every.filter(f=>level(f)<=r.depth);
     // 2026-11-09: on a real drive one folder held 84% of the bytes and the report stopped at its name.
     // While one child holds at least 40% of its parent, show that child's own largest folders.
-    const kids=new Map();for(const f of every){const k=low(path.dirname(f.path));if(!kids.has(k))kids.set(k,[]);kids.get(k).push(f);}
+    const kids=new Map();for(const f of every){const k=low(P.dirname(f.path));if(!kids.has(k))kids.set(k,[]);kids.get(k).push(f);}
     const dominant=[];let at={path:r.root,allocatedBytes:s.allocatedBytes,logicalBytes:s.logicalBytes,complete:s.complete};
     for(let step=0;step<4;step++){const list=(kids.get(low(at.path))||[]).sort((a,b)=>size(b)-size(a));const top=list[0];if(!top||!size(at)||size(top)<size(at)*0.4)break;
       const inner=(kids.get(low(top.path))||[]).sort((a,b)=>size(b)-size(a)).slice(0,5);if(!inner.length)break;
@@ -334,7 +336,7 @@ export function formatDiskUsage(r) {
       `UNEXPLAINED DRIVE USED (drive used minus known measured allocation): ${drive?.used!=null?fmt(drive.used-allocated):'not measured; drive used unavailable'}. Includes outside this root, unread/pending/skipped data, allocation uncertainty and filesystem overhead; not a proven reclaimable amount.`,
       `Cloud/offline/recall files detected: ${s.placeholderFiles}; logical ${fmt(s.placeholderLogicalBytes)}. Their local allocation was NOT queried (avoid hydration). Allocation unknown for ${s.unknownAllocationFiles} entries.`,
       `Not read: ${s.pending} pending/unfinished directories; ${s.errorCount} access/enumeration errors; ${s.skippedReparse} reparse entries skipped/not followed.${s.reason?' Stop: '+s.reason+'.':''}`,
-      `Depth-1 folders with COMPLETE traversal: ${s.depthOneComplete??rows.filter(f=>path.dirname(f.path).toLowerCase()===r.root.toLowerCase()&&f.complete===true).length}. Each was probed once, then branches finish largest-observed-first; shallow sizes do not predict full subtree size.`,
+      `Depth-1 folders with COMPLETE traversal: ${s.depthOneComplete??rows.filter(f=>P.dirname(f.path).toLowerCase()===r.root.toLowerCase()&&f.complete===true).length}. Each was probed once, then branches finish largest-observed-first; shallow sizes do not predict full subtree size.`,
       `LARGEST MEASURED FOLDERS (${Math.min(r.limit,rows.length)} shown of ${rows.length}; nested rows overlap, do NOT add them):`,...rows.slice(0,r.limit).map(f=>`- ${f.path} | ${f.complete===true?'COMPLETE traversal':'PARTIAL traversal'}${f.pending!=null?'; '+f.pending+' known directories unfinished':''} | directory-reported/queried allocated ${fmt(f.allocatedBytes)}; LOGICAL ${fmt(f.logicalBytes)}; ${f.files} entries; ${f.unknownAllocationFiles} allocations unknown`),...(s.notRead||[]).map(p=>'NOT READ: '+p));
     if(dominant.length)lines.push('DOMINANT PATH (where most of the bytes are; each level is inside the one above, do NOT add levels together; to go deeper call usage on the last folder named):',...dominant);
     if(s.droppedRows>0&&!s.reportLimited)lines.push(s.dropBoundVerified?`${s.droppedRows} equal-or-smaller folder rows are not listed (allocated bytes <= ${fmt(s.maxDroppedAllocated)}, ranked-pool floor ${fmt(s.minRankedAllocated)}). Protected shallow/dominant rows may be smaller; ties are possible.`:`${s.droppedRows} folder rows are not listed; no strict smaller-than-kept claim is available.`);

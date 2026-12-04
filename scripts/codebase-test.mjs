@@ -15,7 +15,7 @@ const walk = (dir, out = []) => {
   }
   return out;
 };
-const sources = [...walk(path.join(ROOT, 'server')), ...walk(path.join(ROOT, 'scripts')), ...walk(path.join(ROOT, 'public')), path.join(ROOT, 'README.md'), path.join(ROOT, 'docs', 'guide.md'), path.join(ROOT, 'package.json'), path.join(ROOT, 'start.bat'), path.join(ROOT, 'run-forever.ps1')]
+const sources = [...walk(path.join(ROOT, 'server')), ...walk(path.join(ROOT, 'scripts')), ...walk(path.join(ROOT, 'public')), path.join(ROOT, 'README.md'), path.join(ROOT, 'docs', 'guide.md'), path.join(ROOT, 'package.json'), path.join(ROOT, 'start.bat'), path.join(ROOT, 'start.sh'), path.join(ROOT, 'run-forever.ps1')]
   .map((p) => ({ p, text: read(p) }));
 
 let failed = 0;
@@ -27,7 +27,7 @@ for (const name of scripts) {
   if (!ok) failed++;
 }
 // Throwaway files at the top level don't belong in the repo either.
-const allowedRoot = new Set(['CHANGELOG.md', 'CLAUDE.md', 'INTELLIGENCE.md', 'README.md', 'package.json', 'package-lock.json', 'run-forever.ps1', 'start.bat', 'LICENSE', '.gitignore', '.gitattributes']);
+const allowedRoot = new Set(['CHANGELOG.md', 'CLAUDE.md', 'INTELLIGENCE.md', 'README.md', 'package.json', 'package-lock.json', 'run-forever.ps1', 'start.bat', 'start.sh', 'LICENSE', '.gitignore', '.gitattributes']);
 for (const f of fs.readdirSync(ROOT, { withFileTypes: true }).filter((e) => e.isFile()).map((e) => e.name)) {
   if (!allowedRoot.has(f)) { console.log(`FAIL ${f}: an unexpected file at the top of the repo`); failed++; }
 }

@@ -8,6 +8,25 @@ release is tagged in git (`git tag -l`); the running version shows at the bottom
   Hindley-Milner inference, text CRDT, CDCL-grade SAT; codebase: bug hunt and refunds feature in the 25-file shopcore
   fixture), graded by oracles in their own process, each proven by a reference solution in coder-tasks-test.
 - Coder benchmark runs in a temp folder outside the repo: an agent had read the graders through git status.
+- **Linux support** (x64 and arm64), tested on Ubuntu: all 207 test files pass there.
+  - `npm run setup` fetches the Ubuntu Vulkan build of llama.cpp, and `./start.sh` launches the server.
+  - The engine reads VRAM in use from AMD's sysfs or `nvidia-smi`, so it can fit the context to the card. Orphaned
+    engines are cleaned up through `/proc`.
+  - Saved API keys and the ChatGPT sign-in are AES-256-GCM encrypted under a master key. It lives in the system
+    keyring, or in an owner-only `~/.config/agent-studio/master.key`. Before this they were only base64-encoded. That
+    file and the keyring tools are off-limits to agents.
+  - The injection guard knows Linux and macOS persistence: shell startup files, autostart, systemd units, cron,
+    LaunchAgents, `~/.local/bin`, and scripts such as `.sh`, `.desktop` and `.service`.
+  - Windows drive paths count as outside the workspace on every OS. Before this, on Linux a `C:/...` write looked like
+    a relative path inside the workspace.
+  - The desktop-control tools are left out on Linux.
+  - Some tests depended on the machine and now don't: the engine test assumed the test PC's RAM, and the health test
+    used today's date.
+  - With no GPU (a PC without one, WSL, a server), the engine runs the model on the CPU and steps the context down
+    until it fits in RAM.
+  - Linux inspection commands (`uname`, `df`, `free`, `head`, `grep`, `ip addr` and so on) count as read-only.
+    `sort -o`, which writes a file, does not.
+  - A real agent task ran end to end on Ubuntu: `run_command` went through bash and returned the real output.
 
 ## v0.28.0 (2026-10-30)
 

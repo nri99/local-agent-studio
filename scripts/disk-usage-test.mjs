@@ -9,7 +9,8 @@ import {factEvidence} from '../server/grounding.js';
 let failed=0;
 const check=(n,ok)=>{console.log(`${ok?'ok  ':'FAIL'} ${n}`);if(!ok)failed++;};
 const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'usage-')),root=path.join(tmp,'drive');
-const drives=[{root:'C:\\',type:'fixed',size:100000,used:80000,free:20000},{root:'D:\\',type:'fixed',size:200000,used:190000,free:10000},{root:'G:\\',type:'fixed',label:'Google Drive',size:500000,used:300000,free:200000},{root:'E:\\',type:'removable',error:'not ready'},{root:'Z:\\',type:'network',size:700000,used:500000,free:200000}];
+// On Linux the temp folder's own root stands in for C:\\ (the drive the scanned folder is on).
+const drives=[{root:process.platform==='win32'?'C:\\':path.parse(os.tmpdir()).root,type:'fixed',size:100000,used:80000,free:20000},{root:'D:\\',type:'fixed',size:200000,used:190000,free:10000},{root:'G:\\',type:'fixed',label:'Google Drive',size:500000,used:300000,free:200000},{root:'E:\\',type:'removable',error:'not ready'},{root:'Z:\\',type:'network',size:700000,used:500000,free:200000}];
 try {
  const inv=await listDiskDrives({platform:'win32',execute:async()=>({stdout:JSON.stringify(drives)})});
  check('all fixed/removable/network/cloud drives stay in the inventory, including unready',inv.drives.length===5&&inv.drives[1].root==='D:\\'&&inv.drives[3].error==='not ready');

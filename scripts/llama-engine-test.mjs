@@ -12,6 +12,7 @@ const check = (name, ok, detail = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} 
 
 process.env.AGENT_STUDIO_LLAMA_SERVER = process.execPath; // any file that exists: it is never run
 process.env.AGENT_STUDIO_LLAMA_PORT = '48188'; // not the real engine's port
+process.env.AGENT_STUDIO_DRM_DIR = '/nonexistent-drm-for-tests'; // Linux: VRAM comes from the nvidia-smi stand-in
 for (const k of ['AGENT_STUDIO_SPEC', 'AGENT_STUDIO_FLASH_ATTN', 'AGENT_STUDIO_UBATCH', 'AGENT_STUDIO_MMPROJ_OFFLOAD', 'AGENT_STUDIO_LOAD_MODE', 'AGENT_STUDIO_CACHE_RAM']) delete process.env[k];
 // The real engine/llama.cpp-big (installed 2026-11-12) would otherwise be picked for big models: same stand-in.
 process.env.AGENT_STUDIO_BIG_LLAMA_SERVER = process.execPath;
@@ -22,6 +23,8 @@ let running = null; // { args, server } of the stand-in llama-server
 const spawned = []; // every program started: { cmd, args }
 const chats = []; // chat requests the stand-in received (the vision warm-up)
 const trims = []; // working-set trims asked of PowerShell
+let noGpu = false; // --list-devices finds no GPU (a PC without one, WSL)
+let ramCtxLimit = 0; // the stand-in fails to load above this context (not enough RAM)
 
 const fakeProc = () => { const p = new EventEmitter(); p.stdout = new EventEmitter(); p.stderr = new EventEmitter(); return p; };
 const cp = createRequire(import.meta.url)('node:child_process');
@@ -30,16 +33,23 @@ cp.spawn = (cmd, args = [], opts = {}) => {
   spawned.push({ cmd, args, opts });
   const p = fakeProc();
   if (args[0] === '--list-devices') {
-    setImmediate(() => { p.stdout.emit('data', `Available devices:\n  Vulkan0: AMD Radeon RX 6650 XT (${TOTAL_MIB} MiB, 7400 MiB free)\n`); p.emit('close', 0); });
+    setImmediate(() => { p.stdout.emit('data', noGpu ? 'Available devices:\n  (none)\n' : `Available devices:\n  Vulkan0: AMD Radeon RX 6650 XT (${TOTAL_MIB} MiB, 7400 MiB free)\n`); p.emit('close', 0); });
   } else if (cmd === 'powershell.exe' && args.join(' ').includes('EmptyWorkingSet')) {
     trims.push(args.join(' '));
     setImmediate(() => { p.stdout.emit('data', 'True\r\n'); p.emit('close', 0); });
   } else if (cmd === 'powershell.exe') {
     setImmediate(() => { p.stdout.emit('data', running ? String(usedMiB(running.args) * 1048576) : '0'); p.emit('close', 0); });
+  } else if (cmd === 'nvidia-smi') { // Linux reads VRAM in use in MiB (no AMD sysfs here: AGENT_STUDIO_DRM_DIR below)
+    setImmediate(() => { p.stdout.emit('data', running ? `${usedMiB(running.args)}\n` : '0\n'); p.emit('close', 0); });
   } else { // llama-server itself
     p.pid = 40000 + spawned.length;
     const port = Number(args[args.indexOf('--port') + 1]);
     const arg = (k) => args[args.indexOf(k) + 1];
+    if (ramCtxLimit && Number(arg('-c')) > ramCtxLimit) { // llama.cpp gives up: the context doesn't fit in RAM
+      p.kill = () => {};
+      setImmediate(() => { p.stderr.emit('data', 'common_fit_params: failed to fit params to free device memory: was unable to fit model into system memory by reducing context, abort\n'); p.emit('exit', 1); p.emit('close', 1); });
+      return p;
+    }
     const server = http.createServer((req, res) => {
       let body = '';
       req.on('data', (d) => { body += d; });
@@ -57,6 +67,8 @@ cp.spawn = (cmd, args = [], opts = {}) => {
   }
   return p;
 };
+// The RAM of the PC these readings come from (32 GB), so "bigger than RAM" and batch sizes don't depend on the test machine.
+createRequire(import.meta.url)('node:os').totalmem = () => 34308243456;
 syncBuiltinESMExports();
 
 const { llamaServer } = await import('../server/llamacpp.js');
@@ -127,7 +139,7 @@ try {
   check('bigger than RAM: 32K context, the first split file is the one loaded', arg(ha, '-c') === '32768' && arg(ha, '-m') === huge.path);
   check('qwen4exp: flash attention on (its sparse attention needs it on Vulkan)', arg(ha, '-fa') === 'on');
   check('bigger than RAM: thinking capped at 512 tokens per step (it writes ~7 tok/s)', arg(ha, '--reasoning-budget') === '512' && arg(llamaRuns().length ? hr[0].args : [], '--reasoning-budget') === '512');
-  check('bigger than RAM: the loaded server\'s working set is emptied (pages it read while loading)', trims.length === 1 && trims[0].includes(`Get-Process -Id ${40000 + 1}`) && eng.trimmed === true, trims.join(' | '));
+  if (process.platform === 'win32') check('bigger than RAM: the loaded server\'s working set is emptied (pages it read while loading)', trims.length === 1 && trims[0].includes(`Get-Process -Id ${40000 + 1}`) && eng.trimmed === true, trims.join(' | '));
   await eng.stop();
   // The 320-expert prune (2026-11-12): 21.3 GB of experts over 48 layers (~433 MiB each); the rest of the
   // model holds ~3,700 MiB of the 8,176. Free VRAM (2,976 MiB after the 1,500 MiB big-model margin) takes 7.
@@ -217,6 +229,17 @@ try {
   check('slots: at most 4', eng.slots === 4);
   delete eng.stop;
   eng.proc = null;
+  // No GPU (a PC without one, WSL; 2026-12-04): CPU only (-ngl 0), stepping down until the context fits in RAM.
+  {
+    noGpu = true; ramCtxLimit = 8192;
+    const { llamaServer: cpuEng } = await import('../server/llamacpp.js?nogpu'); // fresh module: no remembered card size
+    const before = spawned.length;
+    const cplan = await cpuEng.fit(dense, false);
+    const runs = spawned.slice(before).filter((s) => s.cmd === process.execPath && s.args[0] !== '--list-devices');
+    check('no GPU: runs on the CPU (-ngl 0) at the largest context that fits in RAM', cplan.ctx === 8192 && runs.length > 1 && runs.every((s) => arg(s.args, '-ngl') === '0'), JSON.stringify({ ctx: cplan.ctx, tries: runs.map((s) => arg(s.args, '-c')) }));
+    await cpuEng.stop().catch(() => {});
+    noGpu = false; ramCtxLimit = 0;
+  }
 } finally {
   cp.spawn = realSpawn;
   syncBuiltinESMExports();

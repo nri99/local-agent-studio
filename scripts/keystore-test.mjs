@@ -8,6 +8,7 @@ process.env.AGENT_STUDIO_CLOUD_KEYS_FILE = path.join(tmp, 'cloud-keys.dat');
 process.env.AGENT_STUDIO_SETTINGS_FILE = path.join(tmp, 'settings.json');
 process.env.AGENT_STUDIO_CLOUD_CONSENT_FILE = path.join(tmp, 'consent.json');
 process.env.AGENT_STUDIO_CHATGPT_AUTH_FILE = path.join(tmp, 'auth.dat');
+process.env.AGENT_STUDIO_MASTER_KEY_FILE = path.join(tmp, 'cfg', 'master.key'); // Linux/macOS: never the real one
 fs.writeFileSync(process.env.AGENT_STUDIO_SETTINGS_FILE, JSON.stringify({ cloud: { enabled: true } }));
 const ks = await import('../server/keystore.js');
 const c = await import('../server/cloud.js');
@@ -19,6 +20,18 @@ ks.saveKey('google', `  "${KEY}"  `);
 const raw = fs.readFileSync(process.env.AGENT_STUDIO_CLOUD_KEYS_FILE, 'utf8');
 check('the pasted key is saved, quotes and spaces trimmed', ks.storedKey('google') === KEY && ks.hasKey('google'));
 check('the file never holds the key readably (encrypted)', !raw.includes(KEY) && !raw.includes(Buffer.from(KEY).toString('base64').slice(0, 20)) && (process.platform !== 'win32' || raw.startsWith('dpapi:')), raw.slice(0, 20));
+if (process.platform !== 'win32') {
+  // Linux/macOS (2026-12-04): AES-256-GCM under a master key in an owner-only file, never base64 alone.
+  const mk = process.env.AGENT_STUDIO_MASTER_KEY_FILE;
+  check('Linux/macOS: the key file is AES-GCM encrypted, not just encoded', raw.startsWith('aesgcm:') && !raw.startsWith('plain:'), raw.slice(0, 12));
+  check('Linux/macOS: the master key file is owner-only (0600) and 32 bytes', (fs.statSync(mk).mode & 0o777) === 0o600 && Buffer.from(fs.readFileSync(mk, 'utf8').trim(), 'base64').length === 32);
+  const other = fs.readFileSync(mk, 'utf8'); fs.writeFileSync(mk, Buffer.alloc(32, 7).toString('base64'));
+  const { unprotect } = await import('../server/chatgpt.js');
+  check('Linux/macOS: the key file is tied to its master key (a tampered blob fails)', (() => { try { unprotect(raw.slice(0, -4) + 'AAAA'); return false; } catch { return true; } })());
+  fs.writeFileSync(mk, other, { mode: 0o600 });
+}
+const { isSecretPath: secretPath } = await import('../server/tools.js');
+check('agents cannot read the Linux/macOS master key file', secretPath('/home/you/.config/agent-studio/master.key') && secretPath(path.join(os.homedir(), '.config', 'agent-studio', 'master.key')));
 check('the settings file holds no key', !fs.readFileSync(process.env.AGENT_STUDIO_SETTINGS_FILE, 'utf8').includes(KEY));
 for (const bad of ['short', 'has two words in it here ok', '']) {
   let msg = '';
