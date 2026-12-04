@@ -2,9 +2,10 @@
 
 **A private AI agent platform that runs entirely on your own PC.** Agents write and run code, drive a
 real browser, work with your files and carry out tasks on the internet end to end, on local models
-through llama.cpp. No cloud account is needed.
+through llama.cpp. No cloud account is needed. Cloud models are an optional extra you can switch on
+when a task needs more power.
 
-![An Agent Studio researcher agent on a local 9B model: it browsed NerdWallet, wrote a cited report, and its fact check caught an unsupported number and sent it back to fix it](docs/media/screenshot.png)
+![An Agent Studio researcher agent on a local 9B model: it browsed NerdWallet, wrote a cited report, and its fact check caught an unsupported number and sent it back to fix it](docs/media/agent-task.png)
 
 *Above: a researcher agent on a local Qwen 9B model (llama.cpp, Vulkan). It read five sources in its
 own browser and wrote a cited Word report. The built-in fact check then found a number that wasn't in
@@ -24,6 +25,10 @@ the parts around the model:
 
 - **Local first.** It runs on a consumer GPU with GGUF models (Qwen 9B and Qwen MoE) through
   llama.cpp. Your data stays in `data/` on your machine, and the server listens on 127.0.0.1 only.
+- **Optional cloud models.** Cloud models can be added for hard tasks, either with your own API keys
+  (OpenAI, Anthropic, Google and others) or with Sign in with ChatGPT. They're off by default. Each
+  provider receives data only after you allow it in Settings, and you can mix local and cloud models
+  per agent. Financial data never leaves the local models.
 - **Safety enforced in code, not by the model.**
   - A page, email or file can try to hijack the agent (prompt injection). Even then, risky tool calls
     always ask the owner first. That covers running downloaded programs, persistence, uploading files
