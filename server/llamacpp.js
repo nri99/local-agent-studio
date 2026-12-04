@@ -514,7 +514,7 @@ class LlamaServer {
   // Starts llama-server. `ctx` is the total context, shared equally by the slots.
   // Returns the per-slot context.
   // `cpuMoe`: for mixture-of-experts models, how many layers keep their expert weights in system RAM.
-  async spawn(model, { ctx, vision, gpuVision, cpuMoe, noDraft = false, cpuOnly = false }) {
+  async spawn(model, { ctx, vision, gpuVision, cpuMoe, noDraft = false, cpuOnly = false, noDevices = false }) {
     const draft = noDraft ? null : model.draft;
     // A measured DFlash draft for this model (moeTuningFor), with its experts split between GPU and RAM; not when CPU-only.
     const dflashCfg = cpuMoe && !cpuOnly && !noDraft ? moeTuningFor(model.name)?.dflash || null : null;
@@ -541,6 +541,10 @@ class LlamaServer {
       // prompt reading). AGENT_STUDIO_UBATCH overrides for dense models.
       ...(big ? ['-ub', bigUbatch(model), '-b', '2048'] : cpuMoe ? ['-ub', '2048', '-b', '4096'] : ['-ub', process.env.AGENT_STUDIO_UBATCH || '256']),
       '-c', String(ctx), '-ngl', cpuOnly ? '0' : '99',
+      // No usable GPU: hide every device, or llama.cpp measures the context against a listed GPU's memory instead of
+      // RAM. On Fedora under WSL (Dozen listing the card) it accepted 16K on the CPU and was killed for memory
+      // twice, 2026-12-04. Gaming mode keeps the GPU for prompt reading, so only the fit's CPU runs set this.
+      ...(noDevices ? ['--device', 'none'] : []),
       ...(cpuMoe && !cpuOnly ? (() => {
         const tuned = moeTuningFor(model.name);
         return tuned ? ['--n-cpu-moe', String(tuned.cpuMoe), ...(tuned.cacheMib ? ['--moe-cache-mib', String(tuned.cacheMib)] : [])] : ['--n-cpu-moe', String(cpuMoe)];
@@ -635,11 +639,11 @@ class LlamaServer {
     if (big && !plan?.big) plan = null; // fitted before the bigger-than-RAM rules
     if (plan && !plan.cpuMoe && plan.ctx > MAX_AUTO_CTX * this.slots) plan = { ...plan, ctx: MAX_AUTO_CTX * this.slots };
     if (plan) {
-      this.ctx = await this.spawn(model, { ctx: plan.ctx, vision, gpuVision: plan.gpuVision, cpuMoe: plan.cpuMoe, noDraft: !!plan.noDraft });
+      this.ctx = await this.spawn(model, { ctx: plan.ctx, vision, gpuVision: plan.gpuVision, cpuMoe: plan.cpuMoe, noDraft: !!plan.noDraft, cpuOnly: !!plan.cpuOnly, noDevices: !!plan.cpuOnly });
       // 2026-11-15 real-ai-rumors: the 9B's saved fit (32K) was measured with more video memory free; with a browser
       // holding ~450 MB, 1.1 GB of it sat in system RAM, steps took ~2.4 minutes and the task timed out. If a
       // warmed-up load spills, this load (not the saved fit) gets a smaller context, down to 16K, until it fits.
-      if (!big && !plan.cpuMoe) {
+      if (!big && !plan.cpuMoe && !plan.cpuOnly) {
         let ctx = plan.ctx;
         await this.warmUpBatch(256).catch(() => {});
         while ((await spilledNow()) >= SPILL_MIB && ctx > 16384 * this.slots) {
@@ -652,7 +656,7 @@ class LlamaServer {
     } else {
       plan = big ? await this.fitBig(model) : await this.fit(model, vision);
       this.ctx = plan.perSlot;
-      fit[cacheKey] = { ctx: plan.ctx, gpuVision: plan.gpuVision, ...(plan.cpuMoe ? { cpuMoe: plan.cpuMoe } : {}), ...(big ? { big: true } : {}), ...(plan.noDraft ? { noDraft: true } : {}) };
+      fit[cacheKey] = { ctx: plan.ctx, gpuVision: plan.gpuVision, ...(plan.cpuMoe ? { cpuMoe: plan.cpuMoe } : {}), ...(big ? { big: true } : {}), ...(plan.noDraft ? { noDraft: true } : {}), ...(plan.cpuOnly ? { cpuOnly: true } : {}) };
       saveFitCache(fit);
     }
     this.gpuVision = !!plan.gpuVision;
@@ -756,19 +760,26 @@ class LlamaServer {
     if (!vision || MMPROJ_MODE !== 'on' || cpuOnly) attempts.push(...sizes.map((ctx) => ({ ctx, gpuVision: false })));
 
     for (const [i, a] of attempts.entries()) {
-      this.emit({ loading: `${model.name} (testing ${a.ctx / 1024}K context${cpuOnly ? ' on the CPU: no GPU found' : ''}${vision ? `, vision on ${a.gpuVision ? 'GPU' : 'CPU'}` : ''})` });
+      const onCpu = cpuOnly || a.cpuOnly;
+      this.emit({ loading: `${model.name} (testing ${a.ctx / 1024}K context${cpuOnly ? ' on the CPU: no GPU found' : a.cpuOnly ? ' on the CPU: the GPU driver failed to load it' : ''}${vision ? `, vision on ${a.gpuVision ? 'GPU' : 'CPU'}` : ''})` });
       let perSlot;
       try {
-        perSlot = await this.spawn(model, { ctx: a.ctx, vision, gpuVision: a.gpuVision, cpuOnly });
+        perSlot = await this.spawn(model, { ctx: a.ctx, vision, gpuVision: a.gpuVision, cpuOnly: onCpu, noDevices: onCpu });
       } catch (e) {
+        const msg = String(e?.message);
         // Too big for the memory at this context: try the next smaller one (the last size reports the error).
         // A smaller context can't fix missing libraries: no point trying every size.
-        if (i < attempts.length - 1 && /fit params|unable to fit|out of memory|failed to allocate|alloc.*fail|exited while loading/i.test(String(e?.message)) && !/missing system libraries/.test(String(e?.message))) { await this.stop(); continue; }
+        if (i < attempts.length - 1 && /fit params|unable to fit|out of memory|failed to allocate|alloc.*fail|exited while loading/i.test(msg) && !/missing system libraries/.test(msg)) { await this.stop(); continue; }
+        // A GPU that is listed but crashes the engine at every size, with no memory error (a driver for testing only,
+        // such as Mesa's Dozen under WSL, 2026-12-04): the CPU still runs the model, from the largest context down.
+        const crashed = /exited while loading/i.test(msg) && !/fit params|unable to fit|out of memory|failed to allocate|alloc.*fail|missing system libraries/i.test(msg);
+        if (crashed && !onCpu) { await this.stop(); attempts.push(...sizes.map((ctx) => ({ ctx, gpuVision: false, cpuOnly: true }))); continue; }
         throw e;
       }
       if (vision && a.gpuVision) await this.warmUpVision();
-      const used = await dedicatedUsedMiB();
       const last = i === attempts.length - 1;
+      if (onCpu) return { ...a, cpuOnly: true, perSlot }; // on the CPU: no video memory to check; remembered for later loads
+      const used = await dedicatedUsedMiB();
       if (fitsVram(used, total) || last) return { ...a, perSlot };
       await this.stop();
     }
@@ -950,6 +961,20 @@ export function requestJson(body) {
 export const offloadEnv = (env, expertsInRam) => (expertsInRam && !env.GGML_OP_OFFLOAD_MIN_BATCH ? { ...env, GGML_OP_OFFLOAD_MIN_BATCH: '512' } : env);
 
 // thinkBudget: a smaller thinking limit for this one request (the server default stays for everything else).
+// The engine's HTTP error as the user should read it. The fixed part of an agent's prompt (instructions and tool
+// descriptions) is about 8K tokens, so a context squeezed to 8K by little memory can't hold a task (a 4 GB Debian
+// machine, 2026-12-04): say what to change instead of the raw 400.
+export function engineErrorMessage(status, body) {
+  const text = String(body || '');
+  let e = null;
+  try { e = JSON.parse(text).error; } catch { /* not JSON: raw text below */ }
+  if (e?.type === 'exceed_context_size_error' || /exceeds the available context size/.test(text)) {
+    const need = e?.n_prompt_tokens, have = e?.n_ctx;
+    return `The task no longer fits the model's context${need && have ? ` (${need} tokens for ${have})` : ''}. Agents need about 16K of context: free memory (8 GB of RAM or a GPU), or pick a smaller model so a bigger context fits.`;
+  }
+  return `llama-server error ${status}: ${text.slice(0, 500)}`;
+}
+
 export async function chatStreamLlama({ messages, tools, think, sampling = {}, signal, onThinking, onContent, thinkBudget }) {
   const body = {
     ...(think && thinkBudget > 0 ? { reasoning_budget_tokens: thinkBudget } : {}),
@@ -970,7 +995,7 @@ export async function chatStreamLlama({ messages, tools, think, sampling = {}, s
     signal,
     dispatcher,
   });
-  if (!res.ok) throw new Error(`llama-server error ${res.status}: ${(await res.text()).slice(0, 500)}`);
+  if (!res.ok) throw new Error(engineErrorMessage(res.status, await res.text()));
   return readChatStream(res.body, { onThinking, onContent });
 }
 

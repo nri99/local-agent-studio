@@ -96,24 +96,96 @@ flowchart LR
 
 More detail: [docs/architecture.md](docs/architecture.md).
 
+## System requirements
+
+|  | Minimum | Recommended |
+|---|---|---|
+| OS | Windows 10/11 or Linux, x64 or arm64 | |
+| Node.js | 22.19 or newer | latest LTS |
+| GPU | none: the model runs on the CPU, more slowly and at a smaller context | 8 GB of VRAM; Vulkan works on AMD, NVIDIA and Intel |
+| RAM | 8 GB, with a small model | 16 GB or more |
+| Disk | about 4 GB (browser, engine, small model) | 10 GB or more for larger models |
+| Python | Python 3, for the agents' Python tasks | |
+
+Every push runs the full test suite on Ubuntu and Windows (the badge above). It's also tested on clean Debian
+13 and Fedora 45 installs.
+
 ## Getting started
 
-Runs on **Windows 10/11 and Linux** (x64 or arm64). You need Node.js 22.19+ and, for the default model, a GPU with about
-8 GB of VRAM. Vulkan works on AMD, NVIDIA and Intel. Without a GPU it runs on the CPU at a smaller context.
-Python 3 is needed for the agents' Python tasks. Every push is tested on Ubuntu and Windows (the badge above).
+**1. Get the code and set it up.**
 
 ```
-npm install && npm run setup   # downloads Chromium and the llama.cpp engine; on Linux it also
-                               # names any system packages to install
-npm start                      # http://localhost:4777 (or start.bat on Windows, ./start.sh on Linux)
+git clone https://github.com/nri99/local-agent-studio.git ruvo
+cd ruvo
+npm install
+npm run setup     # downloads Chromium and the llama.cpp engine; on Linux it also names
+                  # any system packages you need to install
 ```
 
-1. Put a GGUF model in `models/` and choose it in Settings → Engines and models.
-2. On first start, a random password is written to `data/initial-password.txt`. Sign in with it, then
-   change it.
+**2. Download a model** (GGUF format) into the `models/` folder:
+
+- With a GPU (8 GB): [Qwen3-8B-Q4_K_M.gguf](https://huggingface.co/Qwen/Qwen3-8B-GGUF/resolve/main/Qwen3-8B-Q4_K_M.gguf), about 5 GB.
+- CPU only: [Qwen3-1.7B-Q8_0.gguf](https://huggingface.co/Qwen/Qwen3-1.7B-GGUF/resolve/main/Qwen3-1.7B-Q8_0.gguf), about 2 GB.
+
+```
+curl -L -o models/Qwen3-8B-Q4_K_M.gguf https://huggingface.co/Qwen/Qwen3-8B-GGUF/resolve/main/Qwen3-8B-Q4_K_M.gguf
+```
+
+In Windows PowerShell, type `curl.exe` instead of `curl`. Any GGUF model with tool calling works.
+
+**3. Start it.** Double-click `start.bat` (Windows) or run `./start.sh` (Linux). Either one opens
+http://localhost:4777 once the server is up.
+
+**4. Sign in.** On first start, a random password is written to `data/initial-password.txt`. Sign in with
+it, change it, then choose your model in Settings → Engines and models.
 
 - Full guide to every feature and setting: [docs/guide.md](docs/guide.md)
 - Using it and its tools: [docs/using-agent-studio.md](docs/using-agent-studio.md)
+
+## What leaves your machine
+
+Nothing, unless a task or a setting you turned on needs it. There is no telemetry or analytics.
+
+- **Stays local:** the models, your chats, files, memory, lessons and settings (all in `data/`). The server
+  listens on 127.0.0.1 only.
+- **Goes out because a task needs it:** the web pages and searches the agents visit, and the sites you ask them
+  to use.
+- **Goes out only after you turn it on:**
+  - Cloud models: each provider gets data only after you allow it in Settings. Financial data never goes to one.
+  - Email, phone notifications, bank links and MCP.
+  - Backups, to a folder you choose.
+- **Setup downloads:** Chromium (Playwright), the llama.cpp engine (GitHub) and the model you pick.
+
+## Troubleshooting
+
+| You see | What to do |
+|---|---|
+| "needs Node.js 22.19 or newer" | Install the current Node.js LTS from [nodejs.org](https://nodejs.org). |
+| "Port 4777 is already in use" | Ruvo is probably already running: open http://localhost:4777. To use another port, set `"port"` in `data/settings.json`. |
+| Linux: "missing system libraries" | Run `npm run setup-engine`. It prints the exact `apt`, `dnf`, `pacman` or `zypper` command. |
+| No models to choose from | Put a `.gguf` file in `models/` (step 2), then reopen Settings → Engines and models. |
+| Answers are slow; a notice says the model is "in system RAM" | Other programs hold video memory. Close the ones the notice names, or pick a smaller model. |
+| No GPU, or the GPU driver fails | Ruvo falls back to the CPU on its own. A smaller model (1.7B to 4B) keeps it usable. |
+| "The task no longer fits the model's context" | Agents need about 16K of context. Free memory (8 GB of RAM or a GPU), or pick a smaller model. |
+
+**Does it need the internet?** Only for web tasks and the first setup. The model runs offline. **Does it need a
+cloud account?** No. **macOS?** It isn't tested there. `npm run setup` explains how to point it at your own
+llama.cpp (`brew install llama.cpp`).
+
+## How Ruvo compares
+
+| | Main focus | Runs as | Models |
+|---|---|---|---|
+| **Ruvo** | Errands on the web *and* coding, on your own PC | Native app (Node), Windows and Linux | Local by default; cloud optional, per provider |
+| [Open Interpreter](https://github.com/openinterpreter/open-interpreter) | Running code on your computer from a chat | Terminal / Python | Local or cloud |
+| [OpenHands](https://github.com/All-Hands-AI/OpenHands) | Software development agents | Web app, Docker sandbox | Local or cloud |
+| [AnythingLLM](https://github.com/Mintplex-Labs/anything-llm) | Chatting with your documents (RAG), agent skills | Desktop app or Docker | Local or cloud |
+| [Agent Zero](https://github.com/agent0ai/agent-zero) | A general agent with its own Linux computer | Docker container | Local or cloud |
+
+What Ruvo adds is built around making small local models dependable:
+- Risky actions need your approval, and that's enforced in code.
+- Answers are checked against the pages the agent read.
+- Every fixed mistake becomes a graded lesson that future releases must still pass.
 
 ## Tech
 

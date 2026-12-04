@@ -61,6 +61,17 @@ release is tagged in git (`git tag -l`); the running version shows at the bottom
   - Gaming mode closes Google Drive only with `"gamingClosesDrive": true` (off by default).
   - The weekly self-test is off on a new install, since it means hours of graded lessons on someone else's PC.
     Existing installs keep their setting.
+  - A GPU that is listed but crashes the engine at every size, with no memory error, now falls back to the CPU.
+    Before, the model never loaded ("could not load ... after 3 attempts"). Seen with Mesa's Dozen driver on Fedora
+    under WSL. The choice is remembered for later loads.
+  - CPU runs hide every GPU from llama.cpp (`--device none`). Otherwise it measured the context against a listed
+    GPU's memory instead of RAM: it accepted 16K on a 4 GB machine, and the engine was killed for memory mid-task.
+    Gaming mode keeps the GPU for prompt reading, as before.
+  - "Request exceeds the available context" from the engine now reads as advice with the numbers: agents need
+    about 16K of context. An agent's fixed prompt is about 8K tokens, so a 4 GB machine squeezed to 8K can't hold a
+    task.
+  - Live agent tasks (shell, Python, files, web) ran on Windows (local Qwen 9B and a cloud model, every step) and on
+    Debian 13 and Fedora 45 (Qwen3 1.7B on the CPU of a 4 GB VM: every tool ran, but at 8K the context is tight).
 
 ## v0.28.0 (2026-10-30)
 

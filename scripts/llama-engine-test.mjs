@@ -25,6 +25,7 @@ const chats = []; // chat requests the stand-in received (the vision warm-up)
 const trims = []; // working-set trims asked of PowerShell
 let noGpu = false; // --list-devices finds no GPU (a PC without one, WSL)
 let ramCtxLimit = 0; // the stand-in fails to load above this context (not enough RAM)
+let gpuCrash = false; // the stand-in exits while loading whenever layers go to the GPU (a broken driver)
 
 const fakeProc = () => { const p = new EventEmitter(); p.stdout = new EventEmitter(); p.stderr = new EventEmitter(); return p; };
 const cp = createRequire(import.meta.url)('node:child_process');
@@ -45,6 +46,11 @@ cp.spawn = (cmd, args = [], opts = {}) => {
     p.pid = 40000 + spawned.length;
     const port = Number(args[args.indexOf('--port') + 1]);
     const arg = (k) => args[args.indexOf(k) + 1];
+    if (gpuCrash && arg('-ngl') !== '0') { // the driver takes the engine down mid-load, with no error line
+      p.kill = () => {};
+      setImmediate(() => { p.stderr.emit('data', 'init: llama threadpool init, n_threads = 8\n'); p.emit('exit', null); p.emit('close', null); });
+      return p;
+    }
     if (ramCtxLimit && Number(arg('-c')) > ramCtxLimit) { // llama.cpp gives up: the context doesn't fit in RAM
       p.kill = () => {};
       setImmediate(() => { p.stderr.emit('data', 'common_fit_params: failed to fit params to free device memory: was unable to fit model into system memory by reducing context, abort\n'); p.emit('exit', 1); p.emit('close', 1); });
@@ -236,9 +242,31 @@ try {
     const before = spawned.length;
     const cplan = await cpuEng.fit(dense, false);
     const runs = spawned.slice(before).filter((s) => s.cmd === process.execPath && s.args[0] !== '--list-devices');
-    check('no GPU: runs on the CPU (-ngl 0) at the largest context that fits in RAM', cplan.ctx === 8192 && runs.length > 1 && runs.every((s) => arg(s.args, '-ngl') === '0'), JSON.stringify({ ctx: cplan.ctx, tries: runs.map((s) => arg(s.args, '-c')) }));
+    check('no GPU: runs on the CPU (-ngl 0, every device hidden) at the largest context that fits in RAM, remembered as CPU', cplan.ctx === 8192 && cplan.cpuOnly === true && runs.length > 1 && runs.every((s) => arg(s.args, '-ngl') === '0' && arg(s.args, '--device') === 'none'), JSON.stringify({ ctx: cplan.ctx, tries: runs.map((s) => arg(s.args, '-c')) }));
     await cpuEng.stop().catch(() => {});
     noGpu = false; ramCtxLimit = 0;
+  }
+  // The engine's "request exceeds the available context" 400 becomes advice, with the numbers (2026-12-04, Debian 4 GB).
+  {
+    const { engineErrorMessage } = await import('../server/llamacpp.js?errors');
+    const m = engineErrorMessage(400, '{"error":{"code":400,"message":"request (8394 tokens) exceeds the available context size (8192 tokens), try increasing it","type":"exceed_context_size_error","n_prompt_tokens":8394,"n_ctx":8192}}');
+    check('context overflow: plain advice with both numbers', /8394 tokens for 8192/.test(m) && /16K/.test(m) && !/llama-server error/.test(m), m);
+    check('other engine errors keep the status and body', engineErrorMessage(500, 'boom') === 'llama-server error 500: boom');
+  }
+  // A GPU that is listed but crashes the engine at every size with no memory error (Mesa's Dozen under WSL,
+  // 2026-12-04): after the GPU sizes, the CPU (-ngl 0) from the largest context; never "could not load".
+  {
+    gpuCrash = true;
+    const { llamaServer: crashEng } = await import('../server/llamacpp.js?gpucrash');
+    const before = spawned.length;
+    const kplan = await crashEng.fit(dense, false);
+    const runs = spawned.slice(before).filter((s) => s.cmd === process.execPath && s.args[0] !== '--list-devices');
+    const gpuRuns = runs.filter((s) => arg(s.args, '-ngl') !== '0'), cpuRuns = runs.filter((s) => arg(s.args, '-ngl') === '0');
+    check('GPU crashes the engine: falls back to the CPU at the largest context, after trying the GPU',
+      kplan.cpuOnly === true && cpuRuns.length === 1 && arg(cpuRuns[0].args, '--device') === 'none' && gpuRuns.every((s) => !s.args.includes('--device')) && gpuRuns.length > 1 && runs.at(-1) === cpuRuns[0] && Number(arg(cpuRuns[0].args, '-c')) === Math.max(...gpuRuns.map((s) => Number(arg(s.args, '-c')))),
+      JSON.stringify({ plan: kplan.cpuOnly, tries: runs.map((s) => `${arg(s.args, '-c')}/${arg(s.args, '-ngl')}`) }));
+    await crashEng.stop().catch(() => {});
+    gpuCrash = false;
   }
 } finally {
   cp.spawn = realSpawn;
