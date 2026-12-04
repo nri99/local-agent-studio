@@ -428,13 +428,25 @@ function coerceArgs(args, params = {}) {
 }
 
 // Runs a saved or candidate custom tool script with its arguments in TOOL_ARGS (JSON).
-function runToolScript(language, file, args, opts) {
+export function toolScriptCommand(language, file, args, platform = process.platform) {
+  if (platform !== 'win32') {
+    // bash: single quotes can't be escaped inside single quotes, so close, add \', reopen.
+    const q = (s) => `'${String(s).replace(/'/g, `'\\''`)}'`;
+    const vars = `TOOL_ARGS=${q(JSON.stringify(args ?? {}))}`;
+    return language === 'python'
+      ? `${vars} PYTHONIOENCODING=utf-8 MPLBACKEND=Agg python3 -X utf8 ${q(file)}`
+      : `command -v pwsh >/dev/null || { echo 'This saved tool is PowerShell: install PowerShell 7 (pwsh) to run it on Linux.'; exit 127; }; ${vars} pwsh -NoProfile -NonInteractive -File ${q(file)}`;
+  }
   const json = JSON.stringify(args ?? {}).replace(/'/g, "''");
   const f = file.replace(/'/g, "''");
   const cmd = language === 'python'
     ? `$env:TOOL_ARGS='${json}'; $env:PYTHONIOENCODING='utf-8'; $env:MPLBACKEND='Agg'; & python -X utf8 '${f}'; exit $LASTEXITCODE`
     : `$env:TOOL_ARGS='${json}'; try { & '${f}' } catch { Write-Output $_; exit 1 }; if (-not $?) { exit 1 }`;
-  return runShell(cmd, opts);
+  return cmd;
+}
+
+function runToolScript(language, file, args, opts) {
+  return runShell(toolScriptCommand(language, file, args), opts);
 }
 
 // Tools saved by agents (see customtools.js), exposed as my_<name>.

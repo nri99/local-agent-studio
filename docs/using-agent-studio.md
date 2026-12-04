@@ -8,7 +8,8 @@ A guide for the owner: three ways to use Ruvo, from most hands-off to most direc
 | [2. `ask.mjs`](#2-asking-from-a-terminal-askmjs) | Yes | Handing a task to an agent from a terminal, with a verdict |
 | [3. `tool.mjs`](#3-running-a-tool-directly-toolmjs) | **No** | Running one tool yourself: instant, exact, no model, no GPU |
 
-All commands run from the repo folder: `cd C:\Users\you\dev\agent-studio`. They work in PowerShell 7 and in Git Bash.
+All commands run from the repo folder (for example `cd C:\Users\you\dev\agent-studio`, or `cd ~/agent-studio` on Linux).
+They work in PowerShell 7, Git Bash and Linux shells.
 
 ---
 
@@ -179,9 +180,9 @@ Benchmark runs use the GPU for hours. They stop on their own at high GPU or CPU 
 - Test runs (`workspaces/eval`) **never change your real data**: no real reminders, records, imports or email.
 - **Local models by default.** Cloud models are off until you turn them on in **Settings → Cloud models**, and each
   provider receives nothing until you tick **Allow … to receive my data** (you can untick it any time; it applies to
-  the next call). To add one: put its API key in a Windows user environment variable (for example
-  `OPENROUTER_API_KEY`), then in Settings add the provider with its https address, that variable's **name** and the
-  models you want (for example `anthropic/claude-sonnet-5.5`). Cloud models then appear in the model list as
+  the next call). To add one: in Settings add the provider with its https address and the models you want, and paste its API key
+  there (stored encrypted; agents can't read it). An environment variable works too: give its **name** (for example
+  `OPENROUTER_API_KEY`) instead. Add the models you want (for example `anthropic/claude-sonnet-5.5`). Cloud models then appear in the model list as
   `cloud:<provider>/<model>`. Agents can't change these permissions.
 - **MCP, both ways, off by default** (Settings → MCP).
   - *Other AI apps using Ruvo:* tick **Let other AI apps use these Ruvo tools** and choose which public

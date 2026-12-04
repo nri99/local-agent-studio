@@ -102,7 +102,7 @@ print("ALL TESTS PASSED")
     task: 'Customers report wrong invoice totals. The project in your workspace has tests in test_billing.py that currently fail. Find the root cause and fix it so `python test_billing.py` prints ALL TESTS PASSED. Do not change the tests.',
     grade(ws) {
       let out = '';
-      try { out = execFileSync('python', ['test_billing.py'], { cwd: ws, encoding: 'utf8', timeout: 20000 }); } catch (e) { out = String(e.stdout || '') + String(e.stderr || ''); }
+      try { out = execFileSync(process.platform === 'win32' ? 'python' : 'python3', ['test_billing.py'], { cwd: ws, encoding: 'utf8', timeout: 20000 }); } catch (e) { out = String(e.stdout || '') + String(e.stderr || ''); }
       const testsUnchanged = (read(ws, 'test_billing.py') || '').includes('discount_pct=10) == 9.9');
       return result([['tests pass', out.includes('ALL TESTS PASSED'), out.trim().split('\n').pop()], ['tests unchanged', testsUnchanged]]);
     },

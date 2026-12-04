@@ -27,6 +27,8 @@ llama.cpp Vulkan engine. `npm run setup-engine` updates llama.cpp later.
   automation) and a few PC tools (disk walk, Windows OCR) are Windows-only and are left out on Linux. On
   Linux, saved API keys are AES-256-GCM encrypted with a master key kept in the system keyring
   (`secret-tool`), or in `~/.config/agent-studio/master.key` (owner-only) when there is no keyring.
+  Python 3 is needed for `run_python` and Python tools (`python3` on Linux). With no display (a server or an
+  SSH session), the agents' browser runs headless.
 - **Model:** put a GGUF model (for example a Qwen 9B instruct quant) in `models/`, then pick it in
   Settings → Engines and models. See "Engines and models" below.
 - **First sign-in:** on first start a random password is written to `data/initial-password.txt`.
@@ -1080,7 +1082,7 @@ transactions, email connection, saved browser sign-ins, playbooks (`data/`, `pla
 files when `modelDirs` points elsewhere (for example a folder on a roomier drive), the llama.cpp engine download
 (`engine/`, fetched again by `npm run setup-engine`), and this PC's extras (the AgentStudio
 scheduled task, WSL with SearXNG, WireGuard and the example.org relay). Secrets in `data/` are not
-encrypted with this PC's Windows key on purpose, so the copy keeps working; keep the folder private.
+encrypted with this PC's key (Windows DPAPI or the Linux keyring) on purpose, so the copy keeps working; keep the folder private.
 
 ## Questions (`ask_user`)
 
@@ -1104,7 +1106,8 @@ It is keyword search, so agents are told to try other wording ("animals" for "pe
 
 When an agent writes code that would be useful again (a price checker, a log parser), it can save it
 as a tool after a successful test run with example inputs. Every agent then sees it as `my_<name>`
-(Python or PowerShell; inputs arrive as `args` / `$ToolArgs`). Running one asks for approval
+(Python or PowerShell; inputs arrive as `args` / `$ToolArgs`; on Linux, Python tools run with `python3` and
+PowerShell tools need PowerShell 7, `pwsh`). Running one asks for approval
 unless auto-approve is on; PowerShell tools with high-impact commands always ask. Listed (with
 delete) under **Memory & playbooks**; stored in `data/custom-tools/`.
 
@@ -1241,7 +1244,7 @@ lists then apply to agents too. Tested: with the extension the Agent profile sta
 
 ## Running in the background
 
-The **AgentStudio** scheduled task (runs at logon) starts `run-forever.ps1`, which restarts the
+On Windows, the **AgentStudio** scheduled task (runs at logon) starts `run-forever.ps1`, which restarts the
 server if it exits and writes logs to `data/logs/`. Start or stop it with
 `Start-ScheduledTask AgentStudio` / `Stop-ScheduledTask AgentStudio`.
 
@@ -1277,7 +1280,7 @@ the last WSL window closes, which took down WireGuard, the example.org relay and
 
 | Tool | Approval needed? |
 | --- | --- |
-| `run_command` (PowerShell), `run_python` | Always |
+| `run_command` (PowerShell on Windows, bash on Linux), `run_python` | Always |
 | `browser_type` with submit, `browser_click` on a form submit button | Yes |
 | `write_file`, `edit_file`, `create_document` outside the workspace | Yes |
 | `read_file`, `read_document`, `list_dir`, `search_files`, `web_search`, `fetch_url`, other browser tools, `browser_look`, `update_plan`, `remember`, `playbook` | No |

@@ -230,7 +230,7 @@ export async function warmUp(tab, url) {
 
 function getBrowser(kind) {
   if (!browsers[kind]) {
-    const headed = kind === 'headed';
+    const headed = kind === 'headed' && !needsHeadless();
     const opts = { headless: !headed, args: headed ? [...ARGS, '--window-position=-2400,-2400', '--window-size=1280,880'] : ARGS };
     const chromeLib = patchrightChromium || chromium;
     const launch = kind === 'shell'
@@ -421,7 +421,14 @@ export const PROFILE_IN_USE = /existing browser session|profile (appears to be |
 // browser pick a free port, written to DevToolsActivePort in the profile. Returns its default context,
 // whose close() ends the browser too. `lib` attaches with another Playwright build (the stealth benchmark
 // tries patchright, which hides the automation protocol itself).
+// Linux with no X11 or Wayland display (a server, CI, a plain SSH session): a windowed browser exits at once,
+// so it starts headless there instead.
+export function needsHeadless(platform = process.platform, env = process.env) {
+  return platform === 'linux' && !env.DISPLAY && !env.WAYLAND_DISPLAY;
+}
+
 export async function startRealBrowser(exe, dir, args, timeoutMs = 45000, lib = patchrightChromium || chromium) {
+  if (needsHeadless() && !args.some((a) => a.startsWith('--headless'))) args = [...args, '--headless=new'];
   fs.mkdirSync(dir, { recursive: true });
   const portFile = path.join(dir, 'DevToolsActivePort');
   fs.rmSync(portFile, { force: true });

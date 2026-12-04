@@ -8,7 +8,8 @@ release is tagged in git (`git tag -l`); the running version shows at the bottom
   Hindley-Milner inference, text CRDT, CDCL-grade SAT; codebase: bug hunt and refunds feature in the 25-file shopcore
   fixture), graded by oracles in their own process, each proven by a reference solution in coder-tasks-test.
 - Coder benchmark runs in a temp folder outside the repo: an agent had read the graders through git status.
-- **Linux support** (x64 and arm64), tested on Ubuntu: all 207 test files pass there.
+- **Linux support** (x64 and arm64). All 208 test files pass on Ubuntu and on a clean Debian 13 install (a
+  normal user with no display), as well as on Windows.
   - `npm run setup` fetches the Ubuntu Vulkan build of llama.cpp, and `./start.sh` launches the server.
   - The engine reads VRAM in use from AMD's sysfs or `nvidia-smi`, so it can fit the context to the card. Orphaned
     engines are cleaned up through `/proc`.
@@ -27,6 +28,17 @@ release is tagged in git (`git tag -l`); the running version shows at the bottom
   - Linux inspection commands (`uname`, `df`, `free`, `head`, `grep`, `ip addr` and so on) count as read-only.
     `sort -o`, which writes a file, does not.
   - A real agent task ran end to end on Ubuntu: `run_command` went through bash and returned the real output.
+  - Found on a clean Debian install:
+    - Saved tools (`my_*`) were launched with PowerShell syntax, which bash can't run. They now run through bash
+      with `python3`. PowerShell tools use `pwsh` and say so when it isn't installed.
+    - Python syntax checks and the Python graders called `python`, which Debian doesn't have. They now call
+      `python3` on Linux.
+    - With no X11 or Wayland display (a server, CI, SSH), the agents' browser exited at start. It now runs
+      headless there.
+  - The agent's description of a Linux computer now gives the distro, CPU, graphics card, RAM, installed tools
+    and Python packages. The IT role suggests standard Linux commands instead of PowerShell cmdlets.
+  - The docs give each OS's shell. Cloud keys are pasted in Settings, not set as environment variables. Python 3 is
+    needed for Python tasks.
 
 ## v0.28.0 (2026-10-30)
 

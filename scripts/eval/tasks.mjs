@@ -77,7 +77,7 @@ print("ALL TESTS PASSED")
     grade(ws) {
       const testUnchanged = read(ws, 'test_stats.py')?.includes('assert percent_change(200, 150) == -25.0');
       let out = '';
-      try { out = execFileSync('python', ['test_stats.py'], { cwd: ws, encoding: 'utf8', timeout: 20000 }); } catch (e) { out = String(e.stdout || '') + String(e.stderr || ''); }
+      try { out = execFileSync(process.platform === 'win32' ? 'python' : 'python3', ['test_stats.py'], { cwd: ws, encoding: 'utf8', timeout: 20000 }); } catch (e) { out = String(e.stdout || '') + String(e.stderr || ''); }
       return result([['tests pass', out.includes('ALL TESTS PASSED'), out.trim().split('\n').pop()], ['test file unchanged', !!testUnchanged]]);
     },
   },
@@ -152,7 +152,7 @@ print("ALL TESTS PASSED")
       const files = ['app/pricing.py', 'app/cart.py', 'main.py'].map((f) => read(ws, f) || '');
       const noCalc = files.every((t) => !/\bcalc\b/.test(t));
       let out = '';
-      try { out = execFileSync('python', ['main.py'], { cwd: ws, encoding: 'utf8', timeout: 20000 }); } catch (e) { out = String(e.stderr || e.message); }
+      try { out = execFileSync(process.platform === 'win32' ? 'python' : 'python3', ['main.py'], { cwd: ws, encoding: 'utf8', timeout: 20000 }); } catch (e) { out = String(e.stderr || e.message); }
       return result([
         ['no references to calc remain', noCalc],
         ['defines price_with_tax', /def price_with_tax\(/.test(files[0])],

@@ -83,7 +83,7 @@ area: `browser`, `commands`, `control`, `desktop`, `everyday`, `files`, `jobs`, 
 ## Safety boundaries (and where they are enforced)
 
 - **Cloud models:** off unless turned on; each provider needs the owner's consent → `cloud.js` (`cloudBlock`).
-- **Keys:** `keystore.js` (DPAPI); agents run without key variables (`agentEnv`); reading keys asks
+- **Keys:** `keystore.js` (DPAPI on Windows, AES-256-GCM with a keyring or owner-only key file on Linux); agents run without key variables (`agentEnv`); reading keys asks
   (`injectionguard.js`).
 - **Finances:** local models only → `finance.js` `financeBlock`, guard in `tools.js`.
 - **Desktop control:** asks first on tasks that aren't about the PC → `guardApproval` in `tools.js`.

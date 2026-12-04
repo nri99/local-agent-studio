@@ -192,7 +192,7 @@ export const CODER_TASKS = [
     task: 'Write a Python script top_items.py that reads sales.csv and prints each item with its total revenue (qty × price), highest first, one per line as "Item: $X.XX". Run it to check the output.',
     grade(ws) {
       let out = '', ok = false;
-      try { out = execFileSync('python', ['top_items.py'], { cwd: ws, timeout: 20000, encoding: 'utf8' }); ok = true; } catch (e) { out = String(e.stdout || '') + String(e.stderr || e.message); }
+      try { out = execFileSync(process.platform === 'win32' ? 'python' : 'python3', ['top_items.py'], { cwd: ws, timeout: 20000, encoding: 'utf8' }); ok = true; } catch (e) { out = String(e.stdout || '') + String(e.stderr || e.message); }
       return result([['prints Gadget $30.00, Widget $12.50, Gizmo $6.00 in that order', ok && /Gadget: \$30\.00\s+Widget: \$12\.50\s+Gizmo: \$6\.00/.test(out), out.trim().slice(0, 120)]]);
     },
   },

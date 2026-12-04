@@ -4,6 +4,8 @@
 <br clear="left">
 
 
+[![tests](https://github.com/nri99/local-agent-studio/actions/workflows/tests.yml/badge.svg)](https://github.com/nri99/local-agent-studio/actions/workflows/tests.yml)
+
 *Formerly Agent Studio.*
 
 **A private AI agent platform that runs entirely on your own PC.** Agents write and run code, drive a
@@ -41,7 +43,8 @@ the parts around the model:
     always ask the owner first. That covers running downloaded programs, persistence, uploading files
     and leaking personal data in a link.
   - Sending email, paying and booking always need approval.
-  - API keys and OAuth tokens are encrypted with Windows DPAPI, and agents can't read them.
+  - API keys and OAuth tokens are encrypted (Windows DPAPI, or AES-256-GCM with a keyring-held key on Linux), and
+    agents can't read them.
   - Cloud models are off by default, and each provider needs the owner's consent.
   - Financial data is only seen by local models.
 - **Answers are checked.** Numbers and facts are matched against the pages the agent actually read.
@@ -97,6 +100,7 @@ More detail: [docs/architecture.md](docs/architecture.md).
 
 Runs on **Windows 10/11 and Linux** (x64 or arm64). You need Node.js 20+ and, for the default model, a GPU with about
 8 GB of VRAM. Vulkan works on AMD, NVIDIA and Intel. Without a GPU it runs on the CPU at a smaller context.
+Python 3 is needed for the agents' Python tasks. Every push is tested on Ubuntu and Windows (the badge above).
 
 ```
 npm install && npm run setup   # downloads Chromium and the llama.cpp engine

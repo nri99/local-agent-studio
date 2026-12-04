@@ -16,6 +16,6 @@ labels: bug
 **Setup**
 - Ruvo version (bottom of the sidebar):
 - Model and engine (e.g. Qwen3.5-9B on llama.cpp):
-- Windows version and GPU:
+- OS (Windows 10/11, or Linux distro and version) and GPU:
 
 **Logs or screenshots** (remove any personal data)

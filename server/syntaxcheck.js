@@ -107,7 +107,7 @@ export async function syntaxNote(file) {
       return `\nType check: OK (${base})${importWarn}`;
     }
     return importWarn;
-  } else if (ext === '.py') error = await run('python', ['-m', 'py_compile', file]);
+  } else if (ext === '.py') error = await run(process.platform === 'win32' ? 'python' : 'python3', ['-m', 'py_compile', file]);
   else if (ext === '.json') { try { JSON.parse(fs.readFileSync(file, 'utf8')); error = ''; } catch (e) { error = e.message; } }
   else if (ext === '.rs') {
     const root = findAncestor(file, 'Cargo.toml');

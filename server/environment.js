@@ -70,6 +70,40 @@ async function ps(script) {
 
 let cached = null;
 
+/** "Debian GNU/Linux 12 (bookworm)" from /etc/os-release text, or ''. */
+export function osReleaseName(text) {
+  const m = /^PRETTY_NAME=(["']?)(.*)\1\s*$/m.exec(String(text || ''));
+  return m ? m[2].trim() : '';
+}
+
+/** Graphics card names from `lspci` output (VGA, 3D and display controllers). */
+export function lspciGpus(text) {
+  return String(text || '').split(/\r?\n/)
+    .map((l) => /(?:VGA compatible controller|3D controller|Display controller):\s*(.+)$/i.exec(l)?.[1]?.replace(/\s*\(rev [\da-f]+\)\s*$/i, '').trim())
+    .filter((g) => g && !/Basic|Virtual|Microsoft Corporation Basic Render/i.test(g));
+}
+
+// Linux and macOS: the same facts the Windows branch gathers, from standard commands.
+async function detectPosix(info) {
+  const sh = (cmd) => run('sh', ['-c', cmd], { timeout: 20000, maxBuffer: 4 << 20 }).then(({ stdout }) => stdout.trim()).catch(() => ''); // a missing command just leaves that fact out
+  try { info.os = osReleaseName(fs.readFileSync('/etc/os-release', 'utf8')) || info.os; } catch { /* not Linux, or no os-release */ }
+  info.admin = typeof process.getuid === 'function' && process.getuid() === 0;
+  const tools = CLI_TOOLS.map((t) => (t === 'python' ? 'python3' : t));
+  const jobs = [
+    sh(`for t in ${tools.join(' ')}; do command -v "$t" >/dev/null 2>&1 && echo "$t"; done`).then((v) => (info.tools = v.split('\n').filter(Boolean))),
+    sh('lspci 2>/dev/null; nvidia-smi --query-gpu=name --format=csv,noheader 2>/dev/null | sed "s/^/3D controller: /"').then((v) => {
+      const gpus = [...new Set(lspciGpus(v))];
+      const cpu = os.cpus()[0]?.model?.trim() || 'CPU unknown';
+      info.hardware = `${cpu}; graphics ${gpus.join(', ') || 'none found (models run on the CPU)'}; ${Math.round(os.totalmem() / 1073741824)} GB RAM`;
+    }),
+    sh('python3 -m pip list --format=freeze 2>/dev/null').then((v) => {
+      const have = new Set(v.split('\n').map((l) => l.split('==')[0].toLowerCase()));
+      info.python = PY_PACKAGES.filter((p) => have.has(p));
+    }),
+  ];
+  await Promise.allSettled(jobs);
+}
+
 export async function detectEnvironment() {
   if (cached) return cached;
   const info = { os: `${os.type()} ${os.release()}`, user: os.userInfo().username, home: os.homedir(), tools: [], apps: [], python: [], wsl: [], folders: [], admin: null };
@@ -97,6 +131,8 @@ export async function detectEnvironment() {
       }).catch(() => {}),
     ];
     await Promise.allSettled(jobs);
+  } else {
+    await detectPosix(info);
   }
   const candidates = ['Desktop', 'Documents', 'Downloads', 'OneDrive', 'dev', 'source', 'pentest-homelab'];
   info.folders = candidates.filter((f) => fs.existsSync(path.join(os.homedir(), f))).map((f) => path.join(os.homedir(), f));
