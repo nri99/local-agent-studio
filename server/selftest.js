@@ -16,8 +16,10 @@ import { runSiteCheck } from './sitecheck.js';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const FILE = path.join(ROOT, 'data', 'selftest.json');
 
+// Off on a new install (no data/selftest.json): hours of graded lessons on someone else's PC aren't a default.
+// Turned on with "enabled": true in data/selftest.json.
 export function loadSelfTest() {
-  try { return { enabled: true, day: 0, hour: 4, runs: [], ...JSON.parse(fs.readFileSync(FILE, 'utf8')) }; } catch { return { enabled: true, day: 0, hour: 4, runs: [] }; }
+  try { return { enabled: false, day: 0, hour: 4, runs: [], ...JSON.parse(fs.readFileSync(FILE, 'utf8')) }; } catch { return { enabled: false, day: 0, hour: 4, runs: [] }; }
 }
 function save(s) { fs.writeFileSync(FILE, JSON.stringify(s, null, 1)); }
 

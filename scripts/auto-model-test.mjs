@@ -8,6 +8,8 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'auto-model-'));
 for (const [k, f] of [['SETTINGS_FILE', 'settings.json'], ['CLOUD_CONSENT_FILE', 'consent.json'], ['CLOUD_KEYS_FILE', 'keys.dat'], ['CHATGPT_AUTH_FILE', 'auth.dat'], ['TRACE_DIR', 'traces']]) process.env[`AGENT_STUDIO_${k}`] = path.join(tmp, f);
 fs.writeFileSync(process.env.AGENT_STUDIO_SETTINGS_FILE, JSON.stringify({ engine: 'ollama', cloud: { enabled: true } }));
 process.env.AUTO_TEST_KEY = 'test-key-1234567890';
+// No Ollama here (port 9 refuses), as on a new install or a CI machine: the model list must still work.
+process.env.AGENT_STUDIO_OLLAMA_URL = 'http://127.0.0.1:9';
 const c = await import('../server/cloud.js');
 const llm = await import('../server/llm.js');
 const cost = await import('../server/cost.js');

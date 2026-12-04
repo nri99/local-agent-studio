@@ -39,6 +39,28 @@ release is tagged in git (`git tag -l`); the running version shows at the bottom
     and Python packages. The IT role suggests standard Linux commands instead of PowerShell cmdlets.
   - The docs give each OS's shell. Cloud keys are pasted in Settings, not set as environment variables. Python 3 is
     needed for Python tasks.
+- **Runs on other people's machines** (found by CI on GitHub's Ubuntu and Windows runners, a fresh `git clone`, and
+  clean Debian 13 and Fedora 45 installs):
+  - Node.js 22.19 or newer is required: the bundled undici 8 needs it. On Node 20 almost every module failed with
+    "markAsUncloneable is not a function". `package.json` says so, and `start.bat`/`start.sh` check it first.
+  - LF line endings on every checkout (`.gitattributes`). Git for Windows clones with CRLF by default, which broke
+    the architecture, search and disk-walk checks.
+  - On Linux, `npm run setup` checks the libraries the engine (OpenMP, Vulkan) and Chromium load, and prints the
+    apt, dnf, pacman or zypper command for what's missing. On a fresh Debian the engine couldn't start at all
+    (`libgomp.so.1`). An engine missing libraries now says so instead of retrying every context size.
+  - Ubuntu 23.10+ blocks Chromium's sandbox through AppArmor, and the agents' browser died at start. It now runs
+    without the sandbox there and as root, as Playwright's own launches already do.
+  - With no Ollama running, as on a new install before `npm run setup`, the model list failed. Now it lists no
+    local models.
+  - Approvals treated a Windows 8.3 short path (`C:\Users\CHRIST~1\...`, common for long user names) as a
+    home-directory path. `~` now counts only at the start of a segment.
+  - A second start (`start.bat` twice) stops at the taken port with a plain message. Before, it ended the running
+    Ruvo's engine first.
+  - `start.bat` opened `localhost:4778`, the owner's port, while new installs listen on 4777. The server now opens
+    the browser itself, once it's listening, on the port it uses. `start.bat` starts Ollama only if it's installed.
+  - Gaming mode closes Google Drive only with `"gamingClosesDrive": true` (off by default).
+  - The weekly self-test is off on a new install, since it means hours of graded lessons on someone else's PC.
+    Existing installs keep their setting.
 
 ## v0.28.0 (2026-10-30)
 

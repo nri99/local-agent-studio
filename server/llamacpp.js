@@ -593,7 +593,10 @@ class LlamaServer {
 
     const deadline = Date.now() + 240000;
     while (Date.now() < deadline) {
-      if (exited) throw new Error(`llama-server exited while loading ${model.name}:\n${this.log.filter((l) => /error|fail|unsupported|unknown/i.test(l)).slice(-6).join('\n') || this.log.slice(-6).join('\n')}`);
+      if (exited) {
+        const libs = this.log.some((l) => /error while loading shared libraries/i.test(l)) ? '\nThe engine is missing system libraries: run `npm run setup-engine`, which says what to install.' : '';
+        throw new Error(`llama-server exited while loading ${model.name}:\n${this.log.filter((l) => /error|fail|unsupported|unknown/i.test(l)).slice(-6).join('\n') || this.log.slice(-6).join('\n')}${libs}`);
+      }
       try {
         const h = await fetch(`${BASE}/health`, { signal: AbortSignal.timeout(2000) });
         if (h.ok) break;
@@ -759,7 +762,8 @@ class LlamaServer {
         perSlot = await this.spawn(model, { ctx: a.ctx, vision, gpuVision: a.gpuVision, cpuOnly });
       } catch (e) {
         // Too big for the memory at this context: try the next smaller one (the last size reports the error).
-        if (i < attempts.length - 1 && /fit params|unable to fit|out of memory|failed to allocate|alloc.*fail|exited while loading/i.test(String(e?.message))) { await this.stop(); continue; }
+        // A smaller context can't fix missing libraries: no point trying every size.
+        if (i < attempts.length - 1 && /fit params|unable to fit|out of memory|failed to allocate|alloc.*fail|exited while loading/i.test(String(e?.message)) && !/missing system libraries/.test(String(e?.message))) { await this.stop(); continue; }
         throw e;
       }
       if (vision && a.gpuVision) await this.warmUpVision();

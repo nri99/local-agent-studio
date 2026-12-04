@@ -15,7 +15,7 @@ Security problems go through [SECURITY.md](SECURITY.md), not public issues.
 ## Pull requests
 
 1. Fork the repo and create a branch from `main`.
-2. Set up: `npm install && npm run setup`, then `npm start`.
+2. Set up (Node.js 22.19+): `npm install && npm run setup`, then `npm start`.
 3. Keep changes focused. New abilities become tools in `server/tools.js`, with their logic in a
    `server/*.js` module, rather than standalone scripts.
 4. Every fix gets a quick test in `scripts/*-test.mjs`.

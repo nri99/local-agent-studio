@@ -6,10 +6,27 @@
 // - every agent's model is one Ruvo can run.
 // startupProblems is pure (tested); runStartupCheck gathers the inputs.
 import fs from 'node:fs';
+import net from 'node:net';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const RESULT_FILE = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'data', 'startup-check.json');
+
+/** Whether nothing listens on 127.0.0.1:port yet (a second Ruvo start checks this before anything else). */
+export function portFree(port) {
+  return new Promise((resolve) => {
+    const probe = net.createServer().once('error', () => resolve(false)).once('listening', () => probe.close(() => resolve(true)));
+    probe.listen(port, '127.0.0.1');
+  });
+}
+
+/** The command that opens url in the default browser: [program, args]. */
+export function browserOpenCommand(url, platform = process.platform) {
+  // start's first quoted argument is the window title: an empty one (Node quotes '' as "").
+  if (platform === 'win32') return ['cmd.exe', ['/c', 'start', '', url]];
+  if (platform === 'darwin') return ['open', [url]];
+  return ['xdg-open', [url]];
+}
 
 export function startupProblems({ tools = {}, roles = {}, models = [], agents = [], chatgpt = null, cloudOn = false }) {
   const problems = [];

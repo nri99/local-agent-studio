@@ -28,7 +28,7 @@ check('a game named in settings counts wherever it is installed; other programs 
   const game = { name: 'BeamNG.drive.x64', path: 'D:\\Steam\\steamapps\\common\\BeamNG.drive\\Bin64\\BeamNG.drive.x64.exe' };
   const drive = { name: 'GoogleDriveFS', path: 'C:\\Program Files\\Google\\Drive File Stream\\GoogleDriveFS.exe' };
   const other = { name: 'Teardown', path: 'D:\\Steam\\steamapps\\common\\Teardown\\teardown.exe' };
-  const step = (list, min) => gamingStep(s, list, min * 60000, { act, userMinutes: () => 30 });
+  const step = (list, min) => gamingStep(s, list, min * 60000, { act, userMinutes: () => 30, closeDrive: true });
   step([drive], 0);
   check('session: nothing happens with no game', did.length === 0 && !s.gaming);
   step([game, drive], 1);
@@ -44,9 +44,16 @@ check('a game named in settings counts wherever it is installed; other programs 
   const s2 = { gaming: false, games: [], since: null, driveStopped: false, lastSeen: 0 };
   const did2 = [];
   const act2 = { ...act, stopDrive: () => did2.push('drive off'), startDrive: () => did2.push('drive on') };
-  gamingStep(s2, [game], 0, { act: act2, userMinutes: () => 30 });
-  gamingStep(s2, [], 3 * 60000, { act: act2, userMinutes: () => 30 });
+  gamingStep(s2, [game], 0, { act: act2, userMinutes: () => 30, closeDrive: true });
+  gamingStep(s2, [], 3 * 60000, { act: act2, userMinutes: () => 30, closeDrive: true });
   check('session: Drive wasn\'t running, so it isn\'t started afterwards', !s2.gaming && did2.length === 0);
+  // Default (no "gamingClosesDrive" setting): a game unloads the model but leaves Google Drive alone.
+  const s3 = { gaming: false, games: [], since: null, driveStopped: false, lastSeen: 0 };
+  const did3 = [];
+  const act3 = { ...act, unloadAfter: (m) => did3.push(`unload ${m}`), stopDrive: () => did3.push('drive off'), startDrive: () => did3.push('drive on'), changed: () => {} };
+  gamingStep(s3, [game, drive], 0, { act: act3, userMinutes: () => 30 });
+  gamingStep(s3, [drive], 3 * 60000, { act: act3, userMinutes: () => 30 });
+  check('default: Google Drive is never closed or restarted unless the setting asks', did3.join() === 'unload 1,unload 30', did3.join());
 }
 // The whole watcher (startGamingMode), with Windows replaced: PowerShell's process list, taskkill and
 // Drive's launcher are stand-ins (nothing is run or killed), the clock and the 15-second poll are driven
@@ -71,6 +78,11 @@ if (process.platform === 'win32') {
   let now = Date.parse('2026-11-06T20:00:00Z');
   Date.now = () => now;
   const settle = () => new Promise((r) => setTimeout(r, 30));
+  // Its own settings file (not the PC's data/settings.json): Drive-closing on, as the owner set it.
+  const os = await import('node:os');
+  const settingsFile = req('node:path').join(fsMod.mkdtempSync(req('node:path').join(os.tmpdir(), 'gaming-')), 'settings.json');
+  fsMod.writeFileSync(settingsFile, JSON.stringify({ gamingClosesDrive: true }));
+  process.env.AGENT_STUDIO_SETTINGS_FILE = settingsFile;
   try {
     const { startGamingMode, runningGames, gamingStatus } = await import('../server/gaming.js');
     check('watcher: the running games are read from PowerShell\'s process list', (await runningGames()).join() === 'BeamNG.drive.x64');

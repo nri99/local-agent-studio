@@ -98,12 +98,13 @@ More detail: [docs/architecture.md](docs/architecture.md).
 
 ## Getting started
 
-Runs on **Windows 10/11 and Linux** (x64 or arm64). You need Node.js 20+ and, for the default model, a GPU with about
+Runs on **Windows 10/11 and Linux** (x64 or arm64). You need Node.js 22.19+ and, for the default model, a GPU with about
 8 GB of VRAM. Vulkan works on AMD, NVIDIA and Intel. Without a GPU it runs on the CPU at a smaller context.
 Python 3 is needed for the agents' Python tasks. Every push is tested on Ubuntu and Windows (the badge above).
 
 ```
-npm install && npm run setup   # downloads Chromium and the llama.cpp engine
+npm install && npm run setup   # downloads Chromium and the llama.cpp engine; on Linux it also
+                               # names any system packages to install
 npm start                      # http://localhost:4777 (or start.bat on Windows, ./start.sh on Linux)
 ```
 

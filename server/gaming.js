@@ -1,8 +1,8 @@
 // Gaming mode: while a game runs, Ruvo gets out of the way of the graphics card.
 //   - The model unloads as soon as it's idle (1 minute instead of the user's setting; never mid-task:
 //     llamacpp.js only unloads an idle engine). The user's saved setting is never changed.
-//   - Google Drive for desktop is closed, and started again 2 minutes after the last game exits (its
-//     files are mirrored on disk; it catches up on its own).
+//   - With "gamingClosesDrive": true in settings, Google Drive for desktop is closed, and started again 2 minutes
+//     after the last game exits (its files are mirrored on disk; it catches up on its own).
 //   - Lesson runs wait (scripts/eval/run.mjs asks /api/gaming before each lesson).
 // A game is any process run from a Steam or Epic library folder. Replaces the side script
 // scripts/game-watcher.mjs (2026-10-24: "one unified tool").
@@ -17,9 +17,14 @@ const NOT_GAME = /^(UnityCrashHandler\d*|CrashReportClient|CrashSender|EasyAntiC
 const DRIVE_LAUNCH = 'C:\\Program Files\\Google\\Drive File Stream\\launch.bat';
 
 // Games installed elsewhere (2026-11-14: hollowbrook.exe), by name from data/settings.json "gameProcesses".
-function extraGames() {
-  try { return (JSON.parse(fs.readFileSync(new URL('../data/settings.json', import.meta.url), 'utf8')).gameProcesses || []).map((n) => String(n).toLowerCase().replace(/\.exe$/, '')); } catch { return []; }
+// data/settings.json (or the file AGENT_STUDIO_SETTINGS_FILE names, as in llm.js); {} when there is none.
+function readSettings() {
+  try { return JSON.parse(fs.readFileSync(process.env.AGENT_STUDIO_SETTINGS_FILE || new URL('../data/settings.json', import.meta.url), 'utf8')) || {}; } catch { return {}; /* no settings file yet: defaults */ }
 }
+function extraGames() {
+  return (readSettings().gameProcesses || []).map((n) => String(n).toLowerCase().replace(/\.exe$/, ''));
+}
+const closesDrive = () => readSettings().gamingClosesDrive === true;
 // Game process names in a process list ([{ name, path }]).
 export function gamesIn(list, extra = extraGames()) {
   const named = (p) => extra.includes(String(p.name || '').toLowerCase().replace(/\.exe$/, ''));
@@ -42,14 +47,16 @@ const state = { gaming: false, games: [], since: null, driveStopped: false, last
 // One look at the running programs: turns gaming mode on when a game appears, and off 2 minutes after
 // the last one closes; act does the side effects (unload the model, pause and restart Google Drive).
 // Apart from the polling so it can be tested step by step (1 of 10 planted bugs was caught before).
-export function gamingStep(s, list, now, { act, userMinutes }) {
+// closeDrive: settings "gamingClosesDrive": true. Off unless asked: closing someone's Google Drive mid-sync is the
+// owner's choice for their PC, not a default.
+export function gamingStep(s, list, now, { act, userMinutes, closeDrive = false }) {
   const games = gamesIn(list);
   if (games.length) {
     s.lastSeen = now;
     if (!s.gaming) {
       Object.assign(s, { gaming: true, games, since: new Date(now).toISOString() });
       act.unloadAfter(1);
-      s.driveStopped = list.some((p) => /^GoogleDriveFS$/i.test(p.name));
+      s.driveStopped = closeDrive && list.some((p) => /^GoogleDriveFS$/i.test(p.name));
       if (s.driveStopped) act.stopDrive();
       act.log(`Gaming mode on (${games.join(', ')}): model unloads when idle${s.driveStopped ? ', Google Drive paused' : ''}.`);
       act.changed();
@@ -78,7 +85,7 @@ export function startGamingMode({ engine, userMinutes, onChange = () => {}, log 
   };
   const tick = async () => {
     const list = await processes();
-    if (list) gamingStep(state, list, Date.now(), { act, userMinutes });
+    if (list) gamingStep(state, list, Date.now(), { act, userMinutes, closeDrive: closesDrive() });
   };
   setInterval(() => tick().catch(failed('gaming:check')), POLL_MS).unref();
   tick().catch(failed('gaming:check'));

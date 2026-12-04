@@ -55,3 +55,20 @@ fs.rmSync(archive);
 // Context sizes were fitted with the old build; re-measure with the new one.
 fs.rmSync(path.join(ROOT, 'data', 'fit-cache.json'), { force: true });
 console.log(`Installed llama.cpp ${release.tag_name} to ${DEST}`);
+
+// Linux: a minimal install (a server, a fresh Debian or Fedora) lacks libraries the engine and Chromium load at
+// start, and then they fail later with a bare "cannot open shared object file". Say what to install now.
+if (process.platform === 'linux') {
+  const { lddMissing, linuxLibHint } = await import('../server/environment.js');
+  const ldd = (file) => { try { return execFileSync('ldd', [file], { encoding: 'utf8' }); } catch (e) { return String(e.stdout || ''); } };
+  let osRelease = '';
+  try { osRelease = fs.readFileSync('/etc/os-release', 'utf8'); } catch { /* unknown distro: generic advice */ }
+  const engineFiles = fs.readdirSync(DEST).filter((f) => f === 'llama-server' || f.endsWith('.so')).map((f) => path.join(DEST, f));
+  const hints = [linuxLibHint('engine', [...new Set(engineFiles.flatMap((f) => lddMissing(ldd(f))))], osRelease)];
+  try {
+    const { chromium } = await import('playwright');
+    if (fs.existsSync(chromium.executablePath())) hints.push(linuxLibHint('browser', lddMissing(ldd(chromium.executablePath())), osRelease));
+  } catch { /* Playwright not installed yet: npm install comes first */ }
+  const todo = hints.filter(Boolean);
+  console.log(todo.length ? `\n${todo.join('\n\n')}` : 'System libraries for the engine and the browser: all present.');
+}

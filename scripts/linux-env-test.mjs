@@ -6,8 +6,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { toolScriptCommand } from '../server/tools.js';
-import { osReleaseName, lspciGpus } from '../server/environment.js';
-import { needsHeadless } from '../server/browser.js';
+import { osReleaseName, lspciGpus, lddMissing, packageManager, linuxLibHint } from '../server/environment.js';
+import { needsHeadless, chromeSandboxBlocked } from '../server/browser.js';
 
 let failed = 0;
 function check(name, fn) {
@@ -52,6 +52,38 @@ check('browser goes headless only on Linux with no display', () => {
   assert.equal(needsHeadless('darwin', {}), false);
 });
 
+check('Chromium sandbox off only as root or under the Ubuntu AppArmor user-namespace restriction', () => {
+  const file = (v) => ({ read: () => v });
+  assert.equal(chromeSandboxBlocked('linux', { euid: 1000, ...file('1\n') }), true);
+  assert.equal(chromeSandboxBlocked('linux', { euid: 1000, ...file('0\n') }), false);
+  assert.equal(chromeSandboxBlocked('linux', { euid: 1000, read: () => { throw new Error('ENOENT'); } }), false);
+  assert.equal(chromeSandboxBlocked('linux', { euid: 0, ...file('0') }), true);
+  assert.equal(chromeSandboxBlocked('win32', { euid: 0, ...file('1') }), false);
+});
+
+check('ldd: missing libraries listed once', () => {
+  const out = '\tlinux-vdso.so.1 (0x00007ffd)\n\tlibgomp.so.1 => not found\n\tlibvulkan.so.1 => not found\n\tlibc.so.6 => /lib/x86_64-linux-gnu/libc.so.6 (0x7f)\n\tlibgomp.so.1 => not found\n';
+  assert.deepEqual(lddMissing(out), ['libgomp.so.1', 'libvulkan.so.1']);
+  assert.deepEqual(lddMissing('\tlibc.so.6 => /lib/libc.so.6\n'), []);
+});
+check('package manager from os-release ID / ID_LIKE', () => {
+  assert.equal(packageManager('ID=debian\n'), 'apt');
+  assert.equal(packageManager('ID=linuxmint\nID_LIKE="ubuntu debian"\n'), 'apt');
+  assert.equal(packageManager('ID=fedora\n'), 'dnf');
+  assert.equal(packageManager('ID="rocky"\nID_LIKE="rhel centos fedora"\n'), 'dnf');
+  assert.equal(packageManager('ID=manjaro\nID_LIKE=arch\n'), 'pacman');
+  assert.equal(packageManager('ID="opensuse-tumbleweed"\nID_LIKE="opensuse suse"\n'), 'zypper');
+  assert.equal(packageManager('ID=alpine\n'), '');
+});
+check('library hint names what is missing and the distro command', () => {
+  assert.equal(linuxLibHint('engine', [], 'ID=debian'), '');
+  const h = linuxLibHint('engine', ['libgomp.so.1'], 'ID=debian\n');
+  assert.match(h, /llama\.cpp engine is missing system libraries: libgomp\.so\.1/);
+  assert.match(h, /sudo apt install libgomp1 libvulkan1/);
+  assert.match(linuxLibHint('browser', ['libnss3.so'], 'ID=fedora\n'), /sudo dnf install [^\n]*\bnss\b/);
+  assert.match(linuxLibHint('browser', ['libnss3.so'], 'ID=alpine\n'), /your package manager/);
+});
+
 check('os-release PRETTY_NAME, quoted or not', () => {
   assert.equal(osReleaseName('NAME="Debian GNU/Linux"\nPRETTY_NAME="Debian GNU/Linux 12 (bookworm)"\nID=debian\n'), 'Debian GNU/Linux 12 (bookworm)');
   assert.equal(osReleaseName('PRETTY_NAME=Arch Linux\n'), 'Arch Linux');
@@ -67,6 +99,36 @@ check('lspci: graphics cards, revision dropped, other devices ignored', () => {
   assert.deepEqual(lspciGpus(out), ['Intel Corporation UHD Graphics 630', 'NVIDIA Corporation GA107M [GeForce RTX 3050 Mobile]', 'NVIDIA GeForce RTX 4070']);
   assert.deepEqual(lspciGpus(''), []);
 });
+
+// A second start must stop on the taken port before it ends "leftover" engines (the running Ruvo's model).
+{
+  const { portFree } = await import('../server/startupcheck.js');
+  const net = await import('node:net');
+  const busy = net.createServer();
+  await new Promise((r) => busy.listen(0, '127.0.0.1', r));
+  const port = busy.address().port;
+  const taken = await portFree(port);
+  await new Promise((r) => busy.close(r));
+  const freed = await portFree(port);
+  check('a taken port is seen as taken, and free again once released', () => { assert.equal(taken, false); assert.equal(freed, true); });
+  const src = fs.readFileSync(new URL('../server/index.js', import.meta.url), 'utf8');
+  const { browserOpenCommand } = await import('../server/startupcheck.js');
+  check('launchers: the browser opens on the port the server really uses', () => {
+    assert.deepEqual(browserOpenCommand('http://localhost:4777', 'win32'), ['cmd.exe', ['/c', 'start', '', 'http://localhost:4777']]);
+    assert.deepEqual(browserOpenCommand('http://localhost:4777', 'linux'), ['xdg-open', ['http://localhost:4777']]);
+    assert.deepEqual(browserOpenCommand('http://localhost:4777', 'darwin'), ['open', ['http://localhost:4777']]);
+    for (const f of ['start.bat', 'start.sh']) {
+      const t = fs.readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
+      assert.ok(/AGENT_STUDIO_OPEN_BROWSER=1/.test(t), `${f} asks the server to open the browser`);
+      assert.ok(!/localhost:\d/.test(t), `${f} has no fixed port`);
+      assert.ok(/22\.19/.test(t), `${f} checks the Node version`);
+    }
+  });
+  check('server start checks the port before it ends leftover engines', () => {
+    const at = src.indexOf('await portFree(PORT)'), kill = src.indexOf('await killOrphanedServers()');
+    assert.ok(at > 0 && kill > at, `portFree at ${at}, killOrphanedServers at ${kill}`);
+  });
+}
 
 if (failed) { console.log(`\n${failed} check(s) failed`); process.exit(1); }
 console.log('\nall checks passed');

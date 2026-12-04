@@ -83,6 +83,45 @@ export function lspciGpus(text) {
     .filter((g) => g && !/Basic|Virtual|Microsoft Corporation Basic Render/i.test(g));
 }
 
+/** Libraries `ldd` output says are missing ("libgomp.so.1 => not found"). */
+export function lddMissing(text) {
+  return [...new Set([...String(text || '').matchAll(/^\s*(\S+)\s+=>\s+not found/gm)].map((m) => m[1]))];
+}
+
+/** apt, dnf, pacman or zypper, from /etc/os-release text (ID and ID_LIKE); '' when unknown. */
+export function packageManager(osRelease) {
+  const ids = [...String(osRelease || '').matchAll(/^(?:ID|ID_LIKE)=["']?([^"'\n]*)/gm)].flatMap((m) => m[1].split(/\s+/));
+  if (ids.some((i) => /^(debian|ubuntu)$/.test(i))) return 'apt';
+  if (ids.some((i) => /^(fedora|rhel|centos)$/.test(i))) return 'dnf';
+  if (ids.some((i) => /^(arch|manjaro)$/.test(i))) return 'pacman';
+  if (ids.some((i) => /^(suse|opensuse)/.test(i))) return 'zypper';
+  return '';
+}
+
+// System packages the llama.cpp engine (OpenMP, the Vulkan loader and drivers) and Playwright's Chromium need.
+const LINUX_PACKAGES = {
+  engine: {
+    apt: 'sudo apt install libgomp1 libvulkan1 mesa-vulkan-drivers',
+    dnf: 'sudo dnf install libgomp vulkan-loader mesa-vulkan-drivers',
+    pacman: 'sudo pacman -S gcc-libs vulkan-icd-loader',
+    zypper: 'sudo zypper install libgomp1 libvulkan1',
+  },
+  browser: {
+    apt: 'sudo npx playwright install-deps chromium',
+    dnf: 'sudo dnf install alsa-lib atk at-spi2-atk at-spi2-core cairo cups-libs dbus-libs libdrm libxkbcommon mesa-libgbm nspr nss pango libXcomposite libXdamage libXext libXfixes libXrandr',
+    pacman: 'sudo pacman -S alsa-lib at-spi2-core cairo libcups libdrm libxkbcommon mesa nss pango libxcomposite libxdamage libxrandr',
+    zypper: 'sudo npx playwright install-deps chromium',
+  },
+};
+
+/** What to tell the user when the engine ('engine') or the browser ('browser') is missing libraries; '' if none. */
+export function linuxLibHint(kind, missing, osRelease) {
+  if (!missing?.length) return '';
+  const what = kind === 'engine' ? 'The llama.cpp engine' : "The agents' browser (Chromium)";
+  const cmd = LINUX_PACKAGES[kind]?.[packageManager(osRelease)];
+  return `${what} is missing system libraries: ${missing.join(', ')}.\n  ${cmd ? `Install them with: ${cmd}` : 'Install them with your package manager.'}`;
+}
+
 // Linux and macOS: the same facts the Windows branch gathers, from standard commands.
 async function detectPosix(info) {
   const sh = (cmd) => run('sh', ['-c', cmd], { timeout: 20000, maxBuffer: 4 << 20 }).then(({ stdout }) => stdout.trim()).catch(() => ''); // a missing command just leaves that fact out

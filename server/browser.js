@@ -427,8 +427,18 @@ export function needsHeadless(platform = process.platform, env = process.env) {
   return platform === 'linux' && !env.DISPLAY && !env.WAYLAND_DISPLAY;
 }
 
+// Chromium's sandbox can't start as root, nor where Ubuntu (23.10+) restricts unprivileged user namespaces through
+// AppArmor and the browser isn't one it has a profile for (Playwright's download): the browser dies at start (CI on
+// ubuntu-latest, 2026-12-04). Playwright's own launches already run without it (its chromiumSandbox default).
+export function chromeSandboxBlocked(platform = process.platform, { euid = process.geteuid?.(), read = (f) => fs.readFileSync(f, 'utf8') } = {}) {
+  if (platform !== 'linux') return false;
+  if (euid === 0) return true;
+  try { return read('/proc/sys/kernel/apparmor_restrict_unprivileged_userns').trim() === '1'; } catch { return false; }
+}
+
 export async function startRealBrowser(exe, dir, args, timeoutMs = 45000, lib = patchrightChromium || chromium) {
   if (needsHeadless() && !args.some((a) => a.startsWith('--headless'))) args = [...args, '--headless=new'];
+  if (chromeSandboxBlocked() && !args.includes('--no-sandbox')) args = [...args, '--no-sandbox'];
   fs.mkdirSync(dir, { recursive: true });
   const portFile = path.join(dir, 'DevToolsActivePort');
   fs.rmSync(portFile, { force: true });

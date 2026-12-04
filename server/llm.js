@@ -196,7 +196,9 @@ export async function listModels({ refresh = false } = {}) {
       .map(({ name, size, tools, thinking, vision, contextLength, source }) => ({ name, size, tools, thinking, vision, contextLength, source }))
       .sort((a, b) => Number(b.tools) - Number(a.tools) || Number(b.source === 'file') - Number(a.source === 'file') || a.name.localeCompare(b.name)), ...cloud];
   }
-  return [...(await listOllamaModels()), ...cloud];
+  // Ollama not running (or not installed: a new install that hasn't run setup-engine yet) means no local
+  // models, not a failed model list: cloud models and the setup hints still show.
+  return [...(await listOllamaModels().catch(() => [])), ...cloud];
 }
 
 export async function capabilities(name) {

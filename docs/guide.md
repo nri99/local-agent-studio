@@ -21,14 +21,15 @@ llama.cpp Vulkan engine. `npm run setup-engine` updates llama.cpp later.
 
 ### Getting started (new users)
 
-- **Needs:** Windows 10/11 or Linux (x64 or arm64), Node.js 20+, and a GPU with ~8 GB VRAM for the
+- **Needs:** Windows 10/11 or Linux (x64 or arm64), Node.js 22.19+, and a GPU with ~8 GB VRAM for the
   default local model (smaller models work on less; with no GPU it runs on the CPU at a smaller context).
   `npm run setup` fetches the matching llama.cpp Vulkan build on both. The desktop-control tools (Windows UI
   automation) and a few PC tools (disk walk, Windows OCR) are Windows-only and are left out on Linux. On
   Linux, saved API keys are AES-256-GCM encrypted with a master key kept in the system keyring
   (`secret-tool`), or in `~/.config/agent-studio/master.key` (owner-only) when there is no keyring.
   Python 3 is needed for `run_python` and Python tools (`python3` on Linux). With no display (a server or an
-  SSH session), the agents' browser runs headless.
+  SSH session), the agents' browser runs headless. On Linux, `npm run setup` also checks the system libraries the
+  engine and the browser load (a minimal Debian or Fedora lacks some) and prints the install command for the distro.
 - **Model:** put a GGUF model (for example a Qwen 9B instruct quant) in `models/`, then pick it in
   Settings → Engines and models. See "Engines and models" below.
 - **First sign-in:** on first start a random password is written to `data/initial-password.txt`.
@@ -524,7 +525,8 @@ folder is where changes are made and tested.
 Lessons can stop working without anyone changing them. Booking sites redesign their pages, the
 travel agent gets new releases, and Ruvo's own code changes. Two safeguards catch this.
 
-**Weekly self-test (`server/selftest.js`).** The lesson suite runs by itself every Sunday from 4 AM:
+**Weekly self-test (`server/selftest.js`).** Off on a new install; turn it on with `"enabled": true` in
+`data/selftest.json`. Then the lesson suite runs by itself every Sunday from 4 AM:
 - It waits until no agent is working and enough memory is free. If it can't start by 8 AM, it
   skips that week.
 - A taught lesson (one that has ever passed) that fails twice in a row is a regression, and your

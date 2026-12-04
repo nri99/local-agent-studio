@@ -20,6 +20,7 @@ import { addSubscription, pushDevices, pushPublicKey, removeSubscription, sendPu
 import { loadSchedules, removeSchedule, startScheduler, updateSchedule } from './schedules.js';
 import { stripToolStatusComments } from './toolstatus.js';
 import { resumable } from './resume.js';
+import { browserOpenCommand, portFree } from './startupcheck.js';
 
 const VERSION = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
 
@@ -63,6 +64,13 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // listening on 0.0.0.0:4777 and forwarding to this server on another port).
 const PORT = Number(process.env.PORT) || Number(settings.port) || 4777;
 const HOST_PORTS = [...new Set([PORT, ...(settings.proxyPorts || []).map(Number).filter(Boolean)])];
+// A second start (start.bat twice, Ruvo already running at logon) stops here, before anything else starts: further
+// down, startup ends leftover engines, which would end the running Ruvo's model.
+function portInUse(port) {
+  console.error(`\n  Port ${port} is already in use: Ruvo is probably running already (open http://localhost:${port}),\n  or another app has it. To use another port, set "port" in data/settings.json or the PORT variable.\n`);
+  process.exit(1);
+}
+if (!(await portFree(PORT))) portInUse(PORT);
 const DATA_DIR = path.join(ROOT, 'data');
 const DATA_FILE = path.join(DATA_DIR, 'agents.json');
 const WORKSPACES = process.env.AGENT_STUDIO_WORKSPACES || path.join(ROOT, 'workspaces');
@@ -1255,9 +1263,17 @@ scheduleIndexing(); // search_my_files: index the user's documents in the backgr
 const orphans = await killOrphanedServers();
 if (orphans) console.log(`  Stopped ${orphans} leftover llama-server process(es) from a previous run.`);
 
+// Taken in the moment since the check at the top: the same message, not a stack trace.
+server.on('error', (e) => { if (e.code === 'EADDRINUSE') portInUse(PORT); else throw e; });
 server.listen(PORT, '127.0.0.1', () => {
   const engine = settings.engine === 'llamacpp' ? 'llama.cpp (Vulkan)' : `Ollama at ${OLLAMA_URL}`;
   console.log(`\n  Ruvo running at http://localhost:${PORT}\n  Engine: ${engine}\n  Workspaces: ${WORKSPACES}\n`);
+  // start.bat / start.sh ask for the browser here, once the server listens and on the port it really uses (the
+  // launchers used to open a fixed port after a fixed wait: the owner's 4778 in start.bat, while new installs use 4777).
+  if (process.env.AGENT_STUDIO_OPEN_BROWSER === '1') {
+    const [cmd, args] = browserOpenCommand(`http://localhost:${PORT}`);
+    import('node:child_process').then(({ spawn }) => spawn(cmd, args, { detached: true, stdio: 'ignore', windowsHide: true }).on('error', failed('open-browser')).unref()).catch(failed('open-browser'));
+  }
   // Tasks a crash, restart or reboot interrupted pick up where they left off, except runs whose runner
   // script is gone (lessons, scripts/ask.mjs): see resume.js.
   setTimeout(() => {

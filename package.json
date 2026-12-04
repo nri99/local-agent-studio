@@ -3,6 +3,9 @@
   "version": "0.28.0",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=22.19.0"
+  },
   "bin": {
     "agent-studio-coder": "./scripts/coder-cli.mjs",
     "asc": "./scripts/coder-cli.mjs"

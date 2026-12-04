@@ -1,3 +1,9 @@
+# LF everywhere, also on Windows checkouts (Git for Windows defaults to CRLF): the code and its tests read
+# their own files line by line, and a CRLF clone failed the architecture, search and disk-walk tests.
+* text=auto eol=lf
+# cmd.exe wants CRLF batch files.
+*.bat text eol=crlf
+*.cmd text eol=crlf
 # Scripts that run inside WSL must keep Unix line endings (a CRLF checkout would break the relay).
 *.sh text eol=lf
 *.service text eol=lf
