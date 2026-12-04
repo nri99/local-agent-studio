@@ -14,7 +14,7 @@ All commands run from the repo folder: `cd C:\Users\you\dev\agent-studio`. They 
 
 ## 1. The app
 
-**Open it:** double-click `start.bat` (or run `npm start`), then go to **http://localhost:4778** on this PC. From your phone or anywhere else, use **example.org**. There you sign in with Cloudflare Access instead of the app password.
+**Open it:** double-click `start.bat` (or run `npm start`), then go to **http://localhost:4777** on this PC. Remote access (for example from your phone through Cloudflare Access on your own domain) is optional and off by default; see "Login and remote access" in the [full guide](guide.md).
 
 **Use it:** type a task in plain words, e.g. *"Find the cheapest hotel in Rio Rancho for January 23 to 26"*. An agent picks the tools and works through the task step by step, and you can watch each step.
 

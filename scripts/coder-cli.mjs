@@ -275,7 +275,7 @@ export function completeCliInput(line = '', workspace = process.cwd()) {
   if (at) {
     const prefix = at[1] || '';
     const low = prefix.toLowerCase();
-    const files = listWorkspaceFiles(workspace, 400);
+    const files = listWorkspaceFiles(workspace, 5000);
     const hits = files
       .filter((f) => !low || f.toLowerCase().includes(low))
       .sort((a, b) => Number(b.toLowerCase().startsWith(low)) - Number(a.toLowerCase().startsWith(low)) || a.length - b.length || a.localeCompare(b))

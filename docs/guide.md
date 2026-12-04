@@ -1,4 +1,6 @@
-# Agent Studio
+# Agent Studio: full guide
+
+> Sections on remote access (Cloudflare, VPS, WireGuard, WSL) describe the author's own setup as a worked example; `example.org` stands for your domain. A fresh install listens on http://localhost:4777 only.
 
 A local, multi-agent workspace. Tell agents what to do; they write and run code, work with files,
 search the web, and drive a real (headless) Chromium browser. Optionally, they can look at
@@ -120,7 +122,7 @@ CPU-only formats). The real fix for running the big model as the agent is hardwa
 
 Superseded by the setup above; kept for reference.
 
-`A:\AgentStudioModels\Qwen3.6-35B-A3B-UD-Q3_K_XL.gguf` (15.7 GB, unsloth). Extra model folders are
+`Qwen3.6-35B-A3B-UD-Q3_K_XL.gguf` (15.7 GB, unsloth), in `models/` or an extra model folder. Extra model folders are
 listed under `modelDirs` in `data/settings.json`. This is a mixture-of-experts model: about 3.6B of its
 35B parameters are active per token. Agent Studio keeps attention and 9 of 40 expert layers on the
 GPU and the rest in RAM (`--n-cpu-moe 31`), with 2048-token batches (prompt reading 106 → 370
@@ -230,7 +232,7 @@ approving.
   **Change password** in the sidebar, which signs out other devices and deletes that file.
 - Only a scrypt hash is stored (`data/auth.json`). Sessions last 30 days in an HttpOnly, Secure,
   SameSite=Strict cookie. After 8 failed sign-ins in 15 minutes, sign-in is paused.
-- Port: `port` in `data/settings.json` (currently 4778). `proxyPorts` lists extra ports requests may
+- Port: `port` in `data/settings.json` (default 4777). `proxyPorts` lists extra ports requests may
   be addressed to through a port forward (4777).
 - If you use `netsh interface portproxy` to reach Agent Studio from WSL, never point a forward that
   listens on 0.0.0.0:P at 127.0.0.1:P on the same port P: when Agent Studio isn't listening, the
@@ -1070,7 +1072,7 @@ the running version; open pages reload themselves when the server's page files c
 Everything Agent Studio keeps is inside its folder: settings, sign-in, memory, records,
 transactions, email connection, saved browser sign-ins, playbooks (`data/`, `playbooks/`), and
 `node_modules`. Copy the folder to another PC and run `npm start`. Not inside the folder: the model
-files when `modelDirs` points elsewhere (`A:/AgentStudioModels` here), the llama.cpp engine download
+files when `modelDirs` points elsewhere (for example a folder on a roomier drive), the llama.cpp engine download
 (`engine/`, fetched again by `npm run setup-engine`), and this PC's extras (the AgentStudio
 scheduled task, WSL with SearXNG, WireGuard and the example.org relay). Secrets in `data/` are not
 encrypted with this PC's Windows key on purpose, so the copy keeps working; keep the folder private.
