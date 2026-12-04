@@ -15,7 +15,7 @@ const walk = (dir, out = []) => {
   }
   return out;
 };
-const sources = [...walk(path.join(ROOT, 'server')), ...walk(path.join(ROOT, 'scripts')), ...walk(path.join(ROOT, 'public')), path.join(ROOT, 'README.md'), path.join(ROOT, 'package.json'), path.join(ROOT, 'start.bat'), path.join(ROOT, 'run-forever.ps1')]
+const sources = [...walk(path.join(ROOT, 'server')), ...walk(path.join(ROOT, 'scripts')), ...walk(path.join(ROOT, 'public')), path.join(ROOT, 'README.md'), path.join(ROOT, 'docs', 'guide.md'), path.join(ROOT, 'package.json'), path.join(ROOT, 'start.bat'), path.join(ROOT, 'run-forever.ps1')]
   .map((p) => ({ p, text: read(p) }));
 
 let failed = 0;
