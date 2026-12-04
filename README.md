@@ -11,11 +11,12 @@ real browser, work with your files and carry out tasks on the internet end to en
 through llama.cpp. No cloud account is needed. Cloud models are an optional extra you can switch on
 when a task needs more power.
 
-![A Ruvo researcher agent on a local 9B model researching high-yield savings accounts: it ran a multi-source search, is reading NerdWallet, Investopedia and WSJ pages in its own browser, and is about to write a cited Word report](docs/media/ruvo-task.png)
+![Demo: a Ruvo researcher agent on a local 9B model researches high-yield savings accounts, reads the top pages in its own browser, writes a cited Word report, then corrects the numbers its checks flagged](docs/media/ruvo-demo.gif)
 
-*Above: a researcher agent at work on a local Qwen 9B model (llama.cpp, Vulkan). It searched several
-sources at once and is reading the top pages in its own browser, shown on the right. Next it writes a
-cited Word report. Every number in it is then fact-checked against the pages it read.*
+*Above, sped up: a researcher agent on a local Qwen 9B model (llama.cpp, Vulkan), about 5 minutes of
+real time. It searches several sources at once, reads the top pages in its own browser (right), and
+writes a cited Word report. Its checks then flag numbers that didn't match the sources, and it fixes
+them.*
 
 ## About this project
 
