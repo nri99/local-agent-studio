@@ -1,4 +1,4 @@
-// Benchmark tasks for Agent Studio agents. Each task prepares input files in a fresh workspace,
+// Benchmark tasks for Ruvo agents. Each task prepares input files in a fresh workspace,
 // gives the agent an instruction, and grades the result automatically (no model involved).
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';

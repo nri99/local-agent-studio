@@ -1,5 +1,5 @@
 # Get started
-Get to know a new user and set Agent Studio up for their life: memory, records, email, briefing.
+Get to know a new user and set Ruvo up for their life: memory, records, email, briefing.
 
 1. Call update_plan with: about you, bills and dates, email, money, briefing, summary.
 2. Call ask_user once with all of these in one short message (they can skip any):
@@ -14,5 +14,5 @@ Get to know a new user and set Agent Studio up for their life: memory, records, 
 6. Money: tell the user that if they download their bank statements (CSV or OFX) into Downloads and say "import my statements", agents can answer where their money goes and find subscriptions without signing in to the bank each time.
 7. Briefing: call ask_user: "Want a daily briefing? Say a time (e.g. 7am weekdays), or no." End your turn and wait.
    If they want one, call schedule add with kind "task", title "Daily briefing", when = their words, and text = "Follow the daily-briefing playbook." Say it runs in its own agent and notifies them.
-8. Notifications: tell the user to turn on Notifications (sidebar) on their phone and computer so reminders and results reach them when Agent Studio is closed.
+8. Notifications: tell the user to turn on Notifications (sidebar) on their phone and computer so reminders and results reach them when Ruvo is closed.
 9. Finish with a short summary: what you saved (memory, records, schedules) and three example things they can ask, picked for what they said they want help with, e.g. "remind me Friday at 5pm to call the dentist", "what's coming up this month?", "find me a cheaper car insurance quote".

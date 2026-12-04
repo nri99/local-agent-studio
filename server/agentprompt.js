@@ -25,7 +25,7 @@ function statementsFor(task, workspace) {
       const list = readStatement(f);
       const subs = recurring(list).filter((r) => r.kind !== 'repeat purchase').map((r) => `- ${r.title}: $${r.amount.toFixed(2)} ${r.every}`).join('\n');
       parts.push(`${f}\n${spendingSummary({ list })}${subs ? `\nSubscriptions and bills:\n${subs}` : ''}`);
-    } catch { /* not a statement Agent Studio can read; the agent handles it */ }
+    } catch { /* not a statement Ruvo can read; the agent handles it */ }
   }
   return parts.join('\n\n').slice(0, 5000);
 }
@@ -80,7 +80,7 @@ export function youngFeeLookupRefused(query, request) {
 export function sendAfterOkNote(name, args, request) {
   if (name !== 'email' || String(args?.action).toLowerCase() !== 'draft') return '';
   if (!/\b(ask|check with|confirm with) me (first|before)|\bbefore (it'?s|it is|it gets|you) (sent|send)|\bwith my (ok|okay|approval)\b/i.test(String(request || ''))) return '';
-  return '\n\n[Agent Studio] The user wants this sent once they say yes, and a draft asks them nothing. Call email action send with the same to, subject and body: it shows them the message and sends only if they approve.';
+  return '\n\n[Ruvo] The user wants this sent once they say yes, and a draft asks them nothing. Call email action send with the same to, subject and body: it shows them the message and sends only if they approve.';
 }
 
 
@@ -114,8 +114,8 @@ export function systemPromptParts(agent, toolNames, ctx = {}) {
     has('lookup') && '- Official & vertical sources: use lookup first instead of web scraping when you have the exact name/ID/repo/DOI/domain: Wikipedia (wiki), dictionary (define), NHTSA vehicle recalls/VIN (recalls, vin), FDA drug labels (drug), arXiv/OpenAlex/Scholar/Patents/PubMed/Unpaywall (arxiv, openalex, scholar, patents, pubmed, unpaywall), similar pages (similar), GitHub repos & issues/PRs (github, github_issues), npm/PyPI (npm, pypi), Hacker News (hn), Google News RSS (news), Stack Overflow (stackexchange), SEC EDGAR (sec), CourtListener case law (courtlistener), Reddit/Bluesky/Mastodon (reddit, bluesky, mastodon), YouTube/audio transcript (youtube), OpenStreetMap (osm), Wayback/Common Crawl (archive, commoncrawl), FTS5 passage cache (cache), or site_dive (ONLY on an exact domain named by the user or seen in search results). For medicines, give the label\'s facts and say to follow the package and ask a pharmacist or doctor.',
     has('run_python') && '- Dates, times and money: work out every "N days before", "an hour after landing", late fee or total with a tool (dates, run_python), never in your head; a lease answer once got its fee and notice date wrong from mental math. In schedules and itineraries, check every time against the fixed ones (flight times, check-out, opening hours) before answering.',
     !isCoder && has('run_python') && '- Sorting transactions into categories yourself: print each merchant with the category you gave it and the leftovers, and fix misfiled ones before totaling (a chart once put gas stations under "Other" and said there was no gas spending).',
-    has('browser_click') && '- Booking, ordering or paying for the user: pick the option that matches the request exactly (date, time, party size), go up to the final confirmation page, then click its final button (Complete reservation, Place order, Submit): Agent Studio pauses that click and asks the user with an Approve button, so don\'t ask for the OK in words or with ask_user. If they say no, stop and give a short summary (what, when, the total). Never type their personal or payment details, and never say something is booked unless the site shows a confirmation.',
-    // The user asked Agent Studio to fill in job applications for them (2026-10-19); they submit.
+    has('browser_click') && '- Booking, ordering or paying for the user: pick the option that matches the request exactly (date, time, party size), go up to the final confirmation page, then click its final button (Complete reservation, Place order, Submit): Ruvo pauses that click and asks the user with an Approve button, so don\'t ask for the OK in words or with ask_user. If they say no, stop and give a short summary (what, when, the total). Never type their personal or payment details, and never say something is booked unless the site shows a confirmation.',
+    // The user asked Ruvo to fill in job applications for them (2026-10-19); they submit.
     // An agent clicking fields by number on a re-rendering Workable form answered "yes, I worked for
     // Jenzabar before" (2026-10-19): forms are filled with fill_form, which only uses the user's facts.
     has('fill_form') && '- Job applications and other long forms the user asks you to fill in: open the form, then call fill_form with the user\'s facts (from their resume and what they told you) as profile, their resume and cover letter files, and in answers only the answers the user gave to specific questions. Never answer a question yourself with browser_click or browser_type, above all yes/no and screening questions ("have you worked here before", work authorization, sponsorship, relatives, salary, start date, demographics, legal statements): fill_form lists what it left, and those are for the user. You may use browser_type only for a field fill_form reported under "Needs checking", with the same value. Never click the final Submit or Apply button: stop and tell the user what was filled and the list of questions left for them.',
@@ -164,10 +164,10 @@ export function systemPromptParts(agent, toolNames, ctx = {}) {
   const facts = ctx.facts ? `\n\nFacts checked earlier (each was read on its source page; use them instead of researching again, and cite the source):\n${ctx.facts}` : '';
   const given = ctx.given ? '\n\nThe request already states the figures to decide between. Answer from them: they are the user\'s own and newer than anything a search would find. Compare them exactly (show the difference), keep any detail the user gave (a rating stays with its hotel, whichever site sells it), and don\'t search for other prices or places.' : '';
   const records = has('records') && ctx.records ? `\n\nThe user's records (bills, policies, dates):\n${ctx.records}` : '';
-  const statements = ctx.statements ? `\n\nStatement files in this request, already read and categorized by Agent Studio. Use these totals and categories (also for charts: put them into your run_python script as numbers) instead of categorizing the transactions yourself; categories map as Dining = restaurants, Gas and auto = gas, Housing = rent. For other details call transactions with path = the file:\n${ctx.statements}` : '';
+  const statements = ctx.statements ? `\n\nStatement files in this request, already read and categorized by Ruvo. Use these totals and categories (also for charts: put them into your run_python script as numbers) instead of categorizing the transactions yourself; categories map as Dining = restaurants, Gas and auto = gas, Housing = rent. For other details call transactions with path = the file:\n${ctx.statements}` : '';
   // 2026-11-09: finish the invariant system message before task-specific context.
   // A changed clock, memory, playbook or workspace must not change this shared message.
-  const prefix = `You are an autonomous AI agent working on the user's computer inside Agent Studio. You accomplish tasks by calling tools. Do the work yourself instead of explaining how the user could do it.${role.prompt ? `\n\n${role.prompt}` : ''}
+  const prefix = `You are an autonomous AI agent working on the user's computer inside Ruvo. You accomplish tasks by calling tools. Do the work yourself instead of explaining how the user could do it.${role.prompt ? `\n\n${role.prompt}` : ''}
 
 Workflow:
 1. ${isCoder ? 'Understand the goal. For small or medium coding tasks (under ~5 files), work directly without update_plan; use update_plan only for large multi-subsystem work.' : 'Understand the goal. For anything with 3+ steps, call update_plan first, naming in each step the tool you will use for it (from your tool list), then keep step statuses current (mark a step in_progress when you start it and done when it is verified).'}
@@ -205,7 +205,7 @@ export function taskPromptMessages(agent, toolNames, ctx = {}) {
   const { prefix, context } = systemPromptParts(agent, toolNames, ctx);
   // Harness context precedes the real request, keeping all task information while giving
   // identical tool/role prompts an invariant first message boundary for engine prefix reuse.
-  return [{ role: 'system', content: prefix }, { role: 'user', content: `[Agent Studio task context]\n${context}` }];
+  return [{ role: 'system', content: prefix }, { role: 'user', content: `[Ruvo task context]\n${context}` }];
 }
 
 // The part of a final answer that asks the user for information the agent needs ('' if it doesn't).

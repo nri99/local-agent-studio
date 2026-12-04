@@ -1,7 +1,7 @@
 // Model scout: finds the best local models this PC can run, as new ones come out. It reads Hugging
 // Face's public model API (no account, nothing about the user is sent) for GGUF models from trusted
 // publishers, picks the best quantization of each that fits this PC's graphics memory and RAM, checks
-// that its chat template supports tool calling (Agent Studio needs it), and compares it with the
+// that its chat template supports tool calling (Ruvo needs it), and compares it with the
 // model in use. It downloads nothing: trying a candidate is a download the user agrees to, then the
 // lesson suite decides (the command is printed).
 //
@@ -53,7 +53,7 @@ function detectVram() {
 }
 const vram = detectVram();
 const ram = opt('ram') ? Number(opt('ram')) * GB : os.totalmem();
-// What has to stay free while a model runs: Windows, Agent Studio, the agents' browsers, the
+// What has to stay free while a model runs: Windows, Ruvo, the agents' browsers, the
 // context cache. A 16.8 GB 35B model left too little on 32 GB (a comparison run was killed).
 const reserve = Number(opt('reserve', 24)) * GB;
 const gpuBudget = Math.max(0, vram - 1.5 * GB); // room for the context cache on the card

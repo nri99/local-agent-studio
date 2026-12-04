@@ -63,7 +63,7 @@ check('names: another namespace keeps it, another host keeps the host', manifest
 check('GPU size: read from --list-devices, else null', deviceMiB('Available devices:\n  CUDA0: NVIDIA GeForce RTX 4070 SUPER (12281 MiB, 11234 MiB free)') === 12281 && deviceMiB('no devices') === null);
 check('VRAM: fits with the 650 MiB margin left, not with less; unknown readings fit', fitsVram(11631, 12281) && !fitsVram(11632, 12281) && fitsVram(null, 12281) && fitsVram(9000, null));
 
-// Agent Studio's own notes go as a <tool_response>, so Qwen's template keeps the earlier reasoning and
+// Ruvo's own notes go as a <tool_response>, so Qwen's template keeps the earlier reasoning and
 // the prompt only grows (checked against llama-server's /apply-template, 2026-11-01); the user's
 // own follow-up stays a query, and a note before any query is left alone.
 {
@@ -71,14 +71,14 @@ check('VRAM: fits with the 650 MiB margin left, not with less; unknown readings 
     { role: 'system', content: 'sys' },
     { role: 'user', content: 'Find the weather.' },
     { role: 'assistant', content: 'It is 70F.', thinking: 'Done.' },
-    { role: 'user', content: '[Agent Studio] Your reply tells the user to click the next step themselves.' },
-    { role: 'user', content: '[Agent Studio fact check] These values...' },
+    { role: 'user', content: '[Ruvo] Your reply tells the user to click the next step themselves.' },
+    { role: 'user', content: '[Ruvo fact check] These values...' },
     { role: 'user', content: 'And tomorrow?' },
   ];
   const out = toOpenAI(hist);
-  check('notes: Agent Studio notes go as tool responses', out[3].content === '<tool_response>\n[Agent Studio] Your reply tells the user to click the next step themselves.\n</tool_response>' && out[4].content.startsWith('<tool_response>\n[Agent Studio fact check]') && out[3].role === 'user');
+  check('notes: Ruvo notes go as tool responses', out[3].content === '<tool_response>\n[Ruvo] Your reply tells the user to click the next step themselves.\n</tool_response>' && out[4].content.startsWith('<tool_response>\n[Ruvo fact check]') && out[3].role === 'user');
   check('notes: the user\'s follow-up and the reasoning stay as they are', out[5].content === 'And tomorrow?' && out[2].reasoning_content === 'Done.');
-  check('notes: a note before any user query stays plain', toOpenAI([{ role: 'user', content: '[Agent Studio] hi' }])[0].content === '[Agent Studio] hi');
+  check('notes: a note before any user query stays plain', toOpenAI([{ role: 'user', content: '[Ruvo] hi' }])[0].content === '[Ruvo] hi');
 }
 
 console.log(failed ? `\n${failed} check(s) failed` : '\nall checks passed');

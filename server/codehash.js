@@ -1,4 +1,4 @@
-// A fingerprint of Agent Studio's server code (every server/*.js file). The server takes it once at
+// A fingerprint of Ruvo's server code (every server/*.js file). The server takes it once at
 // startup and sends it with each page's first message; the release check (scripts/eval/run.mjs)
 // takes it from the files on disk and refuses to run if they differ. A fix made after the server
 // started isn't in the running process: a rerun "tested" a job_hunt fix the agents never ran

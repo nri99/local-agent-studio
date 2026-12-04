@@ -18,7 +18,7 @@ export default function controlTools(ctx) {
         // ahead in the same run once approved. act-2 asked "Should I click "Complete reservation"...?"
         // here after being told not to ask in words (2026-10-31).
         if (!agent.approvalAsked && asksInWords(agent.currentRequest?.() || '', String(question))) {
-          throw new Error('Not asked: don\'t ask for the OK to do the last step with ask_user. Call the step itself now (click the final button such as Complete reservation, Place order or Submit, send the email, or for a filled application call fill_form again with submit: true): Agent Studio pauses it and shows the user your step with an Approve button, so nothing happens without their OK. Use ask_user only for missing information or a choice between options.');
+          throw new Error('Not asked: don\'t ask for the OK to do the last step with ask_user. Call the step itself now (click the final button such as Complete reservation, Place order or Submit, send the email, or for a filled application call fill_form again with submit: true): Ruvo pauses it and shows the user your step with an Approve button, so nothing happens without their OK. Use ask_user only for missing information or a choice between options.');
         }
         // Asking the user to sign in on the open sign-in page: show the sign-in card ("Sign in now").
         const pageUrl = agent.browser.page && !agent.browser.page.isClosed() ? agent.browser.page.url() : '';
@@ -77,9 +77,9 @@ export default function controlTools(ctx) {
       },
     },
 
-    // What happened in a past task, and Agent Studio's own errors (trace.js, log.js): for finding why a task failed.
+    // What happened in a past task, and Ruvo's own errors (trace.js, log.js): for finding why a task failed.
     task_trace: {
-      schema: fn('task_trace', 'Look at how past tasks went: "list" the recent tasks (agent, model, time, steps, failures), "show" one task\'s steps with inputs, results, timings and the answer (the latest, or by id or agent name), "log" for Agent Studio\'s recent errors and warnings, or "feedback" for what the user flagged as wrong in the app.', {
+      schema: fn('task_trace', 'Look at how past tasks went: "list" the recent tasks (agent, model, time, steps, failures), "show" one task\'s steps with inputs, results, timings and the answer (the latest, or by id or agent name), "log" for Ruvo\'s recent errors and warnings, or "feedback" for what the user flagged as wrong in the app.', {
         command: { type: 'string', enum: ['list', 'show', 'log', 'feedback'], description: 'list, show, log or feedback' },
         id: { type: 'string', description: 'For show: a trace id from list (YYYY-MM-DD/...); empty = the latest' },
         agent: { type: 'string', description: 'Only tasks of the agent with this name' },

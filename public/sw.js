@@ -4,7 +4,7 @@
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 
-// Web Push from Agent Studio (server/push.js): reminders, questions, approvals, finished tasks, price
+// Web Push from Ruvo (server/push.js): reminders, questions, approvals, finished tasks, price
 // drops, also when no page is open. A page in front shows its own toast, so the push is skipped then;
 // the same tag replaces a notification the page already showed instead of adding a second one.
 self.addEventListener('push', (e) => {
@@ -13,7 +13,7 @@ self.addEventListener('push', (e) => {
   e.waitUntil((async () => {
     const wins = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
     if (wins.some((w) => w.visibilityState === 'visible' && w.focused)) return;
-    await self.registration.showNotification(m.title || 'Agent Studio', { body: m.body || '', tag: m.tag, data: { agentId: m.agentId }, icon: '/icon.svg', badge: '/icon.svg' });
+    await self.registration.showNotification(m.title || 'Ruvo', { body: m.body || '', tag: m.tag, data: { agentId: m.agentId }, icon: '/icon.svg', badge: '/icon.svg' });
   })());
 });
 

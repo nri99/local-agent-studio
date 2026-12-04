@@ -44,10 +44,10 @@ try {
   check('the git summary and repo map are shown once per task', !second.includes('GIT (') && !second.includes('REPO MAP'));
   const statDirty = await gitDiffStat(real);
   check('gitDiffStat reports uncommitted changes on a dirty repo and skips non-git dirs', /M a\.js/.test(statDirty) && /\?\? new\.js/.test(statDirty) && (await gitDiffStat(tmp)) === '', statDirty);
-  // A task folder inside Agent Studio's own repo (workspaces/...) never gets Agent Studio's CLAUDE.md or git state.
+  // A task folder inside Ruvo's own repo (workspaces/...) never gets Ruvo's CLAUDE.md or git state.
   const ws = path.join(fileURLToPath(new URL('../workspaces', import.meta.url)), `projnotes-test-${process.pid}`);
   fs.mkdirSync(ws, { recursive: true });
-  try { check('a task folder under workspaces/ gets nothing from Agent Studio itself', (await projectNotes(ws, new Set())) === ''); }
+  try { check('a task folder under workspaces/ gets nothing from Ruvo itself', (await projectNotes(ws, new Set())) === ''); }
   finally { fs.rmSync(ws, { recursive: true, force: true }); }
 } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 console.log(failed ? `\n${failed} check(s) failed` : '\nall checks passed');

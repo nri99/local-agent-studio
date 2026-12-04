@@ -1,5 +1,5 @@
 // Self-improvement (knowledge only): agents get better at the user's tasks without anyone editing
-// Agent Studio's code. Nightly (03:00, when no agent is working) or on "Improve now":
+// Ruvo's code. Nightly (03:00, when no agent is working) or on "Improve now":
 // 1. Find recent tasks that went wrong: a thumbs-down (with the user's note), errors, answers the
 //    self-check or fact check sent back, runs that hit their limits.
 // 2. For each (up to 3 a run), the model, with no tools, proposes ONE fix: a lesson for similar tasks,
@@ -221,7 +221,7 @@ function applyFix(fix, c) {
     });
   }
   return (async () => {
-    // General playbooks go with Agent Studio (playbooks/); ones about this user stay in data/playbooks.
+    // General playbooks go with Ruvo (playbooks/); ones about this user stay in data/playbooks.
     // Personal additions to a shipped playbook go into a personal copy of it, never the shipped file.
     const personal = isPersonal(fix.text);
     const existing = await playbookPath(fix.name);

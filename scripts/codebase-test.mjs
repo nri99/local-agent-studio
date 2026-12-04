@@ -1,6 +1,6 @@
-// Keeps Agent Studio one unified tool (the user, 2026-10-24: everything in the codebase must be used by it,
+// Keeps Ruvo one unified tool (the user, 2026-10-24: everything in the codebase must be used by it,
 // no pile of one-off scripts, and it must not drift into something else). Fails when a file in scripts/ is
-// not wired into Agent Studio: referenced by server code, another script (lesson runs, maintenance), a
+// not wired into Ruvo: referenced by server code, another script (lesson runs, maintenance), a
 // service file or the README. Tests (*-test.mjs) are exempt. Run: node scripts/codebase-test.mjs
 import fs from 'node:fs';
 import path from 'node:path';
@@ -23,7 +23,7 @@ const scripts = fs.readdirSync(path.join(ROOT, 'scripts'), { withFileTypes: true
 for (const name of scripts) {
   const users = sources.filter((s) => path.basename(s.p) !== name && s.text.includes(name)).map((s) => path.relative(ROOT, s.p));
   const ok = users.length > 0;
-  console.log(`${ok ? 'ok  ' : 'FAIL'} scripts/${name}${ok ? '' : ': nothing in Agent Studio uses it (wire it in as a tool or Settings action, or delete it)'}`);
+  console.log(`${ok ? 'ok  ' : 'FAIL'} scripts/${name}${ok ? '' : ': nothing in Ruvo uses it (wire it in as a tool or Settings action, or delete it)'}`);
   if (!ok) failed++;
 }
 // Throwaway files at the top level don't belong in the repo either.

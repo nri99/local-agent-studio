@@ -1,4 +1,4 @@
-// Pipes stdin/stdout to Agent Studio on this PC's loopback. WSL starts one of these per incoming
+// Pipes stdin/stdout to Ruvo on this PC's loopback. WSL starts one of these per incoming
 // connection (socat EXEC through WSL interop), so traffic from the WireGuard tunnel reaches the
 // app without a Windows firewall rule or admin rights: the TCP connection is made by Windows itself.
 import net from 'node:net';

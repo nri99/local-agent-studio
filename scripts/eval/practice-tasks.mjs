@@ -1,5 +1,5 @@
 // Practice tasks: everyday requests from many kinds of people and places, run when the PC is idle
-// (scripts/eval/autopilot.mjs --practice) to find what Agent Studio still gets wrong. They aren't
+// (scripts/eval/autopilot.mjs --practice) to find what Ruvo still gets wrong. They aren't
 // graded lessons: the run's own verdict (clean / fixed itself / problem), its tool errors and the
 // mistakes its checks caught go into data/improve-queue.json, and the worst become fixes and lessons.
 // Kept general on purpose (the owner, 2026-10-29: tools must work for anyone, not one person's

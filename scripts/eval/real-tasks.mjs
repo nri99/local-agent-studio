@@ -1,4 +1,4 @@
-// Benchmark tasks taken from the user's own Agent Studio sessions (same wording), so changes are
+// Benchmark tasks taken from the user's own Ruvo sessions (same wording), so changes are
 // measured against the work actually done on this PC. Web results change over time, so graders check
 // what a good answer must contain (sources, prices, required facts, output files) rather than exact
 // values; the office and PC tasks are checked exactly against the files the agent wrote.

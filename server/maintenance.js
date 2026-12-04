@@ -1,10 +1,10 @@
-// Maintenance jobs that used to be side scripts, now run by Agent Studio itself (2026-10-24: "one unified
+// Maintenance jobs that used to be side scripts, now run by Ruvo itself (2026-10-24: "one unified
 // tool"): from Settings → Maintenance and from the model_scout and backup agent tools. Each job runs its
 // script (one implementation, also usable from a terminal) and returns the script's output.
 //   model_scout   scripts/model-scout.mjs     better local models that fit this PC (read-only)
 //   backup        scripts/backup-drive.mjs    copy data to settings.backupDir (a personal Drive folder)
 //   versions      scripts/release.mjs list    installed versions
-//   use_version   scripts/release.mjs use V   switch version (restarts Agent Studio)
+//   use_version   scripts/release.mjs use V   switch version (restarts Ruvo)
 //   setup_engine  scripts/setup-engine.mjs    download or repair the llama.cpp engine
 import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -27,7 +27,7 @@ export function jobArgs(action, { version } = {}, settings = readSettings()) {
   if (action === 'backup') {
     // Always an explicit folder: the script refuses to guess when two Google Drives are signed in (a school
     // Drive must never receive this data), so the folder is a setting.
-    if (!settings.backupDir) return 'No backup folder set: add "backupDir" (your personal Google Drive folder, e.g. "C:/Users/you/My Drive (you@gmail.com)/Agent Studio backup") to Settings.';
+    if (!settings.backupDir) return 'No backup folder set: add "backupDir" (your personal Google Drive folder, e.g. "C:/Users/you/My Drive (you@gmail.com)/Ruvo backup") to Settings.';
     return ['scripts/backup-drive.mjs', settings.backupDir];
   }
   if (action === 'use_version') {
@@ -37,13 +37,13 @@ export function jobArgs(action, { version } = {}, settings = readSettings()) {
   return `Unknown maintenance job "${action}".`;
 }
 
-// Runs a job; resolves { ok, text }. use_version restarts Agent Studio, so it runs detached and returns at once.
+// Runs a job; resolves { ok, text }. use_version restarts Ruvo, so it runs detached and returns at once.
 export function runMaintenance(action, opts = {}) {
   const a = jobArgs(action, opts);
   if (typeof a === 'string') return Promise.resolve({ ok: false, text: a });
   if (action === 'use_version') {
     spawn(process.execPath, a, { cwd: ROOT, detached: true, stdio: 'ignore', windowsHide: true }).unref();
-    return Promise.resolve({ ok: true, text: `Switching to ${opts.version}: Agent Studio restarts in about 10 seconds.` });
+    return Promise.resolve({ ok: true, text: `Switching to ${opts.version}: Ruvo restarts in about 10 seconds.` });
   }
   return new Promise((resolve) => {
     const p = spawn(process.execPath, a, { cwd: ROOT, windowsHide: true });
@@ -58,7 +58,7 @@ export function runMaintenance(action, opts = {}) {
 
 // Starts the autopilot (scripts/eval/autopilot.mjs: test the newest code, release it if nothing regressed)
 // when the PC is idle: no game running and none of the user's tasks for 10 minutes. The user's own tasks
-// come first: one starting mid-test stops the test, and Agent Studio goes back to the last good version
+// come first: one starting mid-test stops the test, and Ruvo goes back to the last good version
 // once that task is done (the user chose this, 2026-10-24). Off with "autopilot": false in settings.
 
 const IDLE_MS = 10 * 60000;

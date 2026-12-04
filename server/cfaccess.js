@@ -1,7 +1,7 @@
 // Sign-in through Cloudflare Access. example.org sits behind a Cloudflare Access login; for every
 // request that passed it, Cloudflare adds a token (Cf-Access-Jwt-Assertion header, CF_Authorization
 // cookie) signed with the team's private key. A valid token for an allowed email signs the user in to
-// Agent Studio too, so there is no second password on the phone. The token can't be forged without
+// Ruvo too, so there is no second password on the phone. The token can't be forged without
 // Cloudflare's key, and is checked for the right team (issuer), application (audience), expiry and
 // email. Opening the app on the PC itself (localhost) still uses the password.
 //

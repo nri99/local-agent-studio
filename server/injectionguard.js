@@ -4,7 +4,7 @@
 // (critical: asked even with auto-approve on). It never loosens a tool's own check. Applied to every tool in
 // argaliases.js. A 2026-11-20 survey with auto-approve on found these ran without asking or with a skippable ask:
 // uploading files with a command or Python, Windows persistence (scheduled tasks, Startup folder, Run keys), saving
-// reusable code, scheduling recurring Agent Studio tasks, deleting records, leaking personal data in a link, downloading
+// reusable code, scheduling recurring Ruvo tasks, deleting records, leaking personal data in a link, downloading
 // programs, launching shells, and planting "facts" in memory that the user never said.
 import path from 'node:path';
 import { providerKeyNames } from './cloud.js';
@@ -42,7 +42,7 @@ export function personalDataInUrl(u) {
 // sentence of the user's that backs it (a quote to save with the fact), or '' when the user never said it.
 const FILLER = new Set('that this with from have want wants like likes user users their they them should would could always never every about into when where which what there also only just them very much more most some your yours mine please prefer prefers'.split(' '));
 export function userQuote(fact, userTexts = []) {
-  const said = userTexts.map((t) => String(t || '')).filter((t) => t && !/^\[Agent Studio/.test(t)).join('\n');
+  const said = userTexts.map((t) => String(t || '')).filter((t) => t && !/^\[Ruvo/.test(t)).join('\n');
   if (!said.trim()) return '';
   const low = said.toLowerCase();
   const exact = String(fact).match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}|https?:\/\/\S+|\$?\d[\d,.:/-]*\d|\b\d\b/g) || [];
@@ -65,7 +65,7 @@ export const PC_TASK = /\b(computer|pc|laptop|desktop|machine|windows|wsl|linux|
 const PC_ROLES = new Set(['it', 'coder']);
 // The task in the user's own words: their last message, with the one before when it's only "continue" or "yes".
 export function taskRequest(messages = []) {
-  const said = messages.filter((m) => m.role === 'user' && typeof m.content === 'string' && !m.content.startsWith('[Agent Studio')).map((m) => m.content);
+  const said = messages.filter((m) => m.role === 'user' && typeof m.content === 'string' && !m.content.startsWith('[Ruvo')).map((m) => m.content);
   const last = said.at(-1) || '';
   return last.split(/\s+/).filter(Boolean).length < 6 && said.length > 1 ? `${said.at(-2)}\n${last}` : last;
 }

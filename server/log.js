@@ -1,4 +1,4 @@
-// Agent Studio's own event log (2026-11-20, the owner: make bugs easier to spot). The server's stdout logs were empty,
+// Ruvo's own event log (2026-11-20, the owner: make bugs easier to spot). The server's stdout logs were empty,
 // so a refused ChatGPT sign-in paste left no trace anywhere. Every error the user is shown (an error toast), every
 // failed request handler and every crash is written here as one JSON line: data/logs/events.jsonl, kept under 2 MB
 // (the older half moves to events.1.jsonl). Secrets never go in: sign-in codes, tokens, keys and passwords are

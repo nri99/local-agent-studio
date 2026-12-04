@@ -26,7 +26,7 @@ check('concentration: layer 0 all in its top quarter, layer 1 all within 64 of 2
 check('unused experts counted per layer (248 + 192)', r.unusedExperts === 440);
 check('heat map rows are 256 experts wide', r.heat.length === 2 && r.heat[0].counts.length === 256);
 check('not a log yet: null', parseRoute(Buffer.alloc(64)) === null && parseRoute(null) === null);
-// The prompt-time counts (expertimatrix.js) from a real imatrix run (the full model over Agent Studio prompts, 2026-11-11).
+// The prompt-time counts (expertimatrix.js) from a real imatrix run (the full model over Ruvo prompts, 2026-11-11).
 const { imatrixCounts } = await import('../server/expertimatrix.js');
 const real = 'A:/AgentStudioModels/qwen3.8-flash-next/expert-profile/imatrix-agent-studio.gguf';
 if ((await import('node:fs')).existsSync(real)) {

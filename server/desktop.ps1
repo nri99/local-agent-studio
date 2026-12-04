@@ -1,4 +1,4 @@
-# Desktop helper for Agent Studio: lets agents see and operate Windows apps through UI Automation,
+# Desktop helper for Ruvo: lets agents see and operate Windows apps through UI Automation,
 # the accessibility API screen readers use. Every window's controls are listed as text with numbered
 # refs (like the browser tools), so it works without vision. Runs as a long-lived process that reads
 # one JSON command per line on stdin and answers with one JSON line on stdout.

@@ -1,6 +1,6 @@
-// Hand a task to an Agent Studio agent and get back only what's needed: a verdict, the answer and
+// Hand a task to a Ruvo agent and get back only what's needed: a verdict, the answer and
 // anything that went wrong. Every run is saved in full (data/ask-runs/) and --report sums them up
-// with the lesson results, so the whole picture of how well Agent Studio is doing stays one command away.
+// with the lesson results, so the whole picture of how well Ruvo is doing stays one command away.
 //
 //   node scripts/ask.mjs "What's the weather in Springfield tomorrow?"
 //   node scripts/ask.mjs "..." --workspace C:/path --timeout 15 --keep --allow-approvals
@@ -81,7 +81,7 @@ async function improveNow() {
   const BASE = `http://127.0.0.1:${settings.port}`;
   const password = fs.readFileSync(path.join(ROOT, 'data', 'initial-password.txt'), 'utf8').split('\n')[1].trim(); // never printed
   const login = await fetch(`${BASE}/api/login`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ password }) }).catch(() => null);
-  if (!login?.ok) { console.error(`Agent Studio isn't answering on ${BASE}.`); process.exit(2); }
+  if (!login?.ok) { console.error(`Ruvo isn't answering on ${BASE}.`); process.exit(2); }
   const ws = new WebSocket(BASE.replace('http', 'ws'), { origin: `http://localhost:${settings.port}`, headers: { cookie: login.headers.get('set-cookie').split(';')[0] } });
   await new Promise((resolve) => {
     ws.onopen = () => ws.send(JSON.stringify({ type: 'improve_now' }));
@@ -101,7 +101,7 @@ async function ask(task) {
   // The login password is read here and never printed.
   const password = fs.readFileSync(path.join(ROOT, 'data', 'initial-password.txt'), 'utf8').split('\n')[1].trim();
   const login = await fetch(`${BASE}/api/login`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ password }) }).catch(() => null);
-  if (!login?.ok) { console.error(`Agent Studio isn't answering on ${BASE} (start it, or wait for a restart).`); process.exit(2); }
+  if (!login?.ok) { console.error(`Ruvo isn't answering on ${BASE} (start it, or wait for a restart).`); process.exit(2); }
   const cookie = login.headers.get('set-cookie').split(';')[0];
   const ws = new WebSocket(BASE.replace('http', 'ws'), { origin: `http://localhost:${settings.port}`, headers: { cookie } });
   // --practice: the autopilot's practice runs (named "practice: ..."), which give way to the user's own tasks.
@@ -205,7 +205,7 @@ function report() {
   const runs = (fs.existsSync(RUNS) ? fs.readdirSync(RUNS) : []).filter((f) => f.endsWith('.json'))
     .map((f) => { try { return { f, ...JSON.parse(fs.readFileSync(path.join(RUNS, f), 'utf8')) }; } catch { return null; } })
     .filter((r) => r && Date.parse(r.started) >= since);
-  const out = [`Agent Studio health, last ${days} days`, ''];
+  const out = [`Ruvo health, last ${days} days`, ''];
   // Tasks handed over with ask.
   if (runs.length) {
     const by = (v) => runs.filter((r) => r.verdict === v).length;

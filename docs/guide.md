@@ -1,4 +1,4 @@
-# Agent Studio: full guide
+# Ruvo: full guide
 
 > Sections on remote access (Cloudflare, VPS, WireGuard, WSL) describe the author's own setup as a worked example; `example.org` stands for your domain. A fresh install listens on http://localhost:4777 only.
 
@@ -39,27 +39,27 @@ llama.cpp Vulkan engine. `npm run setup-engine` updates llama.cpp later.
 
 ## Command line
 
-Two ways to use Agent Studio from a terminal, both through its own code (no separate tools):
+Two ways to use Ruvo from a terminal, both through its own code (no separate tools):
 
 - `node scripts/eval/autopilot.mjs [--dry]`: continuous releases — tests the newest committed code and releases it (version, tag, push, backup) only if no lesson regressed; the server starts it on its own when the PC is idle (`"autopilot": false` in settings turns that off). State and log: `data/autopilot.json`, `data/autopilot.log`
-- `node scripts/eval/intelligence.mjs [--dry]`: measures whether Agent Studio is getting smarter (new real tasks solved, lessons learned and kept, tools) and appends a snapshot to `INTELLIGENCE.md`
-- `node scripts/ask.mjs "task" [--timeout 15]`: gives a task to an Agent Studio agent and prints the answer
+- `node scripts/eval/intelligence.mjs [--dry]`: measures whether Ruvo is getting smarter (new real tasks solved, lessons learned and kept, tools) and appends a snapshot to `INTELLIGENCE.md`
+- `node scripts/ask.mjs "task" [--timeout 15]`: gives a task to a Ruvo agent and prints the answer
   with what it checked (runs are kept in data/ask-runs, newest 50; `--report` sums them up).
 - `node scripts/tool.mjs <tool> '<json args>'`: runs one of the agents' tools directly, without the model,
   e.g. `deal_search {"kind":"rental","where":"Rio Rancho, NM","checkin":"2027-01-23","checkout":"2027-01-26"}`
   or `pc_health`; `--list` shows every tool. Tools that need approval are refused (use the app).
-- **Agent Studio Coder CLI (`npm run coder` / `node scripts/coder-cli.mjs` / `asc`):** Claude Code-style interactive terminal client for the Coder role (talks over WebSocket to the running local server, private/local by default; supports `-p "prompt"`, `-w <dir>`, `-m <model>`, `--auto`, `--no-selfcheck`, and slash commands `/model`, `/auto`, `/think`, `/diff`, `/plan`, `/clear`, `/exit`).
+- **Ruvo Coder CLI (`npm run coder` / `node scripts/coder-cli.mjs` / `asc`):** Claude Code-style interactive terminal client for the Coder role (talks over WebSocket to the running local server, private/local by default; supports `-p "prompt"`, `-w <dir>`, `-m <model>`, `--auto`, `--no-selfcheck`, and slash commands `/model`, `/auto`, `/think`, `/diff`, `/plan`, `/clear`, `/exit`).
 
-New abilities go into Agent Studio as tools (and Settings actions), never as separate scripts:
-`scripts/codebase-test.mjs` fails on any file in scripts/ that Agent Studio doesn't use.
+New abilities go into Ruvo as tools (and Settings actions), never as separate scripts:
+`scripts/codebase-test.mjs` fails on any file in scripts/ that Ruvo doesn't use.
 
 ## Engines and models
 
-**llama.cpp (default):** Agent Studio runs `engine/llama.cpp/llama-server.exe` itself. It can run
+**llama.cpp (default):** Ruvo runs `engine/llama.cpp/llama-server.exe` itself. It can run
 - any model in your **Ollama library**, reading Ollama's model files directly, and
 - any `.gguf` file you put in `models/`. If a matching `mmproj-*.gguf` is next to it, vision is enabled.
 
-**Ollama:** switch in the sidebar if you prefer. If llama.cpp can't load a model, Agent Studio
+**Ollama:** switch in the sidebar if you prefer. If llama.cpp can't load a model, Ruvo
 falls back to Ollama automatically.
 
 Recommended model: **Qwen3.5-9B IQ4_XS** (`models/`, from `unsloth/Qwen3.5-9B-GGUF`). It's the
@@ -94,11 +94,11 @@ task: ~60–140 tok/s reading, 5–11 tok/s writing), so it's used for thinking 
 prompts at 31 tok/s against 140 for 256 (a slow GPU path; the random-token benchmark didn't show it).
 Per-layer keep lists from REAP saliency are published in
 `90-008/Swift-1.5-Qwen3.8-Flash-Next-REAP-Pruned-GGUF` (`phase1_artifacts/keep_maps`); a list blended with
-an imatrix of your own Agent Studio prompts kept 79% of this PC's expert routing on held-out text against
+an imatrix of your own Ruvo prompts kept 79% of this PC's expert routing on held-out text against
 70% for the generic 256 list. Pruning only slices the expert tensors of parts 1–2 (no re-quantization);
 part 3 (the n-gram table) is unchanged and can be hard-linked. A pruning tool isn't bundled yet.
 
-**What Agent Studio does by itself for a model bigger than RAM** (`server/llamacpp.js`): finds split
+**What Ruvo does by itself for a model bigger than RAM** (`server/llamacpp.js`): finds split
 models in subfolders; maps the file instead of copying it; keeps every expert layer in RAM, then fills free
 VRAM with expert layers after a warm-up (falling back on any spill into shared GPU memory; the desktop can
 hold 2 GB of an 8 GB card); empties the server's working set after loading; turns flash attention on for
@@ -124,7 +124,7 @@ Superseded by the setup above; kept for reference.
 
 `Qwen3.6-35B-A3B-UD-Q3_K_XL.gguf` (15.7 GB, unsloth), in `models/` or an extra model folder. Extra model folders are
 listed under `modelDirs` in `data/settings.json`. This is a mixture-of-experts model: about 3.6B of its
-35B parameters are active per token. Agent Studio keeps attention and 9 of 40 expert layers on the
+35B parameters are active per token. Ruvo keeps attention and 9 of 40 expert layers on the
 GPU and the rest in RAM (`--n-cpu-moe 31`), with 2048-token batches (prompt reading 106 → 370
 tok/s in benchmarks). The fitter does this automatically for MoE models larger than VRAM.
 
@@ -158,8 +158,8 @@ Vulkan build from its GitHub releases), started with `--host 127.0.0.1` so only 
 it. On this PC a Windows Firewall rule also blocks all outbound traffic from
 `engine\llama.cpp\llama-server.exe` (added 2026-10-12; agents still work, since loopback traffic
 isn't filtered). On a new PC, in an administrator PowerShell:
-`New-NetFirewallRule -DisplayName "Block llama.cpp internet (Agent Studio)" -Direction Outbound -Action Block -Program "<agent-studio folder>\engine\llama.cpp\llama-server.exe"`.
-The internet access agents do have (web search, browsing, email) goes through Agent Studio's own
+`New-NetFirewallRule -DisplayName "Block llama.cpp internet (Ruvo)" -Direction Outbound -Action Block -Program "<agent-studio folder>\engine\llama.cpp\llama-server.exe"`.
+The internet access agents do have (web search, browsing, email) goes through Ruvo's own
 tools, which treat page and email content as untrusted.
 
 ### Why llama.cpp instead of Ollama (RX 6650 XT, 8 GB, Vulkan)
@@ -196,7 +196,7 @@ GGUF has no MTP heads, so `draft-mtp` isn't available.
 ### Context and vision placement are fitted to your VRAM
 
 On Windows, overflowing VRAM doesn't fail; the driver pages to system RAM and speed drops ~3x.
-On first use of each model configuration, Agent Studio tries large → small context sizes, measures
+On first use of each model configuration, Ruvo tries large → small context sizes, measures
 real VRAM use (after a warm-up image when vision is on), and keeps the largest size that leaves
 650 MiB free. The result is cached in `data/fit-cache.json`; delete it to re-fit.
 
@@ -225,7 +225,7 @@ of 32K), which made long tasks compact far more often. Turn it on per agent when
 
 ## Login and remote access
 
-Agent Studio requires a password for every page, API call and live connection. Anyone who can use
+Ruvo requires a password for every page, API call and live connection. Anyone who can use
 the UI can run commands on this computer, and approvals don't help when the intruder is the one
 approving.
 - On first start a random password is generated: `data/initial-password.txt`. Sign in, then use
@@ -234,15 +234,15 @@ approving.
   SameSite=Strict cookie. After 8 failed sign-ins in 15 minutes, sign-in is paused.
 - Port: `port` in `data/settings.json` (default 4777). `proxyPorts` lists extra ports requests may
   be addressed to through a port forward (4777).
-- If you use `netsh interface portproxy` to reach Agent Studio from WSL, never point a forward that
-  listens on 0.0.0.0:P at 127.0.0.1:P on the same port P: when Agent Studio isn't listening, the
-  forward connects to itself in an endless loop. Forward 4777 to Agent Studio's own port instead:
+- If you use `netsh interface portproxy` to reach Ruvo from WSL, never point a forward that
+  listens on 0.0.0.0:P at 127.0.0.1:P on the same port P: when Ruvo isn't listening, the
+  forward connects to itself in an endless loop. Forward 4777 to Ruvo's own port instead:
   `netsh interface portproxy set v4tov4 listenport=4777 listenaddress=0.0.0.0 connectaddress=127.0.0.1 connectport=4778`
 
 ### Sign-in through Cloudflare Access (`server/cfaccess.js`)
 
-At example.org there is no Agent Studio password: the Cloudflare Access login already identifies
-you, and Cloudflare signs every request that passed it (`Cf-Access-Jwt-Assertion`). Agent Studio
+At example.org there is no Ruvo password: the Cloudflare Access login already identifies
+you, and Cloudflare signs every request that passed it (`Cf-Access-Jwt-Assertion`). Ruvo
 checks that token's signature against the team's public keys, its issuer, its application (AUD
 tag), its expiry and the email, then starts a normal session. Forged or missing tokens get the
 password page. On the PC itself (localhost) the password still applies. Settings in
@@ -251,7 +251,7 @@ require the password everywhere.
 
 ### Public access chain (example.org)
 
-Cloudflare (Access login) → AWS VPS (Caddy) → WireGuard → WSL `10.8.0.2:4777` → relay → Agent Studio
+Cloudflare (Access login) → AWS VPS (Caddy) → WireGuard → WSL `10.8.0.2:4777` → relay → Ruvo
 `127.0.0.1:4778`.
 - WSL forwarder: systemd service `agent-studio-forward` (`scripts/agent-studio-forward.service`).
   For each connection it starts `scripts/wsl-relay.sh`, which runs a small Windows Node process
@@ -333,7 +333,7 @@ steps; another retried a bank site that blocks bots 49 times; a third stopped wh
   overlay is retried as a forced click, then a script click.
 - **Engine resilience.** If llama.cpp fails to load a model, it is retried after 5 s and 15 s. It
   falls back to Ollama only if Ollama actually has that model; otherwise the error says what failed.
-- **Resume after a restart.** A task that is running when Agent Studio stops (a crash, an update, a
+- **Resume after a restart.** A task that is running when Ruvo stops (a crash, an update, a
   reboot, the background task restarting the server) is saved as active and picks up where it left
   off about 5 seconds after the next start, with its goal-mode time already used counted. Tool calls
   the restart cut off get an "interrupted" result so the agent reruns what it still needs. A task
@@ -419,7 +419,7 @@ least once:
   - answers from the user's own figures, without searching.
 
 The suite is portable. Lessons that need a tool a PC doesn't have are skipped, and graders use the
-PC's own time zone and hardware, so anyone who installs Agent Studio can run it. General lessons ship
+PC's own time zone and hardware, so anyone who installs Ruvo can run it. General lessons ship
 in `knowledge/lessons.json` and general playbooks in `playbooks/`. Anything about one user stays in
 their `data/` folder (`server/scope.js` decides which is which).
 
@@ -497,7 +497,7 @@ folder is where changes are made and tested.
 | Command | What it does |
 |---|---|
 | `node scripts/release.mjs install v0.23.2` | Builds the tag into `%USERPROFILE%\AgentStudio\releases\v0.23.2`, only if the release check passes there |
-| `node scripts/release.mjs use v0.23.2` | Runs that version (Agent Studio restarts) |
+| `node scripts/release.mjs use v0.23.2` | Runs that version (Ruvo restarts) |
 | `node scripts/release.mjs use dev` | Runs the dev folder, for testing changes |
 | `node scripts/release.mjs list` | Shows the installed versions, the one in use, and any refusal or rollback |
 | `node scripts/release.mjs verify` | Checks that the running version's code is exactly as installed |
@@ -507,7 +507,7 @@ folder is where changes are made and tested.
   code changed, and starts the previous one instead.
 - **Shared by every version:** your data, workspaces, the engine, and the learned playbooks and
   knowledge, linked from the dev folder. Switching versions keeps all of it.
-- **Rollback:** if a weekly self-test finds a regression in a release, Agent Studio switches back
+- **Rollback:** if a weekly self-test finds a regression in a release, Ruvo switches back
   to the previous release once. The weekly self-test also tells your phone.
 - **Release checks:** tries that overlap your own agents' work, an internet outage or a GPU heat
   stop are re-run and not counted, so normal use can't cause a false rollback.
@@ -515,7 +515,7 @@ folder is where changes are made and tested.
 ### Lessons that hold up over time
 
 Lessons can stop working without anyone changing them. Booking sites redesign their pages, the
-travel agent gets new releases, and Agent Studio's own code changes. Two safeguards catch this.
+travel agent gets new releases, and Ruvo's own code changes. Two safeguards catch this.
 
 **Weekly self-test (`server/selftest.js`).** The lesson suite runs by itself every Sunday from 4 AM:
 - It waits until no agent is working and enough memory is free. If it can't start by 8 AM, it
@@ -527,9 +527,9 @@ travel agent gets new releases, and Agent Studio's own code changes. Two safegua
 - Test agents are removed afterwards.
 - Turn it off with `"enabled": false` in `data/selftest.json`.
 
-**Travel agent compatibility check (`server/travelagent.js`).** The first time Agent Studio runs a
+**Travel agent compatibility check (`server/travelagent.js`).** The first time Ruvo runs a
 new travel agent release, it reads that release's help for every command (about 4 seconds, once per
-release). It then compares the options there with the options Agent Studio sends:
+release). It then compares the options there with the options Ruvo sends:
 - An option the release no longer accepts is left out of the search, with a note in the result,
   instead of making every search fail. That is how every `plan` once failed.
 - Mismatches are logged and saved in `data/travel-compat.json`.
@@ -622,7 +622,7 @@ parts of a page that answer its question.
   prices, its URL becomes a template, `{from} {to} {where} {city} {d1} {d2}`, and goes to the review
   queue.
   - The site check tries each queued template with the sample search.
-  - Only reviewed ones that work join `knowledge/site-recipes.json`. That file ships with Agent Studio,
+  - Only reviewed ones that work join `knowledge/site-recipes.json`. That file ships with Ruvo,
     so every copy uses them, and they are checked weekly like the built-in ones.
   - Review with `node scripts/review.mjs approve|reject recipe <id> ["Site: what the page shows"]`.
 - **Wayback Machine fallback.** When `fetch_url` can't read a page (bot wall, blocked host, network
@@ -703,7 +703,7 @@ From an analysis of all 69 saved tasks:
 
 ## Self-improvement (`server/improver.js`)
 
-Agents get better at the user's tasks on their own, **knowledge only**: Agent Studio's code is never
+Agents get better at the user's tasks on their own, **knowledge only**: Ruvo's code is never
 changed. Nightly at 3 AM when no agent is working (switch in Memory & playbooks), or **Improve now**:
 1. **Find tasks that went wrong** in the last two weeks: a thumbs-down (and its note), an error, an
    answer the self-check or fact check sent back, a run that hit its limits, 3+ failed tool calls.
@@ -737,7 +737,7 @@ undone, with **Undo** for kept changes (data/improvements.json).
   previous answer as a failure, as a thumbs-down does, and goes first in line.
 
 **Limits of a local teacher.** The teacher is the same 9B model, so it writes lessons and playbooks,
-never code: a 9B model editing its own code with no one checking could break Agent Studio. Fixes
+never code: a 9B model editing its own code with no one checking could break Ruvo. Fixes
 that need a new tool or check still need a stronger teacher. The lessons themselves are graded
 exactly, so a weak fix is undone rather than kept.
 
@@ -780,7 +780,7 @@ Every task you finish is kept in a local SQLite database (`data/past-tasks.db`, 
 
 ## Stealth browsing (`server/browser.js`)
 
-The agents' browser hides the signs of automation that get it blocked (navigator.webdriver, the "HeadlessChrome" brand, missing `window.chrome`, the software graphics renderer) so sites see an everyday Chrome. The Agent profile browser (Brave) is started the way a person starts it and then attached to over its debugging port (`startRealBrowser`, as nodriver and browser-use do), without the ~20 switches Playwright starts a browser with (`--enable-automation` among them); a page that shows a bot check gets one more try the way a person arrives, the site's home page first with a few seconds of mouse movement and scrolling (`warmUp`, once per site per run). In the benchmark (2026-10-30) the real start opened OpenTable in every fresh run, which Playwright's start never did (9-10 of 12 sites instead of 8); Indeed (Cloudflare) and Hyatt still block. Repeated benchmark runs make the sites wary of this computer for a while (after 25 minutes of visits, 6 of 12), so leave hours between runs. `node scripts/stealth-test.mjs` checks each one in a real browser. `node scripts/eval/stealth-bench.mjs` opens the public pages of the sites agents were blocked on most and records which still block (results in `data/stealth-bench.json`). Some sites (OpenTable, Indeed, Yelp, Hyatt in October 2026) block any automated browser, so when the agent hits one of those checks, Agent Studio asks you to pass it once: the card's "Open it" shows the page in the Browser panel, you do the check, and the site usually lets the agent in for a while after. CAPTCHAs are never solved automatically.
+The agents' browser hides the signs of automation that get it blocked (navigator.webdriver, the "HeadlessChrome" brand, missing `window.chrome`, the software graphics renderer) so sites see an everyday Chrome. The Agent profile browser (Brave) is started the way a person starts it and then attached to over its debugging port (`startRealBrowser`, as nodriver and browser-use do), without the ~20 switches Playwright starts a browser with (`--enable-automation` among them); a page that shows a bot check gets one more try the way a person arrives, the site's home page first with a few seconds of mouse movement and scrolling (`warmUp`, once per site per run). In the benchmark (2026-10-30) the real start opened OpenTable in every fresh run, which Playwright's start never did (9-10 of 12 sites instead of 8); Indeed (Cloudflare) and Hyatt still block. Repeated benchmark runs make the sites wary of this computer for a while (after 25 minutes of visits, 6 of 12), so leave hours between runs. `node scripts/stealth-test.mjs` checks each one in a real browser. `node scripts/eval/stealth-bench.mjs` opens the public pages of the sites agents were blocked on most and records which still block (results in `data/stealth-bench.json`). Some sites (OpenTable, Indeed, Yelp, Hyatt in October 2026) block any automated browser, so when the agent hits one of those checks, Ruvo asks you to pass it once: the card's "Open it" shows the page in the Browser panel, you do the check, and the site usually lets the agent in for a while after. CAPTCHAs are never solved automatically.
 
 ## Memory (`server/memory.js`)
 
@@ -892,12 +892,12 @@ When the user's own travel tool (travel-browser-agent) is installed, agents get 
 that runs it: whole-trip plans, flights, rental cars, hotels and stays across many booking sites, with
 true totals. It is offered **only while it's available**: its folder exists and `dist\vX.Y.Z\travel-
 agent\travel-agent.exe` is built. **The newest release is always used**: versions are compared as numbers (v1.0.100 beats v1.0.67), nothing polls the folder: the version is looked up each time the travel agent is about to run (whether it's installed at all is remembered for 10 minutes), so a new release is used on its next run without a restart, and a build still being written (changed in the last minute) is skipped until it's finished. The folder is
-`data/settings.json` → `"travelAgentDir"`, or else `travel-browser-agent` next to Agent Studio's folder.
-Following that project's rules, Agent Studio only runs the compiled program (never its source), from
+`data/settings.json` → `"travelAgentDir"`, or else `travel-browser-agent` next to Ruvo's folder.
+Following that project's rules, Ruvo only runs the compiled program (never its source), from
 its own folder so its settings and caches apply, with no shell (arguments can't run as commands), one
 run at a time, stopped after 15 minutes. Agents fill in plain fields (command plan, flight, car, stay,
 deals, trip or doctor; from, to, depart, return, pickup/dropoff times, travelers, month, nights) and
-Agent Studio builds the command line, taking dates and times as people write them. (A first version
+Ruvo builds the command line, taking dates and times as people write them. (A first version
 had the model write the command line itself; it got stuck repeating a sentence until its context was
 full.) Commands that change its saved jobs (watch, booked, hunt, client, power, bucket, prices,
 `--watch`) can't be run. Agents use it for planning and "cheapest for sure"; `deal_search` stays the
@@ -933,8 +933,8 @@ the company's own site with one from elsewhere. Listed and deletable under Memor
 Memory is a **folder of Markdown notes, one per topic** ("About me", "Learned", "My environment",
 "Car", "Alex"...), and works as an **Obsidian vault**: open the folder in Obsidian (desktop or phone)
 to read, edit and link notes. **Settings → Memory folder** sets where it lives (here: Google Drive,
-`My Drive\Agent Studio Memory`, so it syncs to the phone; that means the notes are stored by Google,
-unlike the rest of Agent Studio's data). Changing it copies the notes over and leaves the old folder
+`My Drive\Ruvo Memory`, so it syncs to the phone; that means the notes are stored by Google,
+unlike the rest of Ruvo's data). Changing it copies the notes over and leaves the old folder
 as it was. Default on a new PC: `data/memory`. The old single `data/memory.md` is split into notes on
 first use (kept as `memory.md.migrated`).
 - **Context:** every task gets "About me" and notes with `pinned: true` in their front matter; other
@@ -995,7 +995,7 @@ your transactions (`data/transactions.json`) instead of a new sign-in each time.
 
 Connect in **Settings → Email** (sidebar) with your address and a Google **app
 password** (Google Account → Security → 2-Step Verification → App passwords; Outlook, Yahoo and
-iCloud work the same way). The app password is encrypted in your browser with Agent Studio's key,
+iCloud work the same way). The app password is encrypted in your browser with Ruvo's key,
 like Take control typing, checked by signing in once, and saved in `data/email.json`, which agents
 can't read or reach through commands. Revoke the app password in your Google Account to cut access.
 - **Several accounts** (personal and school, say): add each in Settings → Email (Remove takes one
@@ -1043,11 +1043,11 @@ under Memory & playbooks.
 
 **Settings → Notifications** (sidebar) turns on Web Push for the device (phone or computer) and sends a test.
 Then reminders, questions, sign-in requests, approvals, finished or failed tasks and price drops
-arrive even when Agent Studio isn't open; tapping one opens that agent. Messages go through the
+arrive even when Ruvo isn't open; tapping one opens that agent. Messages go through the
 browser maker's push service (Google, Apple or Mozilla) encrypted for that device only (checked with a
 local test service: VAPID-signed, `aes128gcm`, unreadable without the device's key). When an Agent
 Studio page is in front, the push is skipped and the page shows a toast instead. Phones: on Android
-use Chrome; on iPhone, add Agent Studio to the Home Screen first (Safari only allows push for
+use Chrome; on iPhone, add Ruvo to the Home Screen first (Safari only allows push for
 home-screen apps). **Brave** turns push off by default ("Registration failed - push service error"): open
 `brave://settings/privacy`, turn on "Use Google services for push messaging", restart Brave. The
 automatic attempt on page load fails silently; clicking Notifications explains what's wrong. Keys and subscriptions are in `data/push.json` (hidden from agents).
@@ -1069,7 +1069,7 @@ the running version; open pages reload themselves when the server's page files c
 
 ## Portability
 
-Everything Agent Studio keeps is inside its folder: settings, sign-in, memory, records,
+Everything Ruvo keeps is inside its folder: settings, sign-in, memory, records,
 transactions, email connection, saved browser sign-ins, playbooks (`data/`, `playbooks/`), and
 `node_modules`. Copy the folder to another PC and run `npm start`. Not inside the folder: the model
 files when `modelDirs` points elsewhere (for example a folder on a roomier drive), the llama.cpp engine download
@@ -1176,14 +1176,14 @@ lists then apply to agents too. Tested: with the extension the Agent profile sta
 - **Remembered sign-ins.** Each agent's cookies are saved in `data/browser-state/<agent id>.json`
   and deleted with the agent.
 - **Your credentials stay private.** What you type in Take control is encrypted in your browser
-  with a key Agent Studio makes at every start and keeps only in memory (RSA-OAEP), so Cloudflare and
+  with a key Ruvo makes at every start and keeps only in memory (RSA-OAEP), so Cloudflare and
   the VPS see only ciphertext; unencrypted typing is refused. The agent can't use its browser while
   you're in control (until Done, or 3 minutes after your last input). Its page view never contains
   values of password, PIN, one-time-code or card fields, and on sign-in pages no field values at all;
   it takes no screenshots of sign-in pages, including the username-only first step (USAA, Google)
   and code prompts. Agents can't read, list or change `data/browser-state`, `auth.json`,
   `sessions.json`, `email.json`, `push.json` or `initial-password.txt`. Any command or Python code
-  that names those files, Agent Studio's `data` folder by path (absolute, or `..\..\data` from a
+  that names those files, Ruvo's `data` folder by path (absolute, or `..\..\data` from a
   workspace, so wildcards can't slip past), your browsers' saved logins and cookies (Chrome, Edge,
   Brave "Login Data"/"Cookies"/"Local State", Firefox `logins.json`/`key4.db`) or Windows Credential
   Manager always asks you first, even with auto-approve. The typing box hides what you type (Show to
@@ -1191,7 +1191,7 @@ lists then apply to agents too. Tested: with the extension the Agent profile sta
   agent's view, history or logs.
 - **Sign out** (Browser panel, click twice) deletes every site sign-in that agent's browser saved,
   e.g. after a banking task; the next page opens signed out. Deleting the agent does the same.
-- **Claude Code** (the assistant that builds Agent Studio) is blocked from these files too, by deny
+- **Claude Code** (the assistant that builds Ruvo) is blocked from these files too, by deny
   rules in `%USERPROFILE%\.claude\settings.json` (`permissions.deny`).
 - **download_file** saves files (PDFs, spreadsheets, images, datasets) with the agent's cookies;
   programs and scripts ask before downloading.
@@ -1245,7 +1245,7 @@ the last WSL window closes, which took down WireGuard, the example.org relay and
 
 ## Made for this computer and your work
 
-- **Machine profile.** At startup Agent Studio detects the installed command-line tools, apps,
+- **Machine profile.** At startup Ruvo detects the installed command-line tools, apps,
   Python packages, WSL distros, user folders, and whether it runs elevated (it doesn't, so agents
   know admin-only actions like reading the Security event log will fail). This goes into every
   agent's instructions, so agents stop guessing what exists. See `server/environment.js`.

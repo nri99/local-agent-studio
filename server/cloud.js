@@ -4,7 +4,7 @@
 //   1. cloud is turned on (settings.cloud.enabled === true; off unless the owner turns it on),
 //   2. the owner granted that provider permission to receive their data (data/cloud-consent.json, written only by the
 //      owner's own Settings screen: agents' file tools refuse that file, see tools.js),
-//   3. the provider's API key is in the environment variable the owner named (never stored in Agent Studio's files).
+//   3. the provider's API key is in the environment variable the owner named (never stored in Ruvo's files).
 // Providers speak the OpenAI-compatible chat API (OpenAI, OpenRouter, Groq, DeepSeek, Together and others).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -296,12 +296,12 @@ export function cloudBlock(name, { env = process.env } = {}) {
   const p = parseCloudModel(name);
   if (!p) return 'Not a cloud model.';
   const cfg = cloudConfig();
-  if (!cfg.enabled) return 'Cloud models are turned off (Settings → Cloud models). Agent Studio uses only local models.';
+  if (!cfg.enabled) return 'Cloud models are turned off (Settings → Cloud models). Ruvo uses only local models.';
   if (p.provider === CHATGPT) {
     if (!hasConsent(CHATGPT)) return 'You haven\'t given ChatGPT permission to receive your data. Grant it in Settings → Cloud models first; nothing was sent.';
     const st = chatgptStatus();
     if (!st.signedIn) return 'Not signed in with ChatGPT: use Continue with ChatGPT in Settings → Cloud models.';
-    if (!st.planEnabled) return 'Your ChatGPT sign-in doesn\'t allow using your ChatGPT plan in Agent Studio: sign in again and allow it.';
+    if (!st.planEnabled) return 'Your ChatGPT sign-in doesn\'t allow using your ChatGPT plan in Ruvo: sign in again and allow it.';
     return '';
   }
   const prov = cfg.providers[p.provider];

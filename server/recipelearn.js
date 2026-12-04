@@ -3,7 +3,7 @@
 // prices, its URL is turned into a template ({from}, {to}, {where}, {d1}, {d2}) and queued for review
 // (data/review.json). The weekly site check tries each queued template with a sample search, and
 // only a reviewed one that worked joins the shipped recipes (knowledge/site-recipes.json), which every
-// copy of Agent Studio uses and keeps checking.
+// copy of Ruvo uses and keeps checking.
 import { detectBlock } from './browser.js';
 import { queueForReview, loadReview } from './improver.js';
 import { isPersonal } from './scope.js';

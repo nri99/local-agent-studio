@@ -1,4 +1,4 @@
-// Phone and desktop notifications that arrive when Agent Studio isn't open (Web Push). Before this,
+// Phone and desktop notifications that arrive when Ruvo isn't open (Web Push). Before this,
 // alerts only reached an open tab, so reminders, questions and finished scheduled tasks went unseen.
 // Each browser that turns notifications on gives a subscription (an address at its vendor's push
 // service: Google for Chrome, Apple for Safari, Mozilla for Firefox). Messages are encrypted for
@@ -56,7 +56,7 @@ export function pushDevices() {
 export async function sendPush(msg, { endpointFilter } = {}) {
   const d = load();
   if (!d.subs.length) return 0;
-  const payload = JSON.stringify({ title: String(msg.title || 'Agent Studio').slice(0, 120), body: String(msg.body || '').slice(0, 400), tag: msg.tag || undefined, agentId: msg.agentId || undefined });
+  const payload = JSON.stringify({ title: String(msg.title || 'Ruvo').slice(0, 120), body: String(msg.body || '').slice(0, 400), tag: msg.tag || undefined, agentId: msg.agentId || undefined });
   const subject = 'mailto:agent-studio@localhost';
   let sent = 0;
   const gone = [];

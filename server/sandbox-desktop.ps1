@@ -1,4 +1,4 @@
-# Hidden Windows desktop helper for Agent Studio Coder (sandbox_window mode "native").
+# Hidden Windows desktop helper for Ruvo Coder (sandbox_window mode "native").
 # Creates an isolated Win32 desktop via CreateDesktopW so launched GUI/game windows never appear on
 # the user's screen or steal focus/cursor. Reads one JSON command per line on stdin and replies on stdout.
 $ErrorActionPreference = 'Stop'

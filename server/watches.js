@@ -1,4 +1,4 @@
-// Price watches: an agent asks to watch a car, flight, hotel or product search (watch_price), and Agent Studio
+// Price watches: an agent asks to watch a car, flight, hotel or product search (watch_price), and Ruvo
 // re-runs that search on a schedule, without the model (seconds, no GPU), and alerts the user through
 // the agent when the cheapest price drops or a resale/flip profit target is met. Travel watches end once
 // the travel date has passed. Stored in data/watches.json (or AGENT_STUDIO_DATA/watches.json in tests).

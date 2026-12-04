@@ -1,5 +1,5 @@
 // Live view of which experts the big MoE model uses (2026-11-13, the user: "monitor which experts are being used
-// and show that in Agent Studio always"). The engine's CPU backend (engine/llama.cpp-big, patched
+// and show that in Ruvo always"). The engine's CPU backend (engine/llama.cpp-big, patched
 // ggml-cpu-haswell.dll: moe-route-log.inc) writes data/expert-route.bin while GGML_MOE_ROUTE_LOG names it:
 //   header (64 bytes): magic "ROTE", version, max_layers, max_experts, n_expert, n_used, ring_bytes, pad,
 //                      ring_pos, layer_records, prompt_tokens, updates (u64 each)

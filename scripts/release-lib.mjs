@@ -16,7 +16,7 @@ export const HOME = path.join(os.homedir(), 'AgentStudio');
 export const RELEASES = path.join(HOME, 'releases');
 export const CURRENT = path.join(HOME, 'current.json');
 export const FROZEN = ['server', 'public', 'scripts', 'package.json', 'package-lock.json'];
-// Files inside frozen folders that Agent Studio writes while running.
+// Files inside frozen folders that Ruvo writes while running.
 const WRITABLE = new Set(['scripts/eval/taught.json']);
 // Shared with the dev folder (directory junctions).
 export const SHARED = ['data', 'workspaces', 'engine', 'models', 'playbooks', 'knowledge'];
@@ -61,7 +61,7 @@ export function saveCurrent(c) {
   fs.writeFileSync(CURRENT, `${JSON.stringify({ ...c, at: new Date().toISOString() }, null, 1)}\n`);
 }
 
-// At startup: a release whose code was changed after it was installed doesn't run. Agent Studio
+// At startup: a release whose code was changed after it was installed doesn't run. Ruvo
 // switches to the previous release (if that one still verifies), or the dev folder, and exits so
 // run-forever starts that one. Returns null when this is fine to run.
 export function startupCheck(root) {

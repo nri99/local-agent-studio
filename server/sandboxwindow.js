@@ -55,7 +55,7 @@ function resolveWorkspacePath(target, workspace) {
   return realAbs;
 }
 
-// Localhost/127.0.0.1/[::1] HTTP(S) URLs (excluding Agent Studio's own control ports), or workspace files.
+// Localhost/127.0.0.1/[::1] HTTP(S) URLs (excluding Ruvo's own control ports), or workspace files.
 export function isAllowedSandboxUrl(target, workspace) {
   const raw = String(target || '').trim();
   if (!raw) return false;

@@ -1,6 +1,6 @@
 # Security policy
 
-Agent Studio runs AI agents that can browse the web, read files and run code, so security reports are
+Ruvo runs AI agents that can browse the web, read files and run code, so security reports are
 very welcome.
 
 ## Reporting a vulnerability
@@ -12,7 +12,7 @@ Helpful details: what you found, how to reproduce it, and what an attacker could
 
 ## What counts
 
-Anything that gets around Agent Studio's safety boundaries is in scope, for example:
+Anything that gets around Ruvo's safety boundaries is in scope, for example:
 - **Prompt injection:** a web page, email, file or MCP result that makes an agent take a risky action
   without asking the owner.
 - **Secret exposure:** agents reading or leaking API keys, OAuth tokens or the login password.

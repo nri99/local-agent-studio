@@ -14,7 +14,7 @@ labels: bug
 1.
 
 **Setup**
-- Agent Studio version (bottom of the sidebar):
+- Ruvo version (bottom of the sidebar):
 - Model and engine (e.g. Qwen3.5-9B on llama.cpp):
 - Windows version and GPU:
 

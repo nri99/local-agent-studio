@@ -1,7 +1,7 @@
 // Frozen releases (scripts/release-lib.mjs).
 //   node scripts/release.mjs install v0.23.1   build a tag into %USERPROFILE%\AgentStudio\releases\v0.23.1;
 //                                              kept only if the release check passes there
-//   node scripts/release.mjs use v0.23.1|dev   run that version (restarts Agent Studio)
+//   node scripts/release.mjs use v0.23.1|dev   run that version (restarts Ruvo)
 //   node scripts/release.mjs list              installed versions and the one running
 //   node scripts/release.mjs verify [v0.23.1]  are its code files exactly as installed?
 //   node scripts/release.mjs check             (run-forever.ps1) prints the folder to start: the
@@ -22,7 +22,7 @@ function restart() {
   // run-forever.ps1 starts the version current.json names when the server exits.
   const r = spawnSync('powershell.exe', ['-NoProfile', '-Command', "Get-CimInstance Win32_Process -Filter \"Name='node.exe'\" | Where-Object { $_.CommandLine -match 'server[\\\\/]index\\.js' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }"], { encoding: 'utf8' });
   if (r.status) console.log(r.stderr);
-  console.log('Agent Studio is restarting into the chosen version (about 10 seconds).');
+  console.log('Ruvo is restarting into the chosen version (about 10 seconds).');
 }
 
 if (cmd === 'install') {

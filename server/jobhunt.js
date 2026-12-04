@@ -87,7 +87,7 @@ async function pool(items, n, fn) {
 }
 
 // ---- Application tracker ----------------------------------------------------------------------
-// One list per Agent Studio install: [{ key, company, title, url, apply, status, at, updated, note }].
+// One list per Ruvo install: [{ key, company, title, url, apply, status, at, updated, note }].
 export const STATUSES = ['filled', 'submitted', 'interview', 'offer', 'rejected', 'skipped', 'withdrawn'];
 const norm = (s) => String(s || '').toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, ' ').trim();
 const companyNorm = (s) => norm(s).replace(/\b(inc|llc|ltd|corp|corporation|co|company|group|technologies|technology|software|systems|global|holdings|the)\b/g, '').replace(/\s+/g, ' ').trim();

@@ -1,6 +1,6 @@
 // Which experts the big model uses while READING prompts (2026-11-13). Prompt batches run their expert math on the
 // GPU, which the live log (experts.js, CPU side) can't see, and reading it back would slow the model. So: every big
-// model prompt Agent Studio sends for a review is saved (savePrompt), and when Agent Studio is idle (no model loaded)
+// model prompt Ruvo sends for a review is saved (savePrompt), and when Ruvo is idle (no model loaded)
 // llama-imatrix runs the model over the new ones and adds their per-expert routing counts to a running total
 // (data/expert-imatrix.gguf -> data/expert-prompt-counts.json). Loading a model for a task stops it at once
 // (stopImatrix, called from llamacpp.js), so it never competes with real work.
@@ -30,7 +30,7 @@ export function savePrompt(text) {
 
 export function stopImatrix() {
   if (child) { try { child.kill(); } catch { /* gone */ } child = null; return; }
-  // A pass started by another Agent Studio process (the server) while this one (scripts/ask.mjs) loads a model.
+  // A pass started by another Ruvo process (the server) while this one (scripts/ask.mjs) loads a model.
   if (running('llama-imatrix.exe')) {
     try { execFileSync('taskkill', ['/IM', 'llama-imatrix.exe', '/F'], { stdio: 'ignore', windowsHide: true }); } catch { /* gone */ }
   }

@@ -10,5 +10,5 @@ export function notFoundNote(text) {
   const start = s.replace(/^(URL|Title|Characters)[^\n]*\n/gm, '').slice(0, 400);
   if (!NOT_FOUND.test(title) && !NOT_FOUND.test(start)) return '';
   const url = (s.match(/^URL: (\S+)/m) || [])[1] || 'this address';
-  return `[Agent Studio] ${url} says the page doesn't exist (wrong or old address). Nothing on it can be quoted: find the right page (search for it, or open the site's own search) before answering.\n`;
+  return `[Ruvo] ${url} says the page doesn't exist (wrong or old address). Nothing on it can be quoted: find the right page (search for it, or open the site's own search) before answering.\n`;
 }

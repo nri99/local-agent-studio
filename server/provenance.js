@@ -43,7 +43,7 @@ export function safeRecall(text,rejected=rejectedAnswers()) {
   return String(text||'').split(/(?=^##?\s)/m).filter(block=>!rejectedText(block,rejected)).join('');
 }
 export function safePastMessages(messages,rejected=[]) {
-  const boundary=messages.findLastIndex(m=>m.role==='user'&&!String(m.content||'').startsWith('[Agent Studio'));
+  const boundary=messages.findLastIndex(m=>m.role==='user'&&!String(m.content||'').startsWith('[Ruvo'));
   const notice='[Past agent work product withheld: reviewed wrong/partial or unverified. Use fresh independent sources.]';
   return messages.map((m,i)=>{
     if(i>=boundary)return m;

@@ -1,5 +1,5 @@
 // Weekly self-test: the graded lesson suite (scripts/eval/lesson-tasks.mjs) runs by itself once a week
-// (after the site check, sitecheck.js) so what agents learned keeps working as Agent Studio, the travel agent, websites and prices change.
+// (after the site check, sitecheck.js) so what agents learned keeps working as Ruvo, the travel agent, websites and prices change.
 // A taught task (one that has ever passed, scripts/eval/taught.json) that fails twice in a row is a
 // regression, and the user's phone is told.
 // Sundays from 04:00 (after the 03:00 improver), only when no agent is working and memory allows;
@@ -60,7 +60,7 @@ export function runSelfTest({ hub, onEvent, only } = {}) {
       const summary = `Weekly self-test: ${run.passed.length}/${run.total} lessons passed${run.regressions.length ? `; ${run.regressions.length} stopped working: ${run.regressions.join(', ')}` : '; nothing that worked before broke'}.`;
       console.log(`  ${summary}`);
       onEvent?.(summary);
-      hub?.push?.({ title: run.regressions.length ? 'Agent Studio: something stopped working' : 'Agent Studio weekly self-test', body: summary.slice(0, 240), tag: 'selftest' });
+      hub?.push?.({ title: run.regressions.length ? 'Ruvo: something stopped working' : 'Ruvo weekly self-test', body: summary.slice(0, 240), tag: 'selftest' });
       running = null;
       resolve(run);
     });

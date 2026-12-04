@@ -58,7 +58,7 @@ while ($true) {
         Get-ChildItem $logDir -Filter "server-*.log" | Sort-Object LastWriteTime -Descending | Select-Object -Skip 5 | Remove-Item -Force
         $stamp = Get-Date -Format "yyyyMMdd-HHmmss"
 
-        # Launch Agent Studio (the chosen version; data and logs are shared)
+        # Launch Ruvo (the chosen version; data and logs are shared)
         $running = Get-RunDir
         "$(Get-Date -Format s) starting $running" | Add-Content "$logDir\release.log"
         $proc = Start-Process -FilePath "node.exe" -ArgumentList "server/index.js" -WorkingDirectory $running -PassThru -WindowStyle Hidden `

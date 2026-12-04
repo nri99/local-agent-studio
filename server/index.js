@@ -1,4 +1,4 @@
-// Agent Studio server: serves the UI and drives agents over a WebSocket.
+// Ruvo server: serves the UI and drives agents over a WebSocket.
 // Binds to 127.0.0.1 only and rejects cross-origin WebSocket connections, because anything that
 // can talk to this server can run commands on this machine.
 import express from 'express';
@@ -143,7 +143,7 @@ function reportSaveError(e) {
   console.error(`Could not save agents: ${e.message}`);
   if (Date.now() - saveWarned > 10 * 60 * 1000) {
     saveWarned = Date.now();
-    hub.broadcast({ type: 'toast', level: 'error', message: `Agent Studio couldn't save its data (${e.code === 'ENOSPC' ? 'the disk is full' : e.message}). Free up disk space so recent work isn't lost.` });
+    hub.broadcast({ type: 'toast', level: 'error', message: `Ruvo couldn't save its data (${e.code === 'ENOSPC' ? 'the disk is full' : e.message}). Free up disk space so recent work isn't lost.` });
   }
 }
 async function saveAsync() {
@@ -238,7 +238,7 @@ hub.createAgent = (opts) => {
   return a;
 };
 
-// Notifications (push.js): hub.push reaches subscribed phones and desktops even when no Agent Studio
+// Notifications (push.js): hub.push reaches subscribed phones and desktops even when no Ruvo
 // page is open (the service worker skips it when a page is in front, which shows its own). hub.notify
 // is for alerts: a toast in open pages plus a push.
 hub.push = (msg) => { sendPush(msg).catch((e) => console.error(`Push failed: ${e.message}`)); };
@@ -410,8 +410,8 @@ function decryptTyping(chunks) {
   return chunks.map((c) => crypto.privateDecrypt({ key: TYPING_KEY.privateKey, padding: crypto.constants.RSA_PKCS1_OAEP_PADDING, oaepHash: 'sha256' }, Buffer.from(String(c), 'base64')).toString('utf8')).join('');
 }
 function decryptSecret(enc, label) {
-  if (!enc) throw new Error(`This page is an old version of Agent Studio: reload it, then save your ${label} again.`);
-  try { return decryptTyping(enc); } catch { throw new Error(`Could not decrypt the ${label} (Agent Studio restarted since this page loaded). Reload the page and try again.`); }
+  if (!enc) throw new Error(`This page is an old version of Ruvo: reload it, then save your ${label} again.`);
+  try { return decryptTyping(enc); } catch { throw new Error(`Could not decrypt the ${label} (Ruvo restarted since this page loaded). Reload the page and try again.`); }
 }
 
 const handlers = {
@@ -471,7 +471,7 @@ const handlers = {
     const c = await import('./cloud.js');
     const r = await g.signOut();
     c.setConsent('chatgpt', false);
-    ws.send(JSON.stringify({ type: 'toast', level: r.revoked || !r.hadSession ? 'info' : 'error', message: r.revoked || !r.hadSession ? 'Signed out of ChatGPT and revoked Agent Studio\'s access.' : 'Signed out locally, but OpenAI did not confirm the revocation: disconnect Agent Studio in ChatGPT Settings → Security and login.' }));
+    ws.send(JSON.stringify({ type: 'toast', level: r.revoked || !r.hadSession ? 'info' : 'error', message: r.revoked || !r.hadSession ? 'Signed out of ChatGPT and revoked Ruvo\'s access.' : 'Signed out locally, but OpenAI did not confirm the revocation: disconnect Ruvo in ChatGPT Settings → Security and login.' }));
     await handlers.cloud_status(ws);
     hub.broadcast({ type: 'models', ...(await modelsPayload(true)) });
   },
@@ -567,7 +567,7 @@ const handlers = {
     if (!c.cloudConfig().providers[String(id || '')]) throw new Error('Add the provider first.');
     const key = decryptSecret(enc, 'API key');
     ks.saveKey(String(id), key);
-    ws.send(JSON.stringify({ type: 'toast', level: 'info', message: 'Key saved, encrypted on this PC. Agent Studio never shows it again.' }));
+    ws.send(JSON.stringify({ type: 'toast', level: 'info', message: 'Key saved, encrypted on this PC. Ruvo never shows it again.' }));
     await handlers.cloud_status(ws);
     hub.broadcast({ type: 'models', ...(await modelsPayload(true)) });
   },
@@ -801,7 +801,7 @@ const handlers = {
     ws.send(JSON.stringify({ type: 'push_status', subscribed: false, devices: pushDevices().length }));
   },
   async push_test(ws, { endpoint }) {
-    const sent = await sendPush({ title: 'Agent Studio', body: 'Notifications work on this device.', tag: 'push-test' }, { endpointFilter: (e) => !endpoint || e === endpoint });
+    const sent = await sendPush({ title: 'Ruvo', body: 'Notifications work on this device.', tag: 'push-test' }, { endpointFilter: (e) => !endpoint || e === endpoint });
     ws.send(JSON.stringify({ type: 'toast', level: sent ? 'info' : 'error', message: sent ? 'Test notification sent.' : 'The test notification could not be sent. Turn notifications off and on again.' }));
   },
   delete_schedule(ws, { id }) {
@@ -1032,8 +1032,8 @@ const handlers = {
   },
   async email_connect(ws, { address, enc }) {
     let password;
-    if (!enc) throw new Error('This page is an old version of Agent Studio: reload it, then connect email again.');
-    try { password = decryptTyping(enc); } catch { throw new Error('Could not decrypt the app password (Agent Studio restarted since this page loaded). Reload the page and try again.'); }
+    if (!enc) throw new Error('This page is an old version of Ruvo: reload it, then connect email again.');
+    try { password = decryptTyping(enc); } catch { throw new Error('Could not decrypt the app password (Ruvo restarted since this page loaded). Reload the page and try again.'); }
     try {
       // A new account starts at its inbox's current end on its first check; the others keep their place.
       const status = await connectEmail(address, password);
@@ -1057,8 +1057,8 @@ const handlers = {
     if (action === 'type') {
       // Typed text arrives encrypted (see TYPING_KEY); plain text is refused so it can't be sent
       // through Cloudflare and the VPS in the clear by an old page.
-      if (!input.enc) throw new Error('This page is an old version of Agent Studio, so typing was refused (nothing was sent to the page). Reload the page, then press Take control and Send keys again.');
-      try { text = decryptTyping(input.enc); } catch { throw new Error('Could not decrypt the typed text (Agent Studio restarted since this page loaded). Reload the page and try again.'); }
+      if (!input.enc) throw new Error('This page is an old version of Ruvo, so typing was refused (nothing was sent to the page). Reload the page, then press Take control and Send keys again.');
+      try { text = decryptTyping(input.enc); } catch { throw new Error('Could not decrypt the typed text (Ruvo restarted since this page loaded). Reload the page and try again.'); }
     }
     if (action === 'take') await a.reopenSignIn();
     await a.browser.userInput({ action, x, y, key, dx, dy, text, url, path: dragPath, index });
@@ -1193,7 +1193,7 @@ detectEnvironment().catch(() => {}); // warm the machine profile so the first ta
 hub.broadcastSchedules = () => hub.broadcast({ type: 'schedules', schedules: loadSchedules() });
 startScheduler({
   remind(s, late) {
-    const missed = late > 2 * 60 * 1000 ? ` (due ${new Date(Date.now() - late).toLocaleString()}, while Agent Studio was off)` : '';
+    const missed = late > 2 * 60 * 1000 ? ` (due ${new Date(Date.now() - late).toLocaleString()}, while Ruvo was off)` : '';
     agents.get(s.agentId)?.addEvent({ type: 'notice', content: `⏰ Reminder: ${s.title}${s.text ? `: ${s.text}` : ''}${missed}` });
     hub.notify({ agentId: s.agentId || undefined, title: `Reminder: ${s.title}`, body: `${s.text || s.title}${missed}`, tag: `schedule-${s.id}` });
     hub.broadcastSchedules();
@@ -1249,7 +1249,7 @@ startGamingMode({
 // Weekly self-test (selftest.js): the graded lessons, Sundays from 04:00 when idle; regressions are pushed.
 startSelfTest({ hub, agents, onEvent: (text) => hub.broadcast({ type: 'toast', level: 'info', message: text }) });
 // A travel site agents rely on that stops working (or starts working again) is worth knowing about.
-onSiteChange((id, state, e) => hub.push({ title: state === 'broken' ? `Agent Studio: ${id} stopped working` : `Agent Studio: ${id} works again`, body: state === 'broken' ? `Agents' searches on ${id} failed twice in a row (${e.note}). They use the other sites until it works again.` : `${id} shows results again, so agents use it again.`, tag: `site-${id}` }));
+onSiteChange((id, state, e) => hub.push({ title: state === 'broken' ? `Ruvo: ${id} stopped working` : `Ruvo: ${id} works again`, body: state === 'broken' ? `Agents' searches on ${id} failed twice in a row (${e.note}). They use the other sites until it works again.` : `${id} shows results again, so agents use it again.`, tag: `site-${id}` }));
 
 scheduleIndexing(); // search_my_files: index the user's documents in the background
 const orphans = await killOrphanedServers();
@@ -1257,7 +1257,7 @@ if (orphans) console.log(`  Stopped ${orphans} leftover llama-server process(es)
 
 server.listen(PORT, '127.0.0.1', () => {
   const engine = settings.engine === 'llamacpp' ? 'llama.cpp (Vulkan)' : `Ollama at ${OLLAMA_URL}`;
-  console.log(`\n  Agent Studio running at http://localhost:${PORT}\n  Engine: ${engine}\n  Workspaces: ${WORKSPACES}\n`);
+  console.log(`\n  Ruvo running at http://localhost:${PORT}\n  Engine: ${engine}\n  Workspaces: ${WORKSPACES}\n`);
   // Tasks a crash, restart or reboot interrupted pick up where they left off, except runs whose runner
   // script is gone (lessons, scripts/ask.mjs): see resume.js.
   setTimeout(() => {

@@ -1,4 +1,4 @@
-// Agent Studio Coder Index (2026-11-27, the owner: benchmarks "like Artificial Analysis has for coding agents" for the
+// Ruvo Coder Index (2026-11-27, the owner: benchmarks "like Artificial Analysis has for coding agents" for the
 // Coder with different models). Runs the graded Coder tasks (coder-tasks.mjs: exact checks against the files the agent
 // left, no model judging) on each model, then scores them side by side: index 0-100 (average share of each task's
 // checks passed), strict pass rate, median time, tokens and cost per task (the owner's prices in Settings; ChatGPT is
@@ -70,7 +70,7 @@ export function latestRuns(dir = EVAL) {
 const costText = (c) => (c === 'local' ? 'free (local)' : c === 'plan' ? 'ChatGPT plan' : c == null ? 'no price set' : `$${c.toFixed(4)}`);
 
 export function markdown(rows) {
-  return ['# Agent Studio Coder Index', '', 'Graded Coder tasks (scripts/eval/coder-tasks.mjs). Index = average share of each task\'s checks passed.', '',
+  return ['# Ruvo Coder Index', '', 'Graded Coder tasks (scripts/eval/coder-tasks.mjs). Index = average share of each task\'s checks passed.', '',
     '| Model | Index | Passed | Errors | Median time | Tokens in / out per task | Cache | Cost per task |', '|---|---:|---:|---:|---:|---:|---:|---:|',
     ...rows.map((r) => `| ${r.model} | **${r.index ?? '-'}**${r.errors ? ` (incomplete: ${r.tasks} of ${r.tasks + r.errors} ran)` : ''} | ${r.passed}/${r.tasks} | ${r.errors || 0} | ${r.medianSeconds ?? '-'}s | ${r.inPerTask == null ? '- / -' : `${r.inPerTask.toLocaleString()} / ${r.outPerTask.toLocaleString()}`} | ${r.cacheRate == null ? '-' : `${r.cacheRate}%`} | ${costText(r.costPerTask)} |`)].join('\n') + '\n';
 }
@@ -82,7 +82,7 @@ export function html(rows, when = new Date()) {
 <style>:root{--bg:#fff;--fg:#1a1a1a;--mut:#666;--bar:#2f6fde;--line:#ddd}@media (prefers-color-scheme:dark){:root{--bg:#141414;--fg:#eee;--mut:#999;--bar:#5b8ff0;--line:#333}}
 body{background:var(--bg);color:var(--fg);font:15px system-ui,sans-serif;margin:0 auto;max-width:960px;padding:16px}svg{width:100%;height:auto}.b{fill:var(--bar)}.v{fill:var(--fg);font-size:13px;text-anchor:middle}.l{fill:var(--mut);font-size:11px;text-anchor:middle}
 table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:6px;text-align:right}td:first-child,th:first-child{text-align:left}p{color:var(--mut)}</style>
-<h1>Agent Studio Coder Index</h1><p>Graded Coder tasks, exact checks on the files the agent left. Index = average share of each task's checks passed. ${esc(when.toISOString().slice(0, 10))}</p>
+<h1>Ruvo Coder Index</h1><p>Graded Coder tasks, exact checks on the files the agent left. Index = average share of each task's checks passed. ${esc(when.toISOString().slice(0, 10))}</p>
 <svg viewBox="0 0 ${Math.max(300, rows.length * 90 + 20)} 240" role="img" aria-label="Coder Index by model">${bars}</svg>
 <table><tr><th>Model</th><th>Index</th><th>Passed</th><th>Errors</th><th>Median time</th><th>Tokens in / out per task</th><th>Cache</th><th>Cost per task</th></tr>${rows.map((r) => `<tr><td>${esc(r.model)}</td><td><b>${r.index ?? '-'}</b>${r.errors ? ` (incomplete: ${r.tasks} of ${r.tasks + r.errors} ran)` : ''}</td><td>${r.passed}/${r.tasks}</td><td>${r.errors || 0}</td><td>${r.medianSeconds ?? '-'}s</td><td>${r.inPerTask == null ? '- / -' : `${r.inPerTask.toLocaleString()} / ${r.outPerTask.toLocaleString()}`}</td><td>${r.cacheRate == null ? '-' : `${r.cacheRate}%`}</td><td>${esc(costText(r.costPerTask))}</td></tr>`).join('')}</table>`;
 }

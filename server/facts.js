@@ -75,7 +75,7 @@ export function factsAbout(subject, topic) {
 export const factFor = (subject, topic) => factsAbout(subject, topic)[0] || null;
 export const describeFact = (f) => `- ${f.fact.toLowerCase().includes(f.subject.toLowerCase()) ? '' : `${f.subject}: `}${f.fact} (source: ${f.source}, checked ${f.checked}${age(f) > STALE_DAYS ? `, ${age(f)} days ago: re-check before relying on it` : ''})`;
 
-// Facts whose subject or topic words appear in the task, best matches first. `extra` (what Agent Studio
+// Facts whose subject or topic words appear in the task, best matches first. `extra` (what Ruvo
 // knows about the user) adds to a fact's score but can't bring one in alone: matched on the task and the
 // user's memory together, an IMDb search got CompTIA, Springfield Lighthouse and ABQ bus facts, ~680 tokens
 // on every task (2026-11-07). A fact needs its whole subject in the task ("Springfield Lighthouse", not just

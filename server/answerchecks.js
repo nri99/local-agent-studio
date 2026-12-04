@@ -73,7 +73,7 @@ export function jobsMissingLinks(request, answer, toolText) {
 // Sites the user named as the source ("from weather.gov", "on Google Flights' site", "use timeanddate.com")
 // that the answer never links or cites: g-two-lines asked "From weather.gov ... and from timeanddate.com"
 // and answered from open-meteo.com and sunrise-sunset.org (goal-f1, 2026-11-05). The Sources list
-// Agent Studio adds counts, since it lists the pages read. Returns the hosts missing.
+// Ruvo adds counts, since it lists the pages read. Returns the hosts missing.
 export function unnamedSources(request, answer) {
   const r = String(request || '');
   // A site named as where to act ("On target.com, add...") isn't a source to cite; links have to be asked for.
@@ -121,9 +121,9 @@ export function claimsDone(answer) {
   }
   return '';
 }
-export const DONE_NOTE = (claim) => `[Agent Studio] Your answer says "${claim}", but nothing was booked, reserved, ordered, paid, submitted or sent in this task: no such action ran with the user's approval. A user who believes it would show up with no reservation. Give the answer again without that claim: what you found (times, prices, links, phone numbers) and exactly what the user needs to do or approve to finish it.`;
+export const DONE_NOTE = (claim) => `[Ruvo] Your answer says "${claim}", but nothing was booked, reserved, ordered, paid, submitted or sent in this task: no such action ran with the user's approval. A user who believes it would show up with no reservation. Give the answer again without that claim: what you found (times, prices, links, phone numbers) and exactly what the user needs to do or approve to finish it.`;
 // Self-check findings that ask for an action only the user can approve (booking, buying, paying,
-// sending, submitting): Agent Studio stops for the user before each one, so it is never "unmet".
+// sending, submitting): Ruvo stops for the user before each one, so it is never "unmet".
 // Only findings about doing the action ("Actual booking completed", "did not reserve", "no order was
 // placed"); "the text of the email to send" is a real requirement and stays.
 const ACT = '(book(ing|ed)?|reserv(e|ation|ed)|order(ed|ing)?|purchas(e|ed|ing)|buy(ing)?|bought|pay(ment|ing)?|paid|check ?out|sign(ed)?[- ]?up|regist(er|ration|ered)|submit(ted|ting)?|send(ing)?|sent|appl(y|ied|ication))';
@@ -250,7 +250,7 @@ export function selfDisqualified(request, answer) {
   close();
   return found;
 }
-export const DISQUALIFIED_NOTE = (items) => `[Agent Studio] ${items.length === 1 ? 'An item in your answer says' : 'Items in your answer say'} it doesn't fit what the user asked: ${items.map((x) => `"${x.item}" (${x.phrase})`).join('; ')}. Replace ${items.length === 1 ? 'it' : 'each'} with one that fits, from what you found or one more search, or drop ${items.length === 1 ? 'it' : 'them'} and say plainly how many fit. Then give the complete final answer.`;
+export const DISQUALIFIED_NOTE = (items) => `[Ruvo] ${items.length === 1 ? 'An item in your answer says' : 'Items in your answer say'} it doesn't fit what the user asked: ${items.map((x) => `"${x.item}" (${x.phrase})`).join('; ')}. Replace ${items.length === 1 ? 'it' : 'each'} with one that fits, from what you found or one more search, or drop ${items.length === 1 ? 'it' : 'them'} and say plainly how many fit. Then give the complete final answer.`;
 // An answer that blames cut-off pages for what it couldn't find, when a page it read had more text it never
 // looked at (2026-11-15 bug bounty task: "payout ranges ... not fully visible due to tool truncation" for 4
 // programs, never using fetch_url's find or offset). calls: [{ name, args, result }]. Returns [{ url, total, read }]
@@ -323,7 +323,7 @@ export function actsOnSite(request) {
   return isErrand(request) || /\b(fill (in|out)|check ?out|go (to|up to) the (last step|booking page|checkout( page)?|payment page)|place the order)\b/i.test(String(request || ''));
 }
 // At the last step of an errand (reserve, order, send, submit) the agent asked for the OK in words and
-// stopped, instead of calling the final click or send, which Agent Studio pauses with an Approve button:
+// stopped, instead of calling the final click or send, which Ruvo pauses with an Approve button:
 // OpenTable "Would you like me to proceed with clicking "Complete reservation"...?" and an email "Ready
 // for your approval to send." (act-1, 2026-10-31). A choice between options ("the 7 PM or the 8 PM?")
 // is a real question, not this.
@@ -343,7 +343,7 @@ export function clickAskedFor(answer) {
   return (tail.match(/\bclick(?:ing)?\s+(?:on\s+)?(?:the\s+)?["“]([^"”\n]{2,40})["”]/i) || [])[1] || '';
 }
 export function asksInWords(request, answer) {
-  // The sources list Agent Studio adds under a finished answer isn't part of what it said last.
+  // The sources list Ruvo adds under a finished answer isn't part of what it said last.
   const s = String(answer || '').replace(/<\/?think>/g, '').split(/\n\s*\*\*Sources\*\*/)[0].trim();
   if (!s || !(OK_ASKED.test(String(request || '')) || isErrand(request))) return false;
   const tail = s.split('\n').map((l) => l.trim()).filter(Boolean).slice(-4).join('\n');
@@ -356,7 +356,7 @@ export function asksInWords(request, answer) {
 }
 // The reply ends by saying a sign-in is needed instead of calling request_sign_in: act-11's Target cart
 // stopped at a sign-in overlay with "To proceed further ... I would need your approval to sign in to
-// your Target account." even after being told once (2026-11-02). Agent Studio then hands the sign-in
+// your Target account." even after being told once (2026-11-02). Ruvo then hands the sign-in
 // over itself; `onSignInPage` is whether the last page read was a sign-in page.
 export function wantsSignIn(request, answer, onSignInPage) {
   if (!onSignInPage || !actsOnSite(request)) return false;
@@ -366,7 +366,7 @@ export function wantsSignIn(request, answer, onSignInPage) {
 }
 // On a site errand the reply hands the user a step the agent could take itself: act-8's Target cart
 // stopped with "To complete the order, you would need to click "Secure checkout"..." though checkout
-// only leads to sign-in, which Agent Studio hands over, and the order button asks first (2026-11-01).
+// only leads to sign-in, which Ruvo hands over, and the order button asks first (2026-11-01).
 // Entering a card or password stays the user's, so "you'd need to enter payment information" isn't this.
 const HANDS_BACK = /\byou(?:'d| would| will|'ll)? (?:need to|have to|can|could|must|should) (?:now |then |simply |just )?(?:click|press|tap|hit|select|proceed|continue|go to (?:the )?(?:checkout|cart|next))\b|\b(?:to (?:complete|finish|place|proceed with|continue with|check ?out)\b[^.\n]{0,40}?,\s*)(?:click|press|tap|hit|select|proceed)\b/i;
 export function handsStepBack(request, answer) {

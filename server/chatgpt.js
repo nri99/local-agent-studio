@@ -11,7 +11,7 @@
 //     file elsewhere). Agents' tools can't read, list or change it (isSecretPath in tools.js). Never logged.
 //   - Revocable at any time: Settings -> Cloud models. Unticking ChatGPT's permission blocks the very next call
 //     (cloud.js checks it per call); "Sign out and revoke" revokes the refresh token at OpenAI and deletes the tokens.
-//     The owner can also disconnect Agent Studio in ChatGPT -> Settings -> Security and login.
+//     The owner can also disconnect Ruvo in ChatGPT -> Settings -> Security and login.
 import fs from 'node:fs';
 import path from 'node:path';
 import http from 'node:http';
@@ -28,7 +28,7 @@ export const TOKEN_URL = `${ISSUER}/api/accounts/oauth/token`;
 export const RESOURCE = 'https://api.openai.com/v1';
 export const SCOPES = 'openid profile email offline_access resource.invoke chatgpt.tokens.use.direct';
 export const PLAN_SCOPE = 'chatgpt.tokens.use.direct';
-export const APP_NAME = 'Agent Studio';
+export const APP_NAME = 'Ruvo';
 export const USAGE_URL = 'https://chatgpt.com/#settings/Usage';
 const CALLBACK_PATH = '/auth/callback';
 
@@ -163,7 +163,7 @@ export async function startSignIn({ openBrowser = true, onDone = () => {}, fetch
   const timer = setTimeout(() => finish(new Error('The ChatGPT sign-in timed out (10 minutes). Start it again in Settings.')), 10 * 60000);
   timer.unref?.();
   // One completion for both ways back: the browser on this PC reaching the listener, or the owner pasting the address
-  // their (remote) browser couldn't load into Settings (2026-11-20: Agent Studio used through its own website from
+  // their (remote) browser couldn't load into Settings (2026-11-20: Ruvo used through its own website from
   // another device; OpenAI only redirects to 127.0.0.1, which on that device leads nowhere).
   let completing = null;
   const complete = (u) => (completing ??= (async () => {
@@ -195,7 +195,7 @@ export async function startSignIn({ openBrowser = true, onDone = () => {}, fetch
     if (u.pathname !== CALLBACK_PATH) { res.writeHead(404).end(); return; }
     const r = await complete(u);
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
-    res.end(`<!doctype html><meta charset="utf-8"><title>Agent Studio</title><body style="font:16px system-ui;padding:40px">${r.ok ? r.message : `Sign-in failed: ${String(r.message).replace(/[<>&]/g, '')}`}<p>You can close this tab and return to Agent Studio.</p>`);
+    res.end(`<!doctype html><meta charset="utf-8"><title>Ruvo</title><body style="font:16px system-ui;padding:40px">${r.ok ? r.message : `Sign-in failed: ${String(r.message).replace(/[<>&]/g, '')}`}<p>You can close this tab and return to Ruvo.</p>`);
   });
   if (openBrowser) openInBrowser(url);
   return { url };
@@ -249,7 +249,7 @@ export async function accessToken({ fetchImpl = fetch, now = Date.now() } = {}) 
       return next.access_token;
     } catch (e) {
       // A terminal refresh error (revoked, disconnected in ChatGPT): stop using these tokens; a network error keeps them.
-      if (e.code === 'invalid_grant' || e.status === 400 || e.status === 401) { clearTokens(); throw new Error('ChatGPT disconnected Agent Studio or the sign-in was revoked: sign in again in Settings → Cloud models to use ChatGPT models.'); }
+      if (e.code === 'invalid_grant' || e.status === 400 || e.status === 401) { clearTokens(); throw new Error('ChatGPT disconnected Ruvo or the sign-in was revoked: sign in again in Settings → Cloud models to use ChatGPT models.'); }
       throw e;
     } finally { refreshing = null; }
   })();
@@ -320,10 +320,10 @@ export function toResponsesRequest(model, messages, tools = [], { effort = '', c
   // failed every step once those tools were in its list): cut to fit at a word boundary.
   const fit = (d) => (d.length <= 1024 ? d : `${d.slice(0, 1020).replace(/\s+\S*$/, '')} …`);
   const fns = (tools || []).map((t) => t.function || t).filter((f) => f?.name).map((f) => ({ type: 'function', name: f.name, description: fit(String(f.description || '')), parameters: f.parameters || { type: 'object', properties: {} } }));
-  return { model, ...(instructions ? { instructions } : {}), input, ...(fns.length ? { tools: [{ type: 'namespace', name: TOOL_NAMESPACE, description: 'Agent Studio tools', tools: fns }] } : {}), ...(effort ? { reasoning: { effort } } : {}), ...(cacheKey ? { prompt_cache_key: cacheKey } : {}), store: false, stream: true };
+  return { model, ...(instructions ? { instructions } : {}), input, ...(fns.length ? { tools: [{ type: 'namespace', name: TOOL_NAMESPACE, description: 'Ruvo tools', tools: fns }] } : {}), ...(effort ? { reasoning: { effort } } : {}), ...(cacheKey ? { prompt_cache_key: cacheKey } : {}), store: false, stream: true };
 }
 
-// A Responses event stream -> Agent Studio's reply shape ({ content, thinking, tool_calls, stats }).
+// A Responses event stream -> Ruvo's reply shape ({ content, thinking, tool_calls, stats }).
 export async function readResponsesStream(body, { onThinking, onContent, onActivity } = {}) {
   let content = '', thinking = '', usage = null, buf = '';
   const calls = [];
@@ -367,7 +367,7 @@ export async function chatChatGPT({ model, messages, tools, signal, onThinking, 
     let j = {};
     try { j = JSON.parse(text); } catch { /* plain text */ }
     const code = j.error?.code || '';
-    const why = code === 'subscription_sharing_usage_limit_exceeded' ? `Your ChatGPT plan limit for Agent Studio is reached: see ${USAGE_URL}`
+    const why = code === 'subscription_sharing_usage_limit_exceeded' ? `Your ChatGPT plan limit for Ruvo is reached: see ${USAGE_URL}`
       : code === 'subscription_sharing_user_not_eligible' ? 'Your ChatGPT plan or workspace does not allow use in other apps.'
         : res.status === 401 ? 'ChatGPT did not accept the sign-in: sign in again in Settings → Cloud models.'
           : `ChatGPT error ${res.status}: ${String(j.error?.message || j.detail || text).slice(0, 300)}`;

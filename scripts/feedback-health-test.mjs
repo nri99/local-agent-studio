@@ -77,7 +77,7 @@ fs.writeFileSync(path.join(root, 'data', 'startup-check.json'), JSON.stringify({
 fs.writeFileSync(path.join(root, 'data', 'autopilot.json'), JSON.stringify({ phase: 'idle', lastGood: 'v0.28.0' }));
 fs.writeFileSync(path.join(root, 'data', 'settings.json'), JSON.stringify({ autopilot: false }));
 fs.writeFileSync(path.join(root, 'INTELLIGENCE.md'), '### 2026-11-20\n**Verdict: About the same.**\n');
-const h = await healthStatus({ root });
+const h = await healthStatus({ root, now });
 check('Health page: startup problems, paused autopilot, verdict and feedback counts in one reply', h.startup.problems[0] === '2 agents use gone-model' && h.autopilot.state === 'paused' && h.intelligence.verdict === 'About the same.' && h.feedback[0].kind === 'place', JSON.stringify(h).slice(0, 300));
 // One-tap fixes.
 const { healthFixes } = await import('../server/health.js');

@@ -63,7 +63,7 @@ export const GROUPS = [
   ['security', /\b(cves?|cve-\d{4}|vulnerab\w*|exploit(ed|s|ation)?|kev|epss|cvss|patch(es|ed)?|whois|rdap|dns|spf|dmarc|dkim|subdomains?|ssl|tls|certificates?|security headers?|hsts|phishing|spoof\w*|open ports?|ports? (scan|check)|ports? (are |is )?(open|listening|exposed)|registrars?|registrants?|domain (registration|expir\w*)|ip address(es)?|\d{1,3}(\.\d{1,3}){3}|firewall|osint|threat intel\w*|ioc|attack surface|harden\w*)\b|\b(check|audit|assess|scan|secure|protect)\b[^.?!\n]{0,40}\b(domain|website|site|server|network|router)\b/i, ['security']], // not "cybersecurity jobs"
   ['disk usage', /\b(disk (?:space|usage)|drive space|storage space|what.*(?:using|taking up).*space|largest folders?|folder sizes?|where.*space.*go)\b/i, ['search_files','pc_health']],
   ['pc', /\b(pc|computer|laptop|windows|disk|drive space|ram|cpu|gpu|driver|slow|crash|error|install|uninstall|update|powershell|command|script|code|program|python|bug|folder|files?|temp(erature)?s?|overheat\w*|hot)\b/i, ['run_command', 'pc_health', 'search_files', 'list_dir', 'delegate']],
-  // Agent Studio's own upkeep (maintenance.js): a better local model, a backup.
+  // Ruvo's own upkeep (maintenance.js): a better local model, a backup.
   ['upkeep', /\b(better|newer|best|faster|smarter|bigger) (local |ai )?models?\b|\bmodels? (that|which) (fit|run)|\bllm\b|\bback ?up\b|\bbackups?\b/i, ['model_scout', 'backup']],
   ['desktop', /\b(app|application|window|open (word|excel|notepad|settings|outlook)|desktop|click (on|the) (button|menu)|control panel|settings)\b/i, ['desktop_windows', 'desktop_read', 'desktop_click', 'desktop_type', 'desktop_keys', 'desktop_launch', 'desktop_look']],
   ['research', /\b(research|compare|comparison|best|review|reviews|vs\.?|versus|options|news|latest|sources?|report on|look into|find out)\b/i, ['download_file', 'read_document', 'delegate', 'lookup']],
@@ -144,7 +144,7 @@ export function hintFor(name, args, request, available, given) {
     if (tool === name || given.has(tip) || !available.includes(tool)) continue;
     let hit = false;
     try { hit = test(name, args || {}, String(request || '')); } catch { hit = false; }
-    if (hit) { given.add(tip); return { tool, tip: `[Agent Studio tip] ${tip}` }; }
+    if (hit) { given.add(tip); return { tool, tip: `[Ruvo tip] ${tip}` }; }
   }
   return null;
 }

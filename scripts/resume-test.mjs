@@ -1,4 +1,4 @@
-// Which interrupted tasks resume when Agent Studio starts (server/resume.js). Run: node scripts/resume-test.mjs
+// Which interrupted tasks resume when Ruvo starts (server/resume.js). Run: node scripts/resume-test.mjs
 import { resumable } from '../server/resume.js';
 
 let failed = 0;

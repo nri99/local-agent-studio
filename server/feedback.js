@@ -1,4 +1,4 @@
-// What the owner flags in the app, for whoever improves Agent Studio next (2026-11-20, the owner: "is there anything you
+// What the owner flags in the app, for whoever improves Ruvo next (2026-11-20, the owner: "is there anything you
 // can improve about the UI that would make it easier for you to improve agent studio"). Each entry is one JSON line in
 // data/feedback.jsonl: what kind of problem (picked from a few, plus a note), the agent, model, request, the start of
 // the answer and the task's trace id (trace.js), so the cause can be read step by step. Wrong memory removed with its

@@ -51,7 +51,7 @@ export function ebaySoldHint(url, request) {
   if (u.searchParams.get('LH_Sold') === '1') return '';
   const q = u.searchParams.get('_nkw') || '';
   const fixed = `https://www.ebay.com/sch/i.html?_nkw=${encodeURIComponent(q).replace(/%20/g, '+')}&LH_Sold=1&LH_Complete=1`;
-  return `[Agent Studio] These are items for sale now, not sales. For what ${q ? `"${q}"` : 'it'} actually sold for, open ${fixed} (eBay's sold-listings filter: green prices are completed sales).\n`;
+  return `[Ruvo] These are items for sale now, not sales. For what ${q ? `"${q}"` : 'it'} actually sold for, open ${fixed} (eBay's sold-listings filter: green prices are completed sales).\n`;
 }
 
 // A warning for the tool result, or '' when the link matches the request (or isn't a travel search).

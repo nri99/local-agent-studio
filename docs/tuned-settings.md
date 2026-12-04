@@ -21,7 +21,7 @@ Hardware: Ryzen 7 3700X, 32 GB RAM, Radeon RX 6650 XT 8 GB (Vulkan), llama.cpp b
 "moeTuning": {}
 ```
 
-**Current: the automatic split** (Agent Studio's own fit, 29 expert layers in RAM, no expert cache, no DFlash). Both
+**Current: the automatic split** (Ruvo's own fit, 29 expert layers in RAM, no expert cache, no DFlash). Both
 tunings below won a single-prompt test and lost in real agent tasks, where reading new context each step matters:
 
 | Real coder runs (hard bug hunt, per-step model stats) | Writes | Reads new context |
@@ -57,13 +57,13 @@ Measured 2026-11-17 on a single coding prompt (writing speed, tokens/s):
   16 threads 290 / 15.0, 8 writing + 16 reading 290 / 15.4: within noise. The work is bound by moving expert weights
   between RAM and the GPU, not by CPU threads (2026-11-17).
 
-**Re-measure:** stop Agent Studio's engine, then run each candidate with `llama-server` on a spare port and a fixed
+**Re-measure:** stop Ruvo's engine, then run each candidate with `llama-server` on a spare port and a fixed
 coding prompt, reading `timings.predicted_per_second` from `/completion` twice (the second run counts). Change one
 thing at a time. Use a realistic prompt: repetitive text flatters caches and speculative decoding.
 
 ## Everyday model (Qwen3.5-9B, fully on the GPU)
 
-- **Keep Agent Studio's defaults: 256-token prompt chunks, flash attention off.** At a 24K-token prompt it reads
+- **Keep Ruvo's defaults: 256-token prompt chunks, flash attention off.** At a 24K-token prompt it reads
   570 tok/s and writes 31.8. 512-token chunks spilled out of VRAM (read 159, write 16.0). **Flash attention on crashed
   the GPU** ("vk::Queue::submit: ErrorDeviceLost") at 512, 1024 and 2048-token chunks (2026-11-17); the driver
   recovered. Flash attention only looked safe on the 35B coder.

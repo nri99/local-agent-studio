@@ -1,6 +1,6 @@
-# Using Agent Studio and its tools
+# Using Ruvo and its tools
 
-A guide for the owner: three ways to use Agent Studio, from most hands-off to most direct.
+A guide for the owner: three ways to use Ruvo, from most hands-off to most direct.
 
 | Way | Uses the AI model? | Best for |
 |---|---|---|
@@ -30,14 +30,14 @@ All commands run from the repo folder: `cd C:\Users\you\dev\agent-studio`. They 
 
 ## 2. Asking from a terminal (`ask.mjs`)
 
-The same agents as the app, without the window. You get the answer, a verdict (clean, self-corrected, or problem), and anything that went wrong. Agent Studio must be running.
+The same agents as the app, without the window. You get the answer, a verdict (clean, self-corrected, or problem), and anything that went wrong. Ruvo must be running.
 
 ```powershell
 node scripts/ask.mjs "What's the weather in Springfield tomorrow?"
 node scripts/ask.mjs "Find 3 remote help desk jobs" --timeout 15
 node scripts/ask.mjs "..." --workspace C:\path\to\folder   # work on files in that folder
 node scripts/ask.mjs --show <run file>                     # the whole run: every tool call and result
-node scripts/ask.mjs --report --days 7                     # how well Agent Studio has been doing
+node scripts/ask.mjs --report --days 7                     # how well Ruvo has been doing
 ```
 
 Approvals are **denied** here unless you add `--allow-approvals`, so a terminal task can't send or book anything by accident. Every run is saved in `data/ask-runs/`.
@@ -150,7 +150,7 @@ node scripts/tool.mjs pc_health      # disk, memory, CPU and GPU temperatures, u
 node scripts/tool.mjs model_scout    # better local AI models that would fit this PC
 ```
 
-`backup` copies Agent Studio's data (never sign-ins or financial records) to your personal Google Drive folder. It's also `node scripts/backup-drive.mjs`.
+`backup` copies Ruvo's data (never sign-ins or financial records) to your personal Google Drive folder. It's also `node scripts/backup-drive.mjs`.
 
 ### Tools only agents use
 
@@ -184,7 +184,7 @@ Benchmark runs use the GPU for hours. They stop on their own at high GPU or CPU 
   models you want (for example `anthropic/claude-sonnet-5.5`). Cloud models then appear in the model list as
   `cloud:<provider>/<model>`. Agents can't change these permissions.
 - **MCP, both ways, off by default** (Settings → MCP).
-  - *Other AI apps using Agent Studio:* tick **Let other AI apps use these Agent Studio tools** and choose which public
+  - *Other AI apps using Ruvo:* tick **Let other AI apps use these Ruvo tools** and choose which public
     lookups to offer (web search, page reading, weather, deals...). Your email, files, memory, browser and commands can
     never be offered, local and home-network addresses are refused, and calls are logged in `data/mcp-log.jsonl`.
     Settings shows the command to connect Claude Code. What the tools return goes to that app.

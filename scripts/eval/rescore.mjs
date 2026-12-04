@@ -1,7 +1,7 @@
 // Re-grades saved benchmark runs with today's code, offline: no model, no browser, no GPU, seconds
 // instead of hours. The owner asked for something faster than full benchmark rounds (2026-11-02: each
 // round took 6+ hours and the PC crashed twice under the load). For every task in the latest runs of
-// each set it takes the saved answer and tool results, applies the answer fixes Agent Studio makes
+// each set it takes the saved answer and tool results, applies the answer fixes Ruvo makes
 // in code (cleanAnswer, sortByRating), grades it with today's grader, and lists what would now pass or
 // fail. For runs that still fail it names the send-backs today's checks would give the agent on its
 // last answer (another try it didn't get then). Only a live run shows what the agent does with a

@@ -6,7 +6,7 @@ let failed=0;const check=(name,ok)=>{console.log(`${ok?'ok  ':'FAIL'} ${name}`);
 const a=Object.assign(Object.create(Agent.prototype),{workspace:'C:/workspace',taskContext:{},messages:[{role:'user',content:'River Hotel for 3 nights.'}],files:[],evidence:['fetch_url {}\nTitle: River Hotel\nBase: $100/night.','run_python {"code":"price = 100\\nnights = 3\\nprint(price * nights)"}\n300'],findings:'My guess: Free admission; $999.'});
 check('a verified calculation is accepted by both legacy and scoped checks',!a.factClaims('River Hotel total: $300.').some(c=>/300/.test(c.value)));
 check('agent progress notes never establish prices',a.factClaims('River Hotel fee: $999.').some(c=>/999/.test(c.value)));
-a.messages=[{role:'user',content:'Things to do in town?'},{role:'user',content:'[Agent Studio fact check] Verify Free admission at $999.'}];
+a.messages=[{role:'user',content:'Things to do in town?'},{role:'user',content:'[Ruvo fact check] Verify Free admission at $999.'}];
 a.evidence=['fetch_url {}\nTitle: River Museum\nAdmission costs: buy tickets at the door.','run_python {"code":"print(\"Free admission\")"}\nFree admission'];
 check('script echo and a prior send-back cannot validate a claim',a.factClaims('River Museum: Free admission.').some(c=>c.kind==='admission'));
 check('review value excerpts cannot launder the script\'s echo',!a.sourceLinesFor('Admission $999.').includes('$999'));

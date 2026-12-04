@@ -113,7 +113,7 @@ for (const [label, opts] of [['phone', devices['iPhone 13']], ['desktop', { view
   // A click while disconnected says so instead of vanishing (a Stop pressed during a restart never arrived).
   await page.evaluate(() => { window.__ws.readyState = 3; document.getElementById('agent-clear').click(); });
   await page.waitForTimeout(150);
-  check(`${label}: a click while disconnected says it didn't go through`, /Not connected to Agent Studio/.test(await page.evaluate(() => document.body.innerText)));
+  check(`${label}: a click while disconnected says it didn't go through`, /Not connected to Ruvo/.test(await page.evaluate(() => document.body.innerText)));
   check(`${label}: no page errors`, !errors.length, errors.join(' | '));
   await ctx.close();
 }

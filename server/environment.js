@@ -31,7 +31,7 @@ export function parseGpuVramOutput(text) {
   return out.join(', ');
 }
 
-// Discovers existing local AI model directories (configured modelDirs + default Agent Studio/LM Studio/Ollama paths).
+// Discovers existing local AI model directories (configured modelDirs + default Ruvo/LM Studio/Ollama paths).
 export function discoverModelDirs(settingsFile = path.join(ROOT, 'data', 'settings.json'), homeDir = os.homedir()) {
   let configured = [];
   try {

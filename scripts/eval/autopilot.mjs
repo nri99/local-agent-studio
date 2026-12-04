@@ -1,7 +1,7 @@
 // Continuous improvement without regressions (the user, 2026-10-24: "I just want continuous improvements
 // over time that don't regress"). Started by the server (server/maintenance.js startAutopilot) when the PC is idle and the
 // dev code has committed changes the running release doesn't have:
-//   1. run Agent Studio on the dev code and run the lessons the changes could affect (guard.mjs + impact)
+//   1. run Ruvo on the dev code and run the lessons the changes could affect (guard.mjs + impact)
 //   2. all pass: a new version (bump, CHANGELOG, tag), installed and switched to, pushed to GitHub with
 //      its tag, backed up to the personal Drive, and a snapshot added to INTELLIGENCE.md
 //   3. any fail (after one retry for flaky ones): back to the last good version; the failure is kept in
@@ -17,7 +17,7 @@ import { loadCurrent } from '../release-lib.mjs';
 const DEV = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const STATE_FILE = path.join(DEV, 'data', 'autopilot.json');
 const LOG = path.join(DEV, 'data', 'autopilot.log');
-// What counts as Agent Studio's code for "has it changed": data/, playbooks/ and knowledge/ change while it runs.
+// What counts as Ruvo's code for "has it changed": data/, playbooks/ and knowledge/ change while it runs.
 // The lesson runner writes its results to scripts/eval/taught.json mid-test, so that file isn't code: counting
 // it made every test end in "the code changed" and then blocked the next one as uncommitted work (2026-10-29).
 export const CODE_PATHS = ['server', 'public', 'scripts', 'package.json', 'package-lock.json', ':(exclude)scripts/eval/taught.json'];
@@ -117,8 +117,8 @@ async function release() {
   return version;
 }
 
-// Practice (the owner, 2026-10-29: "continuously run tasks through Agent Studio's tools, and then use
-// the output to improve Agent Studio without regressions"): when there's nothing to test, the next few
+// Practice (the owner, 2026-10-29: "continuously run tasks through Ruvo's tools, and then use
+// the output to improve Ruvo without regressions"): when there's nothing to test, the next few
 // practice tasks run on the version in use, and what went wrong goes into the improvement queue
 // (data/improve-queue.json) that code fixes are made from. Fixes then go through the test above, so
 // nothing reaches the user that made the lessons worse.
@@ -168,7 +168,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   log(`Testing ${head.slice(0, 7)} (changes since ${good}).`);
   let outcome = 'failed';
   try {
-    if (!(await useVersion('dev'))) throw new Error('Agent Studio did not come back on the dev code');
+    if (!(await useVersion('dev'))) throw new Error('Ruvo did not come back on the dev code');
     let stale = guard();
     for (let round = 0; stale && stale.length && round < 2; round++) {
       log(`${round ? 'Retrying' : 'Running'} ${stale.length} lesson${stale.length > 1 ? 's' : ''}: ${stale.slice(0, 12).join(', ')}${stale.length > 12 ? '…' : ''}`);

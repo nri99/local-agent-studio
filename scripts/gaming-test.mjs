@@ -51,7 +51,7 @@ check('a game named in settings counts wherever it is installed; other programs 
 // The whole watcher (startGamingMode), with Windows replaced: PowerShell's process list, taskkill and
 // Drive's launcher are stand-ins (nothing is run or killed), the clock and the 15-second poll are driven
 // by hand. Background PowerShell runs hidden (no console window over the user's game), Drive is
-// restarted detached (it must outlive Agent Studio) and hidden.
+// restarted detached (it must outlive Ruvo) and hidden.
 if (process.platform === 'win32') {
   const mod = await import('node:module');
   const req = mod.createRequire(import.meta.url);

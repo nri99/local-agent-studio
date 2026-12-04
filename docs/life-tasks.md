@@ -1,7 +1,7 @@
-# Life tasks: can Agent Studio do them today?
+# Life tasks: ca Ruvo do them today?
 
-Goal: Agent Studio manages the user's whole life. This is a list of tasks the user would plausibly
-hand to it, each rated against what Agent Studio can do. First rated 2026-10-09 (commit `55062d3`);
+Goal: Ruvo manages the user's whole life. This is a list of tasks the user would plausibly
+hand to it, each rated against what Ruvo can do. First rated 2026-10-09 (commit `55062d3`);
 updated the same day after records, transactions, statement downloads and email, and on 2026-10-12
 (v0.3.0) after schedules, notifications with the app closed, onboarding and the daily briefing.
 
@@ -199,7 +199,7 @@ closed · **E** email · **C** calendar · **R** a structured store of your bill
 | 114 | Renew your car registration / license | 🟡 A D | |
 | 115 | Organize your Drive folders | 🟢 | Moves ask first |
 
-## 14. Using Agent Studio itself
+## 14. Using Ruvo itself
 
 | # | Task | | Why |
 |---|---|---|---|
@@ -231,7 +231,7 @@ Ranked by how many of the 120 tasks each one holds back (a task can have several
    Needed: "every morning", "every Friday", "on Jan 22 at 8:20 AM" tasks that start an agent, plus a
    morning briefing built on it.
 2. **P: notifications when the app is closed** (14 tasks, and every scheduled task needs it). ✅ Done in v0.3.0 (Web Push).
-   Alerts reach you only while an Agent Studio tab is open. Web Push through the service worker
+   Alerts reach you only while a Ruvo tab is open. Web Push through the service worker
    (payload encrypted end to end) would reach the phone with the app closed.
 3. **R: a life records store** (8 tasks). ✅ Done: `records` (see README). Bills, due dates, policies, renewals, subscriptions,
    warranties, birthdays as structured records agents read and update. Memory is free text today.
@@ -251,6 +251,6 @@ Ranked by how many of the 120 tasks each one holds back (a task can have several
 
 ## Next steps
 
-- Run the 35 🟢 tasks through Agent Studio agents as a benchmark set, so each becomes ✅ or a
+- Run the 35 🟢 tasks through Ruvo agents as a benchmark set, so each becomes ✅ or a
   fix.
 - Build S + P first (schedules, the morning briefing, push notifications), then R, then E/C.

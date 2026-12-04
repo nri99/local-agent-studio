@@ -1,4 +1,4 @@
-# Contributing to Agent Studio
+# Contributing to Ruvo
 
 Thanks for your interest! Bug reports, ideas and pull requests are all welcome.
 

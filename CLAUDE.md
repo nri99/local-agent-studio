@@ -1,15 +1,15 @@
-# Agent Studio — instructions for AI coding agents
+# Ruvo — instructions for AI coding agents
 
-Read this before changing anything. Agent Studio is the owner's local AI agent app (Node server in
+Read this before changing anything. Ruvo is the owner's local AI agent app (Node server in
 `server/`, web UI in `public/`, llama.cpp + a local Qwen 9B model). Its goal: handle any task alone, keep
-getting smarter, and never regress. This repo is for and about Agent Studio only: don't let it drift.
+getting smarter, and never regress. This repo is for and about Ruvo only: don't let it drift.
 
 ## Hard rules
-- **One unified tool.** Every file must be used by Agent Studio. New abilities become tools (in
+- **One unified tool.** Every file must be used by Ruvo. New abilities become tools (in
   `server/tools.js`, with logic in a `server/*.js` module loaded by `await import()` inside the tool block)
   or Settings actions (`server/maintenance.js`) — never standalone scripts. `scripts/codebase-test.mjs`
   fails on unused scripts and stray top-level files. Nothing specific to one personal errand goes in code.
-- **Use Agent Studio to do things,** not throwaway scripts: `node scripts/tool.mjs <tool> '<json>'` runs any
+- **Use Ruvo to do things,** not throwaway scripts: `node scripts/tool.mjs <tool> '<json>'` runs any
   tool directly (`--list`), `node scripts/ask.mjs "task"` gives a task to an agent. Run one ask at a time.
 - **Every fix gets a quick test** (`scripts/*-test.mjs`, all run by `node scripts/eval/unit.mjs`) and,
   for agent behavior, a graded lesson (`scripts/eval/lesson-tasks.mjs`). Measure new checks on saved

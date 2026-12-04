@@ -233,7 +233,7 @@ export async function projectNotes(target, seen = new Set(), { maxChars = 4000, 
   const found = [];
   let repo = null;
   for (let level = 0; level < maxLevels; level++) {
-    // Task folders live inside Agent Studio's own repository: a task there never gets Agent Studio's CLAUDE.md or git.
+    // Task folders live inside Ruvo's own repository: a task there never gets Ruvo's CLAUDE.md or git.
     if (path.resolve(dir).toLowerCase() === WORKSPACES.toLowerCase()) break;
     for (const name of NAMES) {
       const file = path.join(dir, name);

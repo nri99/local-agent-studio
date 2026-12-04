@@ -171,7 +171,7 @@ check('official: aggregators are not', !off('https://www.rome2rio.com/a', 'ABQ a
   check('blocks: one seen 10 hours ago is tried again', knownBlock('openlibrary.org', seen(10)) === null);
   check('blocks: one seen with older bot-check rules is tried again', knownBlock('openlibrary.org', seen(1, BLOCK_RULES - 1)) === null);
   check('blocks: a site never blocked is not', knownBlock('target.com', seen(1)) === null);
-  // The real error browse-hard-4 got when Agent Studio's browser closed, and a real bot-check message.
+  // The real error browse-hard-4 got when Ruvo's browser closed, and a real bot-check message.
   const { BROWSER_GONE } = await import('../server/tools.js');
   check('blocks: the browser closing is told apart from a site blocking', BROWSER_GONE.test('page.goto: Target page, context or browser has been closed') && !BROWSER_GONE.test('www.target.com: the page is nearly empty (likely a bot check or a page that needs a real browser). This site blocks automated access.') && !BROWSER_GONE.test('openlibrary.org: the site shows a bot check ("verify you are human")'));
   // The set's own wording asks for the site's controls; everyday requests don't.

@@ -34,7 +34,7 @@ try {
  check('memory prompt excludes reviewed answer text',!memoryForPrompt('January weather').includes('52/34'));
  check('recall excludes reviewed answer text',!recallNotes('January weather').includes('52/34'));
  check('memory retains user preferences',memoryForPrompt('January weather').includes('morning pickups'));
- const history=[{role:'user',content:'Old request'},{role:'assistant',content:wrong,modelContent:wrong,thinking:wrong},{role:'assistant',content:'',tool_calls:[{function:{name:'write_file',arguments:JSON.stringify({path:'weather.txt',content:wrong})}}]},{role:'user',notes:true,content:'[Agent Studio] '+wrong},{role:'tool',tool_name:'read_file',content:wrong},{role:'tool',tool_name:'fetch_url',content:sourceQuote()},{role:'user',content:'Please verify January weather'}];
+ const history=[{role:'user',content:'Old request'},{role:'assistant',content:wrong,modelContent:wrong,thinking:wrong},{role:'assistant',content:'',tool_calls:[{function:{name:'write_file',arguments:JSON.stringify({path:'weather.txt',content:wrong})}}]},{role:'user',notes:true,content:'[Ruvo] '+wrong},{role:'tool',tool_name:'read_file',content:wrong},{role:'tool',tool_name:'fetch_url',content:sourceQuote()},{role:'user',content:'Please verify January weather'}];
  const safe=safePastMessages(history,rejected);
  check('old reviewed answers and modelContent/thinking are withheld',!JSON.stringify(safe.slice(1,5)).includes('52/34'));
  check('fresh user input and independent source history are preserved',safe.at(-1)===history.at(-1)&&safe[5]===history[5]);

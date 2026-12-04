@@ -12,7 +12,7 @@ import { failed } from './log.js';
 
 // AGENT_STUDIO_LESSONS_FILE: tests point the store at a temporary file instead of the user's lessons.
 const FILE = process.env.AGENT_STUDIO_LESSONS_FILE || path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'data', 'lessons.json');
-// General lessons that ship with Agent Studio (curated, read-only here), next to this user's own in
+// General lessons that ship with Ruvo (curated, read-only here), next to this user's own in
 // data/. Lessons learned from now on are marked general or personal (scope.js) as they are added.
 const SHIPPED = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'knowledge', 'lessons.json');
 const MAX_LESSONS = 300;

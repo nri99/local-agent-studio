@@ -66,7 +66,7 @@ export function formatTrace(tr, { full = false } = {}) {
 }
 
 // Where a task's time went (the "Details" view under an answer, 2026-11-20): the model's own steps, each tool, the
-// expert's checks, and what's left (waiting for approvals, loading, Agent Studio's own work). Seconds; parts that took
+// expert's checks, and what's left (waiting for approvals, loading, Ruvo's own work). Seconds; parts that took
 // time, biggest first.
 export function timeBreakdown(tr) {
   const total = Number(tr?.seconds) || 0;

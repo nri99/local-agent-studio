@@ -382,5 +382,5 @@ export function withBookingDetails(url, request, now = new Date()) {
   if (day && hour !== null) params.push(`dateTime=${day.getFullYear()}-${pad(day.getMonth() + 1)}-${pad(day.getDate())}T${pad(hour)}%3A${pad(t[2] ? Number(t[2]) : 0)}`);
   if (!params.length) return { url: u, note: '' };
   const out = `${u}${u.includes('?') ? '&' : '?'}${params.join('&')}`;
-  return { url: out, note: `[Agent Studio] Opened with the party size, date and time from the request filled in (${params.join(', ').replace('%3A', ':')}); OpenTable preselects them. If the page shows "Notify me" or "Next available", there's no table then: tell the user and offer the next available times or another restaurant.\n\n` };
+  return { url: out, note: `[Ruvo] Opened with the party size, date and time from the request filled in (${params.join(', ').replace('%3A', ':')}); OpenTable preselects them. If the page shows "Notify me" or "Next available", there's no table then: tell the user and offer the next available times or another restaurant.\n\n` };
 }

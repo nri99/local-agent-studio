@@ -22,7 +22,7 @@ export default function commandsTools(ctx) {
       // Read-only commands run without asking; high-impact ones ask even with auto-approve on.
       approval: ({ command, job_id }) => {
         if (!command && job_id) return null;
-        if (SECRET_MENTION.test(String(command))) return { reason: 'This command touches saved sign-ins or passwords (Agent Studio\'s data folder, your browsers\' saved logins or Windows Credential Manager)', critical: true };
+        if (SECRET_MENTION.test(String(command))) return { reason: 'This command touches saved sign-ins or passwords (Ruvo\'s data folder, your browsers\' saved logins or Windows Credential Manager)', critical: true };
         const danger = highImpactReason(command);
         if (danger) return { reason: `High-impact command: it ${danger}`, critical: true };
         return isReadOnlyCommand(command) ? null : 'Run a shell command';
@@ -62,7 +62,7 @@ export default function commandsTools(ctx) {
         code: { type: 'string', description: 'Complete Python code to run' },
         timeout_seconds: { type: 'number', description: 'Kill after this many seconds (default 120, max 900)' },
       }, ['code']),
-      approval: ({ code }) => (SECRET_MENTION.test(String(code)) ? { reason: 'This code touches saved sign-ins or passwords (Agent Studio\'s data folder, your browsers\' saved logins or Windows Credential Manager)', critical: true } : 'Run Python code'),
+      approval: ({ code }) => (SECRET_MENTION.test(String(code)) ? { reason: 'This code touches saved sign-ins or passwords (Ruvo\'s data folder, your browsers\' saved logins or Windows Credential Manager)', critical: true } : 'Run Python code'),
       async run({ code, timeout_seconds }, ctx) {
         if (typeof code !== 'string' || !code.trim()) throw new Error('code is required');
         const dir = path.join(agent.workspace, '.agent');
@@ -191,8 +191,8 @@ export default function commandsTools(ctx) {
     },
 
     backup: {
-      schema: fn('backup', 'Back up Agent Studio\'s data (memory, settings, playbooks, lessons; never sign-ins, passwords or financial records) to the backup folder set in Settings (the user\'s personal Google Drive). Asks the user first.'),
-      approval: () => 'Copy Agent Studio\'s data to your backup folder (Settings: backupDir).',
+      schema: fn('backup', 'Back up Ruvo\'s data (memory, settings, playbooks, lessons; never sign-ins, passwords or financial records) to the backup folder set in Settings (the user\'s personal Google Drive). Asks the user first.'),
+      approval: () => 'Copy Ruvo\'s data to your backup folder (Settings: backupDir).',
       async run() {
         const { runMaintenance } = await import('../maintenance.js'); // here, not at the top: it belongs to this tool
         const r = await runMaintenance('backup');

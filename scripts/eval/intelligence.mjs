@@ -1,6 +1,6 @@
-// Is Agent Studio actually getting smarter? Measures it from its own records and appends a snapshot to
+// Is Ruvo actually getting smarter? Measures it from its own records and appends a snapshot to
 // INTELLIGENCE.md, compared with the previous one. The user asked for this (2026-10-24) to track over
-// time whether Agent Studio — the whole project, every tool and script — gets better at tasks.
+// time whether Ruvo — the whole project, every tool and script — gets better at tasks.
 //   node scripts/eval/intelligence.mjs            append a snapshot (run after each release, at least weekly)
 //   node scripts/eval/intelligence.mjs --dry      print it without writing
 // Measures:

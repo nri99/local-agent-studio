@@ -28,7 +28,7 @@ export async function createIsolatedWorktree(workspace, label = 'helper') {
   if (!workspace) throw new Error('Isolated delegate requires a workspace path.');
   const absWs = path.resolve(workspace);
   if (absWs.toLowerCase() === WORKSPACES.toLowerCase()) {
-    throw new Error('Refused to create worktree at Agent Studio workspaces container.');
+    throw new Error('Refused to create worktree at Ruvo workspaces container.');
   }
   const top = await gitExec(absWs, ['rev-parse', '--show-toplevel']);
   if (!top.ok || !top.out.trim()) throw new Error('Isolated delegate requires a git repository.');

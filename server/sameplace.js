@@ -69,5 +69,5 @@ export function samePlaceNote(evidence, noted = new Set()) {
     lines.push(`- ${list[0].name}: ${[...withTaxes, ...list.filter((o) => o.beforeTaxes)].map(describe).join('; ')}.${best ? ` Cheapest total: $${best.total} on ${best.site}.` : ''}`);
   }
   if (!lines.length) return '';
-  return `\n\n[Agent Studio] The same hotel was priced by more than one site in this task:\n${lines.slice(0, 6).join('\n')}\nRecommend the cheapest total (taxes included) and name the site that has it; mention the other price only as a comparison. Give each rating with the site it came from (sites rate differently), and don't pair one site's price with another site's rating. A price before taxes isn't a total.`;
+  return `\n\n[Ruvo] The same hotel was priced by more than one site in this task:\n${lines.slice(0, 6).join('\n')}\nRecommend the cheapest total (taxes included) and name the site that has it; mention the other price only as a comparison. Give each rating with the site it came from (sites rate differently), and don't pair one site's price with another site's rating. A price before taxes isn't a total.`;
 }

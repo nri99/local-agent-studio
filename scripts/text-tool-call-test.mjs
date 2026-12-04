@@ -1,6 +1,6 @@
 // Tool calls written as text (2026-11-23): a cloud model ended a turn with 'Search Sacramento hotels Sep 22-25.' plus bare
 // arguments and no tool name; the self-check had to send it back. Now run as the one tool whose parameters fit, and only
-// then. Uses Agent Studio's real tool list.
+// then. Uses Ruvo's real tool list.
 const { parseTextToolCalls } = await import('../server/agent.js');
 const { createTools } = await import('../server/tools.js');
 let failed = 0;

@@ -1,4 +1,4 @@
-// Cleaning up what models write before Agent Studio acts on it: tool-call parameters leaked into a string, HTML "&amp;"
+// Cleaning up what models write before Ruvo acts on it: tool-call parameters leaked into a string, HTML "&amp;"
 // in links, tool calls written as text instead of through the tool channel, long old tool results cut to their facts,
 // and a final reply that only announces a next step. Moved out of agent.js (2026-11-26); agent.js re-exports all of it.
 
@@ -59,7 +59,7 @@ export function shortenToolResult(text, { head = 1200, facts = 1800 } = {}) {
     kept.push(l);
     n += l.length + 1;
   }
-  return `${text.slice(0, head)}\n…\n${kept.join('\n')}\n[Shortened by Agent Studio to save space: the full result was ${text.length.toLocaleString('en-US')} characters. Run the tool again to read all of it.]`;
+  return `${text.slice(0, head)}\n…\n${kept.join('\n')}\n[Shortened by Ruvo to save space: the full result was ${text.length.toLocaleString('en-US')} characters. Run the tool again to read all of it.]`;
 }
 
 export function parseTextToolCalls(content, toolNames, schemas = {}) {

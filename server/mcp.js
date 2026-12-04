@@ -1,18 +1,18 @@
 // MCP (Model Context Protocol), both ways (2026-11-17, the owner: "I like both but implement them securely").
 //
-// 1. Agent Studio as an MCP server (`node scripts/tool.mjs --mcp`, stdio only: no network port is opened). Other AI
-//    apps (Claude Code, Claude Desktop, ...) can call a few of Agent Studio's tools. Off by default. Only tools on the
+// 1. Ruvo as an MCP server (`node scripts/tool.mjs --mcp`, stdio only: no network port is opened). Other AI
+//    apps (Claude Code, Claude Desktop, ...) can call a few of Ruvo's tools. Off by default. Only tools on the
 //    EXPOSABLE list can ever be offered (public lookups: no personal data, no files, no commands, no browser or
 //    desktop, nothing that sends, books or pays), and only those the owner ticked. Calls needing approval are refused
 //    (no one is there to approve), local and private addresses are refused (an outside AI must not read this PC or
 //    the home network through fetch_url), and every call is logged (data/mcp-log.jsonl: tool, time, ok).
 //    What a tool returns goes to that app, and from a cloud app to its provider: Settings says so before enabling.
 //
-// 2. Agent Studio as an MCP client (the `mcp` tool). Agents can use MCP servers the owner added in Settings. Adding a
+// 2. Ruvo as an MCP client (the `mcp` tool). Agents can use MCP servers the owner added in Settings. Adding a
 //    server runs a program, so only the owner can: the config file (data/mcp.json) is refused by agents' file tools
 //    and any command naming it always asks (tools.js). Each server is off until the owner allows it. Every call asks
 //    first unless the owner turned on "run without asking" for that server. The program gets a minimal environment
-//    (no Agent Studio or personal variables unless the owner names them), stdio only, and its results are marked as
+//    (no Ruvo or personal variables unless the owner names them), stdio only, and its results are marked as
 //    outside data, capped and never treated as instructions.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -59,7 +59,7 @@ export function setServe({ enabled, tools } = {}) {
   return all.serve;
 }
 
-// A URL an outside AI may make Agent Studio read: http(s) on a public host only.
+// A URL an outside AI may make Ruvo read: http(s) on a public host only.
 export function publicUrl(u) {
   let url;
   try { url = new URL(String(u)); } catch { return false; }
@@ -100,7 +100,7 @@ function logCall(entry) {
 const describe = (t) => t?.schema?.function || t?.schema || {};
 const textOf = (out) => (typeof out === 'string' ? out : out?.text ?? JSON.stringify(out, null, 2));
 
-// One JSON-RPC message in, the reply out (null for notifications). tools: Agent Studio's createTools() result.
+// One JSON-RPC message in, the reply out (null for notifications). tools: Ruvo's createTools() result.
 export async function handleServerMessage(msg, tools, { config = mcpConfig, timeoutMs = 5 * 60000, lookup } = {}) {
   const reply = (result) => ({ jsonrpc: '2.0', id: msg.id, result });
   const fail = (code, message) => ({ jsonrpc: '2.0', id: msg.id ?? null, error: { code, message } });
@@ -115,7 +115,7 @@ export async function handleServerMessage(msg, tools, { config = mcpConfig, time
         protocolVersion: SUPPORTED.includes(asked) ? asked : PROTOCOL,
         capabilities: { tools: { listChanged: false } },
         serverInfo: { name: 'agent-studio', version: '1' },
-        instructions: serve.enabled ? 'Agent Studio public lookup tools (local PC).' : 'Agent Studio\'s MCP server is turned off (Settings -> MCP on the owner\'s PC); no tools are offered.',
+        instructions: serve.enabled ? 'Ruvo public lookup tools (local PC).' : 'Ruvo\'s MCP server is turned off (Settings -> MCP on the owner\'s PC); no tools are offered.',
       });
     }
     case 'ping': return reply({});
@@ -133,7 +133,7 @@ export async function handleServerMessage(msg, tools, { config = mcpConfig, time
       const args = msg.params?.arguments && typeof msg.params.arguments === 'object' ? msg.params.arguments : {};
       const err = (text) => { logCall({ tool: name, ok: false, refused: text.slice(0, 120) }); return reply({ content: [{ type: 'text', text }], isError: true }); };
       // Checked at every call, so turning it off or unticking a tool applies at once.
-      if (!serve.enabled) return err('Agent Studio\'s MCP server is turned off in its Settings.');
+      if (!serve.enabled) return err('Ruvo\'s MCP server is turned off in its Settings.');
       if (!EXPOSABLE.includes(name) || !serve.tools.includes(name) || !tools[name]) return err(`Tool "${name}" is not offered over MCP.`);
       const bad = urlRefusal(args);
       if (bad) return err(bad);
@@ -142,7 +142,7 @@ export async function handleServerMessage(msg, tools, { config = mcpConfig, time
       }
       let reason = null;
       try { reason = tools[name].approval ? await tools[name].approval(args) : null; } catch (e) { reason = e.message; }
-      if (reason) return err(`Refused: this call would need the owner's approval (${typeof reason === 'string' ? reason : reason.reason}). Use Agent Studio itself for that.`);
+      if (reason) return err(`Refused: this call would need the owner's approval (${typeof reason === 'string' ? reason : reason.reason}). Use Ruvo itself for that.`);
       try {
         const out = await tools[name].run(args, { signal: AbortSignal.timeout(timeoutMs) });
         const text = String(textOf(out));
@@ -190,7 +190,7 @@ export function serveStdio(tools, { input = process.stdin, output = process.stdo
 // 2. Client
 const ID_RE = /^[a-z0-9][a-z0-9_-]{0,30}$/i;
 const ENV_RE = /^[A-Z_][A-Z0-9_]{0,60}$/i;
-// What every server process gets: enough to start a program, nothing of Agent Studio's or the owner's.
+// What every server process gets: enough to start a program, nothing of Ruvo's or the owner's.
 const BASE_ENV = ['PATH', 'PATHEXT', 'SYSTEMROOT', 'SystemRoot', 'WINDIR', 'COMSPEC', 'TEMP', 'TMP', 'USERPROFILE', 'HOMEDRIVE', 'HOMEPATH', 'HOME', 'APPDATA', 'LOCALAPPDATA', 'ProgramFiles', 'ProgramData', 'NUMBER_OF_PROCESSORS', 'PROCESSOR_ARCHITECTURE', 'LANG'];
 
 export function setServer(id, { name, command, args, env, allowed, autoApprove, remove = false } = {}, now = new Date()) {
@@ -249,7 +249,7 @@ class Client {
     this.proc.on('error', (e) => dead(e.message));
     this.proc.on('exit', (c) => dead(`exit code ${c}`));
     // 32 MB per message from a server the owner allowed: REA's tool list is one 4.6 MB line, and the 4 MB default
-    // (kept for what other apps send Agent Studio) silently dropped it, so listing timed out (2026-11-19).
+    // (kept for what other apps send Ruvo) silently dropped it, so listing timed out (2026-11-19).
     lineReader(this.proc.stdout, (msg) => {
       if (!msg || msg.id === undefined || !this.pending.has(msg.id)) return; // server requests/notifications: ignored (no sampling, no roots)
       const p = this.pending.get(msg.id); this.pending.delete(msg.id);

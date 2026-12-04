@@ -165,7 +165,7 @@ export default function browserTools(ctx) {
         const allAnswers = [...(Array.isArray(answers) ? answers : []), ...(Array.isArray(inlineAnswers) ? inlineAnswers : [])];
         // A yes/no needs its question to be the user's too (formfill.js backedAnswer): their saved answers,
         // including inline ones whose question is in their files, or their own messages.
-        const userText = (agent.messages || []).filter((m) => m.role === 'user' && typeof m.content === 'string' && !m.content.startsWith('[Agent Studio')).map((m) => m.content).join('\n');
+        const userText = (agent.messages || []).filter((m) => m.role === 'user' && typeof m.content === 'string' && !m.content.startsWith('[Ruvo')).map((m) => m.content).join('\n');
         const savedAnswers = [...(saved.answers || []), ...(Array.isArray(inlineAnswers) ? inlineAnswers : []).filter((a) => a?.question && fromFile.includes(JSON.stringify(String(a.question).toLowerCase()).slice(1, -1)))];
         const ownAnswers = allAnswers.filter((a) => (fromUser(String(a?.answer ?? '').split('||')[0]) && backedAnswer(a?.question, a?.answer, savedAnswers, userText, saved.country || facts.country)) || (dropped.push(`${a?.question}: "${a?.answer}"`), false));
         const ownProfile = Object.fromEntries(Object.entries(facts).filter(([k, v]) => v != null && String(v).trim() !== '' && typeof v !== 'object' && (/_file$/.test(k) || fromUser(String(v)) || (dropped.push(`${k}: "${v}"`), false))));
@@ -194,7 +194,7 @@ export default function browserTools(ctx) {
         const t = await page.title().catch(() => '');
         const sent = await submitApplication(page);
         const m = t.match(/^(?:job application for\s+)?(.+?)\s+(?:at|-|\|)\s+(.+?)(?:\s+[-|]\s.*)?$/i);
-        if (sent.sent) await track({ title: m ? m[1] : t, company: m ? m[2].trim() : '', apply: page.url(), status: 'submitted', note: `sent by Agent Studio: ${sent.note}`.slice(0, 200) }, trackerFor(agent)).catch(() => {});
+        if (sent.sent) await track({ title: m ? m[1] : t, company: m ? m[2].trim() : '', apply: page.url(), status: 'submitted', note: `sent by Ruvo: ${sent.note}`.slice(0, 200) }, trackerFor(agent)).catch(() => {});
         return `${report}${note}\n\n${sent.sent ? `SUBMITTED: ${sent.note}. Recorded in the tracker as submitted.` : `NOT SUBMITTED: ${sent.note}. Left open for the user.`}`;
       },
     },
@@ -259,7 +259,7 @@ export default function browserTools(ctx) {
         const why = String(reason || '').trim().replace(/[.\s]+$/, '').slice(0, 160);
         agent.askUser(`Please sign in to ${host}${why ? ` so I can ${why}` : ''}. Press "Sign in now", sign in on the page (2-step codes too; tick "Remember this device" if it is offered, so later sign-ins skip the code), then press Done.`, [], { signIn: host, signInUrl: agent.browser.page?.url() || url });
         import('../push.js')
-          .then(({ sendPush }) => sendPush({ title: `Sign-in needed: ${host}`, body: why ? `Open Agent Studio to sign in so I can ${why}` : 'Open Agent Studio to sign in with Take control.' }))
+          .then(({ sendPush }) => sendPush({ title: `Sign-in needed: ${host}`, body: why ? `Open Ruvo to sign in so I can ${why}` : 'Open Ruvo to sign in with Take control.' }))
           .catch(() => { /* push notification optional */ });
         return `${snap}\n\nThe sign-in page for ${host} is open and the user has been asked to sign in with "Take control". Don't use the browser until they finish. End your turn now with anything you found so far and one line saying you are waiting for the sign-in; a message arrives when they are done, then call browser_read and continue.`;
       },

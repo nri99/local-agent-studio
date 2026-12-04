@@ -1,4 +1,4 @@
-// Sign in with ChatGPT from another device (2026-11-20: Agent Studio used through its own website): the browser there
+// Sign in with ChatGPT from another device (2026-11-20: Ruvo used through its own website): the browser there
 // can't reach the PC's 127.0.0.1 at the end, so the owner pastes that address and finishSignIn completes the same
 // checked exchange. Wrong state, wrong addresses and no pending sign-in are refused. Stand-in OpenAI, no network.
 import fs from 'node:fs';

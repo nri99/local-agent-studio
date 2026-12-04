@@ -1,4 +1,4 @@
-// Tool benchmark: is each Agent Studio tool getting better at its job, for anyone? Lessons grade the
+// Tool benchmark: is each Ruvo tool getting better at its job, for anyone? Lessons grade the
 // agents; this grades the tools themselves, with no model: each task calls a tool the way an agent
 // would, for people in different places with different needs, and checks what must be true of a good
 // answer whatever today's live prices and listings are (enough results, the right kind, real links,

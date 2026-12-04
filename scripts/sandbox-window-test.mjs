@@ -1,4 +1,4 @@
-// Sandboxed window support (server/sandboxwindow.js + server/sandbox-desktop.ps1) for Agent Studio Coder.
+// Sandboxed window support (server/sandboxwindow.js + server/sandbox-desktop.ps1) for Ruvo Coder.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -19,7 +19,7 @@ try {
     && isAllowedSandboxUrl('http://[::1]:5173/index.html', ws)
     && isAllowedSandboxUrl('game.html', ws)
     && isAllowedSandboxUrl(pathToFileURL(path.join(ws, 'index.html')).href, ws));
-  check('rejects external URLs, Agent Studio control ports, and workspace traversal',
+  check('rejects external URLs, Ruvo control ports, and workspace traversal',
     !isAllowedSandboxUrl('https://example.com', ws)
     && !isAllowedSandboxUrl('http://google.com', ws)
     && !isAllowedSandboxUrl('http://127.0.0.1:4778/api/state', ws)

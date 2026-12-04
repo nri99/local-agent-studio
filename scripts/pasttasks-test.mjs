@@ -1,5 +1,5 @@
 // Past tasks (server/pasttasks.js): finished tasks are recalled for similar new ones. Run: node scripts/pasttasks-test.mjs
-// The tasks are real ones: Agent Studio's practice tasks and lessons.
+// The tasks are real ones: Ruvo's practice tasks and lessons.
 import { pastTasksFor, rateTask, recordTask, similarTasks, usePastTasksFile } from '../server/pasttasks.js';
 import { PRACTICE_TASKS } from './eval/practice-tasks.mjs';
 import { LESSON_TASKS } from './eval/lesson-tasks.mjs';

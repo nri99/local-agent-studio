@@ -1,4 +1,4 @@
-// Task traces (trace.js) and Agent Studio's event log (log.js), 2026-11-20: one readable file per task, and every
+// Task traces (trace.js) and Ruvo's event log (log.js), 2026-11-20: one readable file per task, and every
 // error the user is shown logged with secrets masked. Temp folders, fixed clock.
 import fs from 'node:fs';
 import os from 'node:os';
@@ -106,7 +106,7 @@ fs.rmSync(tmp, { recursive: true, force: true });
   const real = /[\\/]data[\\/]logs[\\/]events\.jsonl$/;
   check('a test run (the unit runner\'s marker) logs to a scratch file, not data/logs', !real.test(fileFor({ AGENT_STUDIO_UNIT: '1' })), fileFor({ AGENT_STUDIO_UNIT: '1' }));
   check('a test with its own settings file does too', !real.test(fileFor({ AGENT_STUDIO_SETTINGS_FILE: path.join(os.tmpdir(), 'x.json') })));
-  check('Agent Studio itself still logs to data/logs/events.jsonl', real.test(fileFor({})), fileFor({}));
+  check('Ruvo itself still logs to data/logs/events.jsonl', real.test(fileFor({})), fileFor({}));
 }
 console.log(failed ? `\n${failed} check(s) failed` : '\nall checks passed');
 process.exitCode = failed ? 1 : 0;

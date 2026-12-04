@@ -392,8 +392,8 @@ export async function restoreSessionCookies(ctx, file = SESSION_FILE) {
     if (add.length) await ctx.addCookies(add);
   } catch { /* none saved, or unreadable */ }
 }
-// Browser processes still running on one of Agent Studio's own profile folders (never the user's own
-// browsers: only Agent Studio uses data/agent-profile) are ended. Brave with its extension can keep
+// Browser processes still running on one of Ruvo's own profile folders (never the user's own
+// browsers: only Ruvo uses data/agent-profile) are ended. Brave with its extension can keep
 // running after the Agent profile browser is closed, still holding the profile, and every later start
 // failed with "Opening in existing browser session": for an hour every page read fell back to old
 // archive copies or failed (10 of 39 in an OB-GYN search, 2026-10-22). Returns how many were ended.
@@ -3579,7 +3579,7 @@ export class AgentBrowser {
   // Fallback search (see search.js). Returns [{ title, url, snippet }] or a message string.
   // Startpage (Google's results without tracking) in the agent's browser: the fallback when the free
   // engines are rate-limited. After a night of tests, Google, DuckDuckGo, Brave and Qwant refused
-  // Agent Studio's searches and Bing matched only a query's first word, while Startpage found every
+  // Ruvo's searches and Bing matched only a query's first word, while Startpage found every
   // failing query's answer (2026-10-20). Its own click-tracking links are dropped (the same pages
   // also come as plain links). [] when it shows no results (a check page, a block).
   async searchStartpage(query) {

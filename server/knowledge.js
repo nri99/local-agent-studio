@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { memoryForPrompt as notesForPrompt, migrateOldMemory, readNote, rememberFact, writeNote } from './memory.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-// General playbooks ship with Agent Studio; ones about this user (their bank, employer, trips) live in
+// General playbooks ship with Ruvo; ones about this user (their bank, employer, trips) live in
 // data/playbooks, which is never shared. A personal playbook with the same name wins.
 export const PLAYBOOK_DIR = path.join(ROOT, 'playbooks');
 export const PERSONAL_PLAYBOOK_DIR = path.join(ROOT, 'data', 'playbooks');

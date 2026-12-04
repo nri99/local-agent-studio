@@ -179,7 +179,7 @@ export const resultLimit = (caps) => (caps?.slow ? SLOW_TOOL_RESULT_LIMIT : TOOL
 const MAX_PLAN_NUDGES = 2;
 export const STUCK_WRAP_UP = 2; // clicks or scrolls refused as not working before the agent must answer
 // The note that sends the agent back after a review found unmet requirements.
-const selfCheckNote = (missing) => `[Agent Studio self-check] Your work does not fully meet the request yet:\n${missing.map((m) => `- ${m}`).join('\n')}\nFix these now (use tools as needed), then give your final summary. For an unsupported claim, spend at most two tool calls checking it; if you can't confirm it, remove it or mark it as unconfirmed rather than searching further (a research task once timed out chasing one such detail after its answer was already done). Your final summary is the complete answer for the user, with no remarks about the review.`;
+const selfCheckNote = (missing) => `[Ruvo self-check] Your work does not fully meet the request yet:\n${missing.map((m) => `- ${m}`).join('\n')}\nFix these now (use tools as needed), then give your final summary. For an unsupported claim, spend at most two tool calls checking it; if you can't confirm it, remove it or mark it as unconfirmed rather than searching further (a research task once timed out chasing one such detail after its answer was already done). Your final summary is the complete answer for the user, with no remarks about the review.`;
 // Whether a deal_search kind can answer the request: weekly grocery ads don't answer restaurant, fast-food
 // or takeout deals (see researchBrake).
 export function dealFitsRequest(kind, request = '') {
@@ -225,7 +225,7 @@ export const CLOUD_CODER_CTX = 128000; // wider history budget for frontier clou
 const COMPACT_TRIMMED_OK = 0.5; // trimming old outputs alone is enough if it gets below this
 const COMPACT_LOW = 0.4; // otherwise old turns are condensed into notes down to this
 const REPLY_RESERVE = 3000; // tokens kept free for thinking + answer
-const NOTES_TAG = '[Agent Studio progress notes';
+const NOTES_TAG = '[Ruvo progress notes';
 // User wording that needs the browser even when the agent's role doesn't include it.
 import { WANTS_BROWSER, WANTS_DESKTOP, DESKTOP_TOOLS, statementsFor, APPROVED_ACTION, endWithAskedLine, youngFeeLookupRefused, sendAfterOkNote, systemPromptParts, systemPrompt, taskPromptMessages, neededQuestion, clockLine, userTimeZone } from './agentprompt.js';
 export { endWithAskedLine, youngFeeLookupRefused, sendAfterOkNote, systemPromptParts, systemPrompt, taskPromptMessages, neededQuestion, clockLine };
@@ -299,11 +299,11 @@ export async function coderVerifyGate(turnMessages = [], workspace = '', verifyF
   const unique = [...new Set(edited)];
   const broken = await verifyFn(unique);
   if (broken.length) {
-    return `[Agent Studio verify] Syntax check FAILED after your edits:\n${broken.map((b) => `- ${b.file}: ${b.note.trim()}`).join('\n')}\nFix these syntax errors, run the relevant check/test, then give your final summary.`;
+    return `[Ruvo verify] Syntax check FAILED after your edits:\n${broken.map((b) => `- ${b.file}: ${b.note.trim()}`).join('\n')}\nFix these syntax errors, run the relevant check/test, then give your final summary.`;
   }
   if (lastRunIdx < lastEditIdx) {
     const names = unique.map((f) => path.basename(f)).slice(0, 6).join(', ');
-    return `[Agent Studio verify] You edited code (${names}) without running any test or verification command afterwards. Run the project's relevant test/check command now to verify your changes, then give your final summary.`;
+    return `[Ruvo verify] You edited code (${names}) without running any test or verification command afterwards. Run the project's relevant test/check command now to verify your changes, then give your final summary.`;
   }
   const postVerifyResults = [];
   for (let i = lastEditIdx + 1; i < msgs.length; i++) {
@@ -322,17 +322,17 @@ export async function coderVerifyGate(turnMessages = [], workspace = '', verifyF
   if (postVerifyResults.length) {
     const check = commandOutputFailed(postVerifyResults.at(-1).content);
     if (check.failed) {
-      return `[Agent Studio verify] Your last verification command FAILED (${check.reason}). Fix the failure and re-run the test/check command until it passes before giving your final summary.`;
+      return `[Ruvo verify] Your last verification command FAILED (${check.reason}). Fix the failure and re-run the test/check command until it passes before giving your final summary.`;
     }
   }
   if (request) {
     const audit = await preFinishDiffAudit(workspace, unique).catch(() => { /* diff audit is optional */ return ''; });
     if (audit) {
-      return `[Agent Studio verify] Pre-finish diff audit found issue(s):\n${audit}\nFix these issues, re-run verification, then give your final summary.`;
+      return `[Ruvo verify] Pre-finish diff audit found issue(s):\n${audit}\nFix these issues, re-run verification, then give your final summary.`;
     }
     const gaps = specTestCoverageGaps(request, unique, workspace);
     if (gaps.length) {
-      return `[Agent Studio verify] Your tests passed, but appear to miss coverage for explicit requirement(s) in the request:\n${gaps.map((g) => `- ${g}`).join('\n')}\nAdd focused test case(s) verifying those requirement(s) and re-run the tests.`;
+      return `[Ruvo verify] Your tests passed, but appear to miss coverage for explicit requirement(s) in the request:\n${gaps.map((g) => `- ${g}`).join('\n')}\nAdd focused test case(s) verifying those requirement(s) and re-run the tests.`;
     }
   }
   return '';
@@ -423,7 +423,7 @@ export class Agent {
     this.status = 'idle';
     this.activity = null;
     this.ctxSize = data.ctxSize || null;
-    // A task that was still running when Agent Studio stopped (crash, restart, reboot) is resumed.
+    // A task that was still running when Ruvo stopped (crash, restart, reboot) is resumed.
     this.interrupted = data.activeRun || null;
     this.activeRun = null;
     this.caps = { thinking: true, vision: false, tools: true };
@@ -533,7 +533,7 @@ export class Agent {
     const newer = newerModel(this.currentRequest(), content, read);
     if (!newer.length) return null;
     return {
-      note: `[Agent Studio] The user asked for the newest, but the pages you read show ${newer.map((n) => `${n.newer}, newer than the ${n.said} in your answer`).join('; ')}. Your memory of the newest model is out of date: give the answer for the newest model the pages show, with its price and link from its own page (if you couldn't read its price, say so).`,
+      note: `[Ruvo] The user asked for the newest, but the pages you read show ${newer.map((n) => `${n.newer}, newer than the ${n.said} in your answer`).join('; ')}. Your memory of the newest model is out of date: give the answer for the newest model the pages show, with its price and link from its own page (if you couldn't read its price, say so).`,
       notice: `The answer named an older model than pages it read (${newer.map((n) => `${n.said} → ${n.newer}`).join(', ')}); asked the agent to use the newest.`,
     };
   }
@@ -544,7 +544,7 @@ export class Agent {
     if (!missed.length) return null;
     for (const m of missed) told.add(`${m.url}|${m.lower}`);
     return {
-      note: `[Agent Studio] The user asked for the cheapest, but ${missed.map((m) => `${m.url} also lists ${m.lower} (your answer says ${m.said})`).join('; ')}. Check what that lower price is for (another plan, branch or room, its conditions) and give the answer again with the cheapest option that fits what the user asked; mention the pricier one only as an alternative.`,
+      note: `[Ruvo] The user asked for the cheapest, but ${missed.map((m) => `${m.url} also lists ${m.lower} (your answer says ${m.said})`).join('; ')}. Check what that lower price is for (another plan, branch or room, its conditions) and give the answer again with the cheapest option that fits what the user asked; mention the pricier one only as an alternative.`,
       notice: `The answer missed a lower price on a page it read (${missed.map((m) => m.lower).join(', ')}); asked the agent to check it.`,
     };
   }
@@ -553,7 +553,7 @@ export class Agent {
   // tools returned this task and user/measurement inputs. Recalled model assertions are not sources.
   factualContext() {
     const ctx = this.taskContext || {};
-    return [(this.messages || []).filter(m => m.role === 'user' && !/^\s*\[Agent Studio/.test(String(m.content || ''))).map(m => m.content).join('\n'), ctx.env, ctx.statements, ctx.records].filter(Boolean).join('\n');
+    return [(this.messages || []).filter(m => m.role === 'user' && !/^\s*\[Ruvo/.test(String(m.content || ''))).map(m => m.content).join('\n'), ctx.env, ctx.statements, ctx.records].filter(Boolean).join('\n');
   }
   groundingOptions() { return { request: Array.isArray(this.messages) ? Agent.prototype.currentRequest.call(this) : '', context: Agent.prototype.factualContext.call(this), workspace: this.workspace, authoredPaths: (this.files || []).filter(f => !/^Downloaded \d+ bytes from https?:/i.test(f.diff || '')).map(f => f.path).filter(Boolean), history: this.messages || [] }; }
   factClaims(content) {
@@ -683,7 +683,7 @@ export class Agent {
     if (!has('desktop_read') && WANTS_DESKTOP.test(text)) add(DESKTOP_TOOLS, 'Windows app control');
   }
 
-  // Continues a task that Agent Studio's restart interrupted. Returns true if it resumed.
+  // Continues a task that Ruvo's restart interrupted. Returns true if it resumed.
   resume() {
     const run = this.interrupted;
     this.interrupted = null;
@@ -701,12 +701,12 @@ export class Agent {
       const calls = this.messages[callIdx].tool_calls;
       const done = this.messages.slice(callIdx + 1).filter((m) => m.role === 'tool').length;
       for (const c of calls.slice(done)) {
-        this.messages.push({ role: 'tool', tool_name: c.function?.name, content: 'Interrupted: Agent Studio restarted before this call finished. Run it again if you still need it.' });
+        this.messages.push({ role: 'tool', tool_name: c.function?.name, content: 'Interrupted: Ruvo restarted before this call finished. Run it again if you still need it.' });
       }
     }
-    if (this.messages.at(-1).role === 'tool') this.addNote('[Agent Studio] Agent Studio restarted while you were working on this task. Continue from where you left off (your plan and progress notes show what is done); do not redo finished work.');
+    if (this.messages.at(-1).role === 'tool') this.addNote('[Ruvo] Ruvo restarted while you were working on this task. Continue from where you left off (your plan and progress notes show what is done); do not redo finished work.');
     const minutes = Math.round((run.workedMs || 0) / 60000);
-    this.addEvent({ type: 'notice', content: `Agent Studio restarted while this agent was working; resuming the task${minutes ? ` (${minutes} min of work done before)` : ''}.` });
+    this.addEvent({ type: 'notice', content: `Ruvo restarted while this agent was working; resuming the task${minutes ? ` (${minutes} min of work done before)` : ''}.` });
     this.run({ priorMs: run.workedMs || 0, resumes: (run.resumes || 0) + 1 });
     return true;
   }
@@ -783,7 +783,7 @@ export class Agent {
     // 2026-11-08: toOpenAI wraps harness notes as tool responses, so Qwen still renders reasoning
     // back to the real user query. Counting from the last harness note understated the context.
     const lastUser = this.messages.findLastIndex((m) => m.role === 'user' && (settings.engine !== 'llamacpp'
-      || (!/^\[Agent Studio\b/.test(String(m.content))
+      || (!/^\[Ruvo\b/.test(String(m.content))
         && !(String(m.content).trim().startsWith('<tool_response>') && String(m.content).trim().endsWith('</tool_response>')))));
     return this.messages.reduce((n, m, i) => n + this.msgChars(m, i > lastUser), 0);
   }
@@ -870,7 +870,7 @@ export class Agent {
       const notesAt = msgs.findIndex((m) => m.notes);
       if (notesAt >= 0) msgs.splice(notesAt, 1); // rebuilt from this.findings below
       const firstUser = msgs.findIndex((m) => m.role === 'user');
-      const task = msgs.findLast((m) => m.role === 'user' && !m.content.startsWith('[Agent Studio'));
+      const task = msgs.findLast((m) => m.role === 'user' && !m.content.startsWith('[Ruvo'));
       let i = firstUser + 1;
       total = this.historyChars();
       while (total > budget * COMPACT_LOW && i < msgs.length) {
@@ -908,7 +908,7 @@ export class Agent {
   // Has the model merge the removed turns into its running progress notes, so facts found early in a
   // long task survive compaction instead of being re-researched.
   async summarizeNotes(dropped, signal) {
-    const task = this.messages.findLast((m) => m.role === 'user' && !m.content.startsWith('[Agent Studio'))?.content || '';
+    const task = this.messages.findLast((m) => m.role === 'user' && !m.content.startsWith('[Ruvo'))?.content || '';
     const packet = `TASK:\n${task.slice(0, 2000)}\n\nEXISTING NOTES:\n${this.findings || '(none)'}\n\nOLDER STEPS BEING REMOVED FROM THE AGENT'S MEMORY:\n${this.digest(dropped)}\n\n`
       + 'Write updated progress notes for the agent that merge the existing notes with what these steps show. Use these headings:\n'
       + 'Findings: concrete facts, numbers, names, with their source URL or file path.\nDone: what was completed or created.\n'
@@ -1255,7 +1255,7 @@ export class Agent {
     this.send(`Answer to your question "${ev.question}": ${text}`);
   }
 
-  // "Take control" for a sign-in card after Agent Studio restarted (which closes browsers): reopen
+  // "Take control" for a sign-in card after Ruvo restarted (which closes browsers): reopen
   // the sign-in page first.
   async reopenSignIn() {
     const ev = this.pendingQuestion && this.events.find((e) => e.id === this.pendingQuestion);
@@ -1301,7 +1301,7 @@ export class Agent {
 
   // The user's latest request (with the one before it when it is a short follow-up like "try again").
   currentRequest() {
-    const asks = this.messages.filter((m) => m.role === 'user' && !m.content.startsWith('[Agent Studio')).map((m) => m.content);
+    const asks = this.messages.filter((m) => m.role === 'user' && !m.content.startsWith('[Ruvo')).map((m) => m.content);
     const last = asks.at(-1) || '';
     return last.length < 80 && asks.length > 1 ? `${asks.at(-2)}\n${last}` : last;
   }
@@ -1313,7 +1313,7 @@ export class Agent {
   async learnAboutUser(turnMsg) {
     if (this.parentId || /[\\/]workspaces[\\/]eval[\\/]/i.test(this.workspace)) return;
     const said = this.messages.slice(Math.max(0, this.messages.indexOf(turnMsg)))
-      .filter((m) => m.role === 'user' && !m.content.startsWith('[Agent Studio'))
+      .filter((m) => m.role === 'user' && !m.content.startsWith('[Ruvo'))
       .map((m) => m.content.replace(/^Answer to your question "[^"]*": /, '')).join('\n').slice(0, 3000);
     // Cheap pre-filter: most requests say nothing about the user.
     if (!/\b(i am|i'm|im|i'll|i will|i live|i have|i fly|i drive|i work|i prefer|my|we|we're|our|me and)\b/i.test(said)) return;
@@ -1506,7 +1506,7 @@ export class Agent {
         if (!wrapUp && (this.finishRequested || step >= limit() - 1 || (budget() && Date.now() - started > budget()))) {
           wrapUp = this.finishRequested ? 'the time allowed for this task' : step >= limit() - 1 ? `the ${limit()}-step limit` : `the ${this.workBudget}-minute work budget`;
           this.finishRequested = false;
-          this.addNote(`[Agent Studio] You have reached ${wrapUp}. Do not call any more tools. Write your final report now: what you did, what you found (with sources or file paths), the result, and anything unfinished with how to continue.`);
+          this.addNote(`[Ruvo] You have reached ${wrapUp}. Do not call any more tools. Write your final report now: what you did, what you found (with sources or file paths), the result, and anything unfinished with how to continue.`);
           this.addEvent({ type: 'notice', content: `Reached ${wrapUp}; asked the agent for a final report. Send a message to let it continue.` });
           thinkNext = false;
         }
@@ -1515,7 +1515,7 @@ export class Agent {
         // ran out and ended with no answer; no passing run was told more than once.
         if (!wrapUp && this.stuckRefusals >= STUCK_WRAP_UP) {
           wrapUp = 'repeated tries that were not working';
-          this.addNote(`[Agent Studio] Clicking and scrolling have been refused ${this.stuckRefusals} times as not working. Do not call any more tools. Write your final report now: what you found, with the links of the pages you read, and what is left to do and how the user can finish it.`);
+          this.addNote(`[Ruvo] Clicking and scrolling have been refused ${this.stuckRefusals} times as not working. Do not call any more tools. Write your final report now: what you found, with the links of the pages you read, and what is left to do and how the user can finish it.`);
           this.addEvent({ type: 'notice', content: `Stopped after ${wrapUp}; asked the agent for a final report. Send a message to let it continue.` });
           this.stuckRefusals = 0; // a message to continue gets two more tries
           thinkNext = false;
@@ -1525,7 +1525,7 @@ export class Agent {
         // and a gym-price lesson made 28 searches in 16 minutes and ended with no answer (2026-10-22).
         if (!wrapUp && !this.workBudget && (this.taskMemo?.searchCount || 0) > SEARCH_NUDGE && Date.now() - started > 10 * 60 * 1000) {
           wrapUp = 'the research time for this task';
-          this.addNote('[Agent Studio] You have searched a lot for over 10 minutes. Do not call any more tools. Give your final answer now from what you found: what\'s confirmed with its source links, what you couldn\'t confirm (said plainly), and how the user can find out the rest.');
+          this.addNote('[Ruvo] You have searched a lot for over 10 minutes. Do not call any more tools. Give your final answer now from what you found: what\'s confirmed with its source links, what you couldn\'t confirm (said plainly), and how the user can find out the rest.');
           this.addEvent({ type: 'notice', content: 'Searched for over 10 minutes; asked the agent for its final answer.' });
           thinkNext = false;
         }
@@ -1533,7 +1533,7 @@ export class Agent {
         // a USAA task with its answer done at 4 minutes spent 7 more chasing one detail and timed out.
         if (!wrapUp && fixLimit && (step >= fixLimit.step || Date.now() > fixLimit.until)) {
           wrapUp = 'the time allowed for fixes after the review';
-          this.addNote(`[Agent Studio] Time for fixes is up. Do not call any more tools${asksForFile(this.currentRequest()) ? ', except write_file for a file the user asked for that you haven\'t written yet (write it now from what you have)' : ''}. Give your final answer now from what you have: keep what you verified, remove or clearly mark as unconfirmed anything you could not confirm, and include the source links.`);
+          this.addNote(`[Ruvo] Time for fixes is up. Do not call any more tools${asksForFile(this.currentRequest()) ? ', except write_file for a file the user asked for that you haven\'t written yet (write it now from what you have)' : ''}. Give your final answer now from what you have: keep what you verified, remove or clearly mark as unconfirmed anything you could not confirm, and include the source links.`);
           this.addEvent({ type: 'notice', content: 'The review fixes took long enough; asked the agent for its final answer.' });
           thinkNext = false;
         }
@@ -1543,7 +1543,7 @@ export class Agent {
         if (!wrapUp && !this.workBudget && !this.approvalAsked && isErrand(this.currentRequest())
           && this.messages.slice(turnStart()).reduce((n, m) => n + (m.tool_calls?.length || 0), 0) >= 20) {
           wrapUp = 'the step limit for an errand';
-          this.addNote('[Agent Studio] This errand has taken 20 tool calls without reaching the booking step. Do not call any more tools. Tell the user what you found (options, times, links, phone numbers), what blocked you, and ask how they want to go on (another time or place, or they take control).');
+          this.addNote('[Ruvo] This errand has taken 20 tool calls without reaching the booking step. Do not call any more tools. Tell the user what you found (options, times, links, phone numbers), what blocked you, and ask how they want to go on (another time or place, or they take control).');
           this.addEvent({ type: 'notice', content: 'The errand took 20 tool calls without reaching the booking step; asked the agent to report and ask how to go on.' });
           thinkNext = false;
         }
@@ -1711,7 +1711,7 @@ export class Agent {
             emptyWraps++;
             thinkNext = false;
             this.messages.pop();
-            this.messages.push({ role: 'user', content: '[Agent Studio] Your reply was empty. No tools now. Write the final answer for the user as plain text, from what you already found: the results with their details and sources, and what you could not confirm.' });
+            this.messages.push({ role: 'user', content: '[Ruvo] Your reply was empty. No tools now. Write the final answer for the user as plain text, from what you already found: the results with their details and sources, and what you could not confirm.' });
             this.addEvent({ type: 'notice', content: 'The final answer came back empty; asked again.' });
             continue;
           }
@@ -1723,7 +1723,7 @@ export class Agent {
             if (wrapRetry) this.textCallRetried = true;
             wrapRetry = true;
             this.messages.pop();
-            if (content.trim()) this.addNote('[Agent Studio] No more tools can be used. Write the final answer itself now, from what you already found: the result, the key details with sources, and anything unconfirmed.');
+            if (content.trim()) this.addNote('[Ruvo] No more tools can be used. Write the final answer itself now, from what you already found: the result, the key details with sources, and anything unconfirmed.');
             continue;
           }
           // Still only a next step after the retry ("Let me click January 23:" ended a hotel hunt,
@@ -1768,7 +1768,7 @@ export class Agent {
           const order = !orderNudged && content.trim() && !abort.signal.aborted ? ratingsOutOfOrder(this.currentRequest(), content) : null;
           if (order) {
             orderNudged = true;
-            this.messages.push({ role: 'user', content: `[Agent Studio] The user asked for them from highest rated down, but your list's ratings go ${order.join(', ')}. No more tools can be used: give the answer again sorted by rating, highest first (keep each one's rating source; on a tie, the one with more reviews first).` });
+            this.messages.push({ role: 'user', content: `[Ruvo] The user asked for them from highest rated down, but your list's ratings go ${order.join(', ')}. No more tools can be used: give the answer again sorted by rating, highest first (keep each one's rating source; on a tie, the one with more reviews first).` });
             this.addEvent({ type: 'notice', content: `The list wasn't in rating order (${order.join(', ')}); asked the agent to sort it.` });
             continue;
           }
@@ -1815,7 +1815,7 @@ export class Agent {
             emptyRetried = true;
             thinkNext = false;
             this.messages.pop();
-            this.messages.push({ role: 'user', content: '[Agent Studio] Your last reply was empty. Continue the task now: call the next tool you need, or if the work is done, write your final answer.' });
+            this.messages.push({ role: 'user', content: '[Ruvo] Your last reply was empty. Continue the task now: call the next tool you need, or if the work is done, write your final answer.' });
             this.addEvent({ type: 'notice', content: 'The model returned an empty response; asked it again.' });
             continue;
           }
@@ -1827,7 +1827,7 @@ export class Agent {
             ? signInDropsPrices(this.currentRequest(), content, (this.evidence || []).join('\n'))
             : bareWaitingReply(content, (this.evidence || []).join('\n')))) {
             waitNudged = true;
-            this.messages.push({ role: 'user', content: '[Agent Studio] You asked the user a question, and your reply gives them nothing you found. Write it again: what you found (the options with their prices, times and links), then one line on what you are waiting for.' });
+            this.messages.push({ role: 'user', content: '[Ruvo] You asked the user a question, and your reply gives them nothing you found. Write it again: what you found (the options with their prices, times and links), then one line on what you are waiting for.' });
             this.addEvent({ type: 'notice', content: 'The reply waited on a question without the results found; asked the agent to include them.' });
             continue;
           }
@@ -1835,7 +1835,7 @@ export class Agent {
           // nudge to take it, instead of ending the task (see announcesNextStep).
           if (!announceNudged && !abort.signal.aborted && !questionOpen() && announcesNextStep(content)) {
             announceNudged = true;
-            this.messages.push({ role: 'user', content: '[Agent Studio] Your reply says what you will do next but doesn\'t do it. Do it now: call the tool you need. If the work is actually done, write the complete final answer for the user instead.' });
+            this.messages.push({ role: 'user', content: '[Ruvo] Your reply says what you will do next but doesn\'t do it. Do it now: call the tool you need. If the work is actually done, write the complete final answer for the user instead.' });
             this.addEvent({ type: 'notice', content: 'The reply announced a next step without taking it; asked the agent to continue.' });
             continue;
           }
@@ -1843,12 +1843,12 @@ export class Agent {
           // the answer instead (2026-11-17 c-feature-freeship run 7 ended on one; 4 of 5,177 saved answers match, all real).
           if (!aloudNudged && !abort.signal.aborted && !questionOpen() && thinkingAloud(content)) {
             aloudNudged = true;
-            this.messages.push({ role: 'user', content: '[Agent Studio] Your reply is your reasoning, not an answer for the user. Decide, then write the final answer: what you found or changed, how you verified it, and anything still open. No "wait" or "let me re-read": the user should see conclusions only.' });
+            this.messages.push({ role: 'user', content: '[Ruvo] Your reply is your reasoning, not an answer for the user. Decide, then write the final answer: what you found or changed, how you verified it, and anything still open. No "wait" or "let me re-read": the user should see conclusions only.' });
             this.addEvent({ type: 'notice', content: 'The reply was reasoning out loud; asked the agent for a clean answer.' });
             continue;
           }
           // Asking in words whether to click a button on the page ("Do you want me to click "Secure
-          // checkout"?"): Agent Studio clicks it itself, and the click asks with an Approve button when it
+          // checkout"?"): Ruvo clicks it itself, and the click asks with an Approve button when it
           // commits or is a step the user asked to be asked about (act-n2, act-n3's Target cart, 2026-11-06).
           // Approved (or needing no OK), the agent goes on from the page it reached.
           if (!clickHanded && !this.approvalAsked && !abort.signal.aborted && !questionOpen() && actsOnSite(this.currentRequest()) && asksInWords(this.currentRequest(), content)) {
@@ -1858,10 +1858,10 @@ export class Agent {
             const ref = page && (String(page.content).match(new RegExp(`^\\[(\\d+)\\] [^\\n]*?"${esc}"`, 'im')) || [])[1];
             if (ref) {
               clickHanded = true;
-              this.addEvent({ type: 'notice', content: `The reply asked whether to click "${label}"; clicking it so Agent Studio asks with an Approve button.` });
+              this.addEvent({ type: 'notice', content: `The reply asked whether to click "${label}"; clicking it so Ruvo asks with an Approve button.` });
               const out = await this.runTool({ function: { name: 'browser_click', arguments: { ref: Number(ref) } } }, abort.signal).catch(() => null);
               if (out && !out.failed) {
-                this.messages.push({ role: 'user', content: `[Agent Studio] "${label}" was clicked for you${this.approvalAsked ? ' with the user\'s OK' : ''}. Keep going toward the step the user asked for; any click that places the order, pays, books, submits or signs in asks the user with an Approve button. The page now:\n${String(out.text || '').slice(0, 6000)}` });
+                this.messages.push({ role: 'user', content: `[Ruvo] "${label}" was clicked for you${this.approvalAsked ? ' with the user\'s OK' : ''}. Keep going toward the step the user asked for; any click that places the order, pays, books, submits or signs in asks the user with an Approve button. The page now:\n${String(out.text || '').slice(0, 6000)}` });
                 continue;
               }
             }
@@ -1870,15 +1870,15 @@ export class Agent {
           // is what asks, with an Approve button, and goes ahead in the same run once the user approves.
           if (!okNudged && !this.approvalAsked && !abort.signal.aborted && !questionOpen() && asksInWords(this.currentRequest(), content)) {
             okNudged = true;
-            this.messages.push({ role: 'user', content: '[Agent Studio] Don\'t ask for the OK in words. If you are at the last step, call the tool for it now (click the final button such as Complete reservation, Place order or Submit, send the email, or for a filled application call fill_form again with submit: true): Agent Studio pauses that call and shows the user your step with an Approve button, so nothing happens without their OK. If you are not at the last step yet, keep going until you are.' });
-            this.addEvent({ type: 'notice', content: 'The reply asked for the OK in words; asked the agent to take the final step so Agent Studio asks with an Approve button.' });
+            this.messages.push({ role: 'user', content: '[Ruvo] Don\'t ask for the OK in words. If you are at the last step, call the tool for it now (click the final button such as Complete reservation, Place order or Submit, send the email, or for a filled application call fill_form again with submit: true): Ruvo pauses that call and shows the user your step with an Approve button, so nothing happens without their OK. If you are not at the last step yet, keep going until you are.' });
+            this.addEvent({ type: 'notice', content: 'The reply asked for the OK in words; asked the agent to take the final step so Ruvo asks with an Approve button.' });
             continue;
           }
           // Handing the user a click it could make itself ("you would need to click Secure checkout"):
           // the step that commits asks with an Approve button, and a sign-in goes to the user.
           if (!backNudged && !this.approvalAsked && !abort.signal.aborted && !questionOpen() && handsStepBack(this.currentRequest(), content)) {
             backNudged = true;
-            this.messages.push({ role: 'user', content: '[Agent Studio] Your reply tells the user to click the next step themselves. Click it yourself: Agent Studio pauses any click that places an order, books, pays or submits and asks the user with an Approve button, and if a page needs a sign-in, call request_sign_in. Keep going until that happens or you reach the payment details.' });
+            this.messages.push({ role: 'user', content: '[Ruvo] Your reply tells the user to click the next step themselves. Click it yourself: Ruvo pauses any click that places an order, books, pays or submits and asks the user with an Approve button, and if a page needs a sign-in, call request_sign_in. Keep going until that happens or you reach the payment details.' });
             this.addEvent({ type: 'notice', content: 'The reply handed the user a step the agent could take; asked the agent to take it.' });
             continue;
           }
@@ -1929,7 +1929,7 @@ export class Agent {
           // Asked for the cheapest, the reply asks which one (see asksChosen): the user already chose.
           if (!chosenNudged && !this.approvalAsked && !abort.signal.aborted && !questionOpen() && asksChosen(this.currentRequest(), content)) {
             chosenNudged = true;
-            this.messages.push({ role: 'user', content: '[Agent Studio] The user already chose: the cheapest. Don\'t ask which one. Pick the cheapest yourself (for a round trip, the cheapest outbound and then the cheapest return) and go on to the step they asked for. Agent Studio asks the user with an Approve button before anything books, orders or pays.' });
+            this.messages.push({ role: 'user', content: '[Ruvo] The user already chose: the cheapest. Don\'t ask which one. Pick the cheapest yourself (for a round trip, the cheapest outbound and then the cheapest return) and go on to the step they asked for. Ruvo asks the user with an Approve button before anything books, orders or pays.' });
             this.addEvent({ type: 'notice', content: 'The reply asked which one though the user asked for the cheapest; asked the agent to pick it and go on.' });
             continue;
           }
@@ -1939,7 +1939,7 @@ export class Agent {
             linesNudged = true;
             const asked = lineCount.table ? 'only a table' : `exactly ${lineCount.want} line${lineCount.want > 1 ? 's' : ''}`;
             const has = lineCount.table ? `${lineCount.got} line${lineCount.got > 1 ? 's' : ''} outside the table` : `${lineCount.got}`;
-            this.messages.push({ role: 'user', content: `[Agent Studio] The user asked for ${asked} and nothing else; your answer has ${has}. Reply again with only ${lineCount.table ? 'the table' : lineCount.want === 1 ? 'that line' : `those ${lineCount.want} lines`}, in the form they asked for: no introduction, no notes after.` });
+            this.messages.push({ role: 'user', content: `[Ruvo] The user asked for ${asked} and nothing else; your answer has ${has}. Reply again with only ${lineCount.table ? 'the table' : lineCount.want === 1 ? 'that line' : `those ${lineCount.want} lines`}, in the form they asked for: no introduction, no notes after.` });
             this.addEvent({ type: 'notice', content: `The user asked for ${asked}; the answer had ${has}. Asked the agent to reply with only that.` });
             continue;
           }
@@ -1947,7 +1947,7 @@ export class Agent {
           const form = !formNudged && !abort.signal.aborted && !questionOpen() ? offForm(this.currentRequest(), content) : null;
           if (form) {
             formNudged = true;
-            this.messages.push({ role: 'user', content: `[Agent Studio] The user asked for this exact form: ${form.form}\nYour answer doesn't keep its text between the <placeholders> (the same separators and symbols, character for character). Reply again with the same facts in exactly that form.` });
+            this.messages.push({ role: 'user', content: `[Ruvo] The user asked for this exact form: ${form.form}\nYour answer doesn't keep its text between the <placeholders> (the same separators and symbols, character for character). Reply again with the same facts in exactly that form.` });
             this.addEvent({ type: 'notice', content: 'The answer wasn\'t in the form the user asked for; asked the agent to rewrite it.' });
             continue;
           }
@@ -1956,7 +1956,7 @@ export class Agent {
           if (open.length && nudges < MAX_PLAN_NUDGES && !abort.signal.aborted && !questionOpen()) {
             nudges++;
             thinkNext = true;
-            this.messages.push({ role: 'user', content: `[Agent Studio] Your plan still has unfinished steps:\n${open.map((s) => `- ${s.step} (${s.status})`).join('\n')}\nContinue working on them now. If they are actually complete or no longer needed, call update_plan to mark them done, then give your final summary.` });
+            this.messages.push({ role: 'user', content: `[Ruvo] Your plan still has unfinished steps:\n${open.map((s) => `- ${s.step} (${s.status})`).join('\n')}\nContinue working on them now. If they are actually complete or no longer needed, call update_plan to mark them done, then give your final summary.` });
             this.addEvent({ type: 'notice', content: `Plan has ${open.length} unfinished step${open.length > 1 ? 's' : ''}; asked the agent to continue.` });
             continue;
           }
@@ -1980,7 +1980,7 @@ export class Agent {
           if (content.trim() && !abort.signal.aborted) {
             // Checked facts given in the prompt count as sources too (they were read on their pages), and
             // so does what the user's memory and records say (their flight home at 8:40 AM is in "About me").
-            // The user's words, not Agent Studio's own notes to the agent: the fact check's note lists the
+            // The user's words, not Ruvo's own notes to the agent: the fact check's note lists the
             // values it flagged, which made them count as sourced on the next check.
             // 2026-11-09: no query arguments, progress notes, scripted echoes or written artifacts
             // establish external facts. The same provenance check serves the main loop and helpers.
@@ -2030,7 +2030,7 @@ export class Agent {
               allowFixes(step);
               thinkNext = true;
               const list = claims.slice(0, 10).map((c) => `- ${c.value} (${c.kind}${c.actual ? `: ${c.actual}` : ''})`).join('\n');
-              this.messages.push({ role: 'user', content: `[Agent Studio fact check] These claims have a concrete grounding conflict or lack an independent source:\n${list}\nFor each one, use an independent source about the SAME entity, date/period, place, role and unit. A matching number elsewhere or text printed by your script does not support it. For unknown fees, prices, admission and opening hours, write not listed; do not add estimated ranges, percentages or totals. Calculations must use source-backed inputs. Correct/remove each unsupported claim, then give the complete answer only.` });
+              this.messages.push({ role: 'user', content: `[Ruvo fact check] These claims have a concrete grounding conflict or lack an independent source:\n${list}\nFor each one, use an independent source about the SAME entity, date/period, place, role and unit. A matching number elsewhere or text printed by your script does not support it. For unknown fees, prices, admission and opening hours, write not listed; do not add estimated ranges, percentages or totals. Calculations must use source-backed inputs. Correct/remove each unsupported claim, then give the complete answer only.` });
               this.addEvent({ type: 'notice', content: `Fact check: ${claims.length} value${claims.length > 1 ? 's' : ''} in the answer weren't found in any source; sent the agent back to verify: ${claims.slice(0, 6).map((c) => c.value).join(', ')}` });
               continue;
             }
@@ -2055,21 +2055,21 @@ export class Agent {
             // its own $299 vs $71.63 three times): the user sees the check's finding with the answer.
             if (logic.length && logicRetried) {
               const ev = this.events.findLast((e) => e.type === 'assistant' && e.content?.trim());
-              if (ev && !/Agent Studio check:/.test(ev.content)) this.updateEvent(ev, { content: `${ev.content.trimEnd()}\n\n**Agent Studio check:** ${logic.map((c) => c.actual.charAt(0).toUpperCase() + c.actual.slice(1)).join('; ')}.` });
+              if (ev && !/Ruvo check:/.test(ev.content)) this.updateEvent(ev, { content: `${ev.content.trimEnd()}\n\n**Ruvo check:** ${logic.map((c) => c.actual.charAt(0).toUpperCase() + c.actual.slice(1)).join('; ')}.` });
               this.addEvent({ type: 'notice', content: `The answer still had ${logic.length} certain mistake${logic.length > 1 ? 's' : ''} after two fixes; added the check's finding to it.` });
             }
             if (logic.length && !logicRetried) {
               logicRetried = true;
               allowFixes(step);
               thinkNext = true;
-              this.messages.push({ role: 'user', content: `[Agent Studio check] Your answer still has these mistakes:\n${logic.map((c) => `- ${c.value}: ${c.actual}`).join('\n')}\nFix each one (rebuild the affected part from scratch if needed, and check the times or numbers with a tool), then give the complete final answer for the user only.` });
+              this.messages.push({ role: 'user', content: `[Ruvo check] Your answer still has these mistakes:\n${logic.map((c) => `- ${c.value}: ${c.actual}`).join('\n')}\nFix each one (rebuild the affected part from scratch if needed, and check the times or numbers with a tool), then give the complete final answer for the user only.` });
               this.addEvent({ type: 'notice', content: `Still ${logic.length} logic mistake${logic.length > 1 ? 's' : ''} in the answer; sent the agent back once more: ${logic.map((c) => c.value).join('; ').slice(0, 200)}` });
               continue;
             }
             // Whatever is still unsupported is shown to the user as unverified.
             if (claims.length) this.addEvent({ type: 'notice', content: `Fact check: not found in any source the agent read, so treat as unverified: ${claims.slice(0, 8).map((c) => c.value).join(', ')}` });
           }
-          // Spending totals that don't match Agent Studio's own categorization of the file: the 9B wrote
+          // Spending totals that don't match Ruvo's own categorization of the file: the 9B wrote
           // its own keyword rules four runs out of five (a gym missing, McDonald's left out) even with the
           // categorized totals in its instructions.
           if (!statementNudged && this.taskContext?.statements && content.trim() && !abort.signal.aborted) {
@@ -2090,8 +2090,8 @@ export class Agent {
             if (best && aboutCategories && target?.lines.length && answerNums.size >= 3 && best.share < (breakdown ? 1 : 0.6)) {
               statementNudged = true;
               allowFixes(step);
-              this.messages.push({ role: 'user', content: `[Agent Studio] Your category totals don't match Agent Studio's categorization of the statement file. For ${target.month} it found:\n${target.lines.join('\n')}\nUse these totals (Dining = restaurants, Gas and auto = gas, Housing = rent; rebuild any chart from them) instead of your own categories, then give the final answer for the user only.` });
-              this.addEvent({ type: 'notice', content: 'Spending totals differed from Agent Studio\'s categorization of the file; sent the agent back with the categorized totals.' });
+              this.messages.push({ role: 'user', content: `[Ruvo] Your category totals don't match Ruvo's categorization of the statement file. For ${target.month} it found:\n${target.lines.join('\n')}\nUse these totals (Dining = restaurants, Gas and auto = gas, Housing = rent; rebuild any chart from them) instead of your own categories, then give the final answer for the user only.` });
+              this.addEvent({ type: 'notice', content: 'Spending totals differed from Ruvo\'s categorization of the file; sent the agent back with the categorized totals.' });
               continue;
             }
           }
@@ -2108,7 +2108,7 @@ export class Agent {
               computeNudged = true;
               allowFixes(step);
               thinkNext = true;
-              this.messages.push({ role: 'user', content: `[Agent Studio] Your answer has amounts or dates you worked out yourself: ${worked.join(', ')}. Compute each one with run_python or the dates tool (write out the rule you apply, e.g. which days count as late), print the results, correct the answer if needed, then give the final answer for the user only.` });
+              this.messages.push({ role: 'user', content: `[Ruvo] Your answer has amounts or dates you worked out yourself: ${worked.join(', ')}. Compute each one with run_python or the dates tool (write out the rule you apply, e.g. which days count as late), print the results, correct the answer if needed, then give the final answer for the user only.` });
               this.addEvent({ type: 'notice', content: `Values worked out without a calculation (${worked.join(', ')}); asked the agent to compute them.` });
               continue;
             }
@@ -2118,7 +2118,7 @@ export class Agent {
           if (!draftNudged && content.trim() && !abort.signal.aborted && !questionOpen() && missingDraft(this.currentRequest(), content)) {
             draftNudged = true;
             allowFixes(step);
-            this.messages.push({ role: 'user', content: '[Agent Studio] The user asked for the text itself, but your answer only talks about it. Give the complete text in your answer, ready to copy and send (a file alone is not enough: they read the chat), then at most one short line of notes.' });
+            this.messages.push({ role: 'user', content: '[Ruvo] The user asked for the text itself, but your answer only talks about it. Give the complete text in your answer, ready to copy and send (a file alone is not enough: they read the chat), then at most one short line of notes.' });
             this.addEvent({ type: 'notice', content: 'The answer didn\'t include the text that was asked for; asked the agent to give it.' });
             continue;
           }
@@ -2131,7 +2131,7 @@ export class Agent {
             if (onlyInFile(this.currentRequest(), content, written)) {
               draftNudged = true;
               allowFixes(step);
-              this.messages.push({ role: 'user', content: '[Agent Studio] The user asked for this in the chat and didn\'t ask for a file, but your answer only points to the file you wrote. Give the full content in your answer (keep the file, mention it in one line at the end).' });
+              this.messages.push({ role: 'user', content: '[Ruvo] The user asked for this in the chat and didn\'t ask for a file, but your answer only points to the file you wrote. Give the full content in your answer (keep the file, mention it in one line at the end).' });
               this.addEvent({ type: 'notice', content: 'The answer only pointed to a file the user didn\'t ask for; asked the agent to give the content in the chat.' });
               continue;
             }
@@ -2141,7 +2141,7 @@ export class Agent {
             && missingLinks(this.currentRequest(), content, this.messages.slice(turnStart()).filter((m) => m.role === 'tool').map((m) => m.content).join('\n'))) {
             linksNudged = true;
             allowFixes(step);
-            this.messages.push({ role: 'user', content: '[Agent Studio] The user asked for links, but your answer has none. Give the answer again with each item\'s link (the URL from your tool results, copied exactly) next to it.' });
+            this.messages.push({ role: 'user', content: '[Ruvo] The user asked for links, but your answer has none. Give the answer again with each item\'s link (the URL from your tool results, copied exactly) next to it.' });
             this.addEvent({ type: 'notice', content: 'The answer left out the links the user asked for; asked the agent to add them.' });
             continue;
           }
@@ -2151,7 +2151,7 @@ export class Agent {
             if (noLink.length) {
               jobLinksNudged = true;
               allowFixes(step);
-              this.messages.push({ role: 'user', content: `[Agent Studio] Your answer names jobs without their application links (${noLink.slice(0, 6).join(', ')}${noLink.length > 6 ? ', …' : ''}). Give the answer again with each job's link from the job search results, on the job's own line.` });
+              this.messages.push({ role: 'user', content: `[Ruvo] Your answer names jobs without their application links (${noLink.slice(0, 6).join(', ')}${noLink.length > 6 ? ', …' : ''}). Give the answer again with each job's link from the job search results, on the job's own line.` });
               this.addEvent({ type: 'notice', content: `The answer named ${noLink.length} jobs without their links; asked the agent to add them.` });
               continue;
             }
@@ -2161,7 +2161,7 @@ export class Agent {
           if (unnamed.length) {
             sourcesNudged = true;
             allowFixes(step);
-            this.messages.push({ role: 'user', content: `[Agent Studio] The user asked for the answer from ${unnamed.join(' and ')}, and your answer doesn't use ${unnamed.length > 1 ? 'them' : 'it'}. Open ${unnamed.length > 1 ? 'those sites' : 'that site'} (fetch_url or browser_open), read the value there, and give the answer again with ${unnamed.length > 1 ? 'their' : 'its'} link, in the format the user asked for.` });
+            this.messages.push({ role: 'user', content: `[Ruvo] The user asked for the answer from ${unnamed.join(' and ')}, and your answer doesn't use ${unnamed.length > 1 ? 'them' : 'it'}. Open ${unnamed.length > 1 ? 'those sites' : 'that site'} (fetch_url or browser_open), read the value there, and give the answer again with ${unnamed.length > 1 ? 'their' : 'its'} link, in the format the user asked for.` });
             this.addEvent({ type: 'notice', content: `The answer didn't use the site the user named (${unnamed.join(', ')}); asked the agent to read it.` });
             continue;
           }
@@ -2170,7 +2170,7 @@ export class Agent {
           if (few) {
             fewLinksNudged = true;
             allowFixes(step);
-            this.messages.push({ role: 'user', content: `[Agent Studio] The user asked for ${few.asked} things, each with a link, and your answer has ${few.have} different link${few.have === 1 ? '' : 's'}. Count what the request asks for (a travel or arrival step isn't one of them). Find what is missing with your tools, then give the whole answer again with every item and its own link, copied exactly from your tool results.` });
+            this.messages.push({ role: 'user', content: `[Ruvo] The user asked for ${few.asked} things, each with a link, and your answer has ${few.have} different link${few.have === 1 ? '' : 's'}. Count what the request asks for (a travel or arrival step isn't one of them). Find what is missing with your tools, then give the whole answer again with every item and its own link, copied exactly from your tool results.` });
             this.addEvent({ type: 'notice', content: `The answer had ${few.have} links for ${few.asked} things asked for; asked the agent to complete it.` });
             continue;
           }
@@ -2179,7 +2179,7 @@ export class Agent {
           if (order) {
             orderNudged = true;
             allowFixes(step);
-            this.messages.push({ role: 'user', content: `[Agent Studio] The user asked for them from highest rated down, but your list's ratings go ${order.join(', ')}. Give the answer again sorted by rating, highest first (keep each one's rating source; on a tie, the one with more reviews first).` });
+            this.messages.push({ role: 'user', content: `[Ruvo] The user asked for them from highest rated down, but your list's ratings go ${order.join(', ')}. Give the answer again sorted by rating, highest first (keep each one's rating source; on a tie, the one with more reviews first).` });
             this.addEvent({ type: 'notice', content: `The list wasn't in rating order (${order.join(', ')}); asked the agent to sort it.` });
             continue;
           }
@@ -2188,7 +2188,7 @@ export class Agent {
           if (clash) {
             countNudged = true;
             allowFixes(step);
-            this.messages.push({ role: 'user', content: `[Agent Studio] Your answer's count doesn't add up: it says ${clash.said} but the parts it lists add up to ${clash.parts}. Check what your sources say and give the answer again with one consistent number.` });
+            this.messages.push({ role: 'user', content: `[Ruvo] Your answer's count doesn't add up: it says ${clash.said} but the parts it lists add up to ${clash.parts}. Check what your sources say and give the answer again with one consistent number.` });
             this.addEvent({ type: 'notice', content: `The answer said ${clash.said} but its parts add up to ${clash.parts}; asked the agent to check.` });
             continue;
           }
@@ -2197,7 +2197,7 @@ export class Agent {
           if (dur) {
             durationNudged = true;
             allowFixes(step);
-            this.messages.push({ role: 'user', content: `[Agent Studio] "${dur.said}" doesn't add up: those hours and minutes are ${dur.minutes} minutes. Check the page's own figure and give the answer again with consistent numbers.` });
+            this.messages.push({ role: 'user', content: `[Ruvo] "${dur.said}" doesn't add up: those hours and minutes are ${dur.minutes} minutes. Check the page's own figure and give the answer again with consistent numbers.` });
             this.addEvent({ type: 'notice', content: `"${dur.said}" doesn't add up (${dur.minutes} minutes); asked the agent to check.` });
             continue;
           }
@@ -2205,7 +2205,7 @@ export class Agent {
           if (!dayNudged && content.trim() && !abort.signal.aborted && !questionOpen() && missingDay(this.currentRequest(), content)) {
             dayNudged = true;
             allowFixes(step);
-            this.messages.push({ role: 'user', content: '[Agent Studio] The user asked for the exact day, and your answer gives only the month and year. Read the primary source (the publisher\'s or journal\'s own page, the DOI link, or the official record) for the full date. If no source gives the day, say so plainly. Then give the complete answer again.' });
+            this.messages.push({ role: 'user', content: '[Ruvo] The user asked for the exact day, and your answer gives only the month and year. Read the primary source (the publisher\'s or journal\'s own page, the DOI link, or the official record) for the full date. If no source gives the day, say so plainly. Then give the complete answer again.' });
             this.addEvent({ type: 'notice', content: 'The answer gave a month and year for an exact-date question; asked the agent to find the day or say it isn\'t given.' });
             continue;
           }
@@ -2214,7 +2214,7 @@ export class Agent {
           if (unlisted) {
             phonesNudged = true;
             allowFixes(step);
-            this.messages.push({ role: 'user', content: `[Agent Studio] The user asked for each one's phone number, and ${unlisted} in your answer have none. Look each up now (its own listing page or website, or a web search for its name, city and "phone"), at most two tool calls each, then give the complete answer again. Write "not found" only for one whose lookups showed no number.` });
+            this.messages.push({ role: 'user', content: `[Ruvo] The user asked for each one's phone number, and ${unlisted} in your answer have none. Look each up now (its own listing page or website, or a web search for its name, city and "phone"), at most two tool calls each, then give the complete answer again. Write "not found" only for one whose lookups showed no number.` });
             this.addEvent({ type: 'notice', content: `${unlisted} phone numbers the user asked for were missing; asked the agent to look them up.` });
             continue;
           }
@@ -2232,7 +2232,7 @@ export class Agent {
             if (both.length) {
               bothNudged = true;
               allowFixes(step);
-              this.messages.push({ role: 'user', content: `[Agent Studio] Your answer lists ${both.join(', ')} and also says ${both.length > 1 ? 'they were' : 'it was'} excluded. Decide: keep it in the list (and drop it from the excluded part) or remove it from the list, then give the complete final answer.` });
+              this.messages.push({ role: 'user', content: `[Ruvo] Your answer lists ${both.join(', ')} and also says ${both.length > 1 ? 'they were' : 'it was'} excluded. Decide: keep it in the list (and drop it from the excluded part) or remove it from the list, then give the complete final answer.` });
               this.addEvent({ type: 'notice', content: `The answer both listed and excluded ${both.join(', ')}; asked the agent to pick one.` });
               continue;
             }
@@ -2261,7 +2261,7 @@ export class Agent {
             if (unread.length) {
               cutNudged = true;
               allowFixes(step);
-              this.messages.push({ role: 'user', content: `[Agent Studio] Your answer says pages were cut off, but you only read the start of them: ${unread.map((p) => `${p.url} (read ${p.read} of ${p.total} characters)`).join('; ')}. Use fetch_url with find set to what you still need (for example "reward", "bounty", "scope", "price") on those pages, or read the next part with offset, then give your final answer.` });
+              this.messages.push({ role: 'user', content: `[Ruvo] Your answer says pages were cut off, but you only read the start of them: ${unread.map((p) => `${p.url} (read ${p.read} of ${p.total} characters)`).join('; ')}. Use fetch_url with find set to what you still need (for example "reward", "bounty", "scope", "price") on those pages, or read the next part with offset, then give your final answer.` });
               this.addEvent({ type: 'notice', content: `The answer blamed cut-off pages it hadn't finished reading (${unread.length}); asked the agent to look in them with find.` });
               continue;
             }
@@ -2279,7 +2279,7 @@ export class Agent {
             if (skip) {
               testsNudged = true;
               allowFixes(step);
-              this.messages.push({ role: 'user', content: `[Agent Studio] ${skip.test} never imports ${skip.target}, so it tests its own copy of the code and can't catch a bug in ${skip.target}. Import the real code from ${skip.target} (don't copy it into the test), run the tests again, fix any expected values that were wrong, then give your final answer.` });
+              this.messages.push({ role: 'user', content: `[Ruvo] ${skip.test} never imports ${skip.target}, so it tests its own copy of the code and can't catch a bug in ${skip.target}. Import the real code from ${skip.target} (don't copy it into the test), run the tests again, fix any expected values that were wrong, then give your final answer.` });
               this.addEvent({ type: 'notice', content: `${skip.test} doesn't import ${skip.target}; asked the agent to test the real code.` });
               continue;
             }
@@ -2289,7 +2289,7 @@ export class Agent {
           if (changedSinceRun) {
             rerunNudged = true;
             allowFixes(step);
-            this.messages.push({ role: 'user', content: `[Agent Studio] You changed ${changedSinceRun} after the last time you ran anything, so it hasn't been checked. Run the code or its tests again now, fix anything that fails, then give your final answer.` });
+            this.messages.push({ role: 'user', content: `[Ruvo] You changed ${changedSinceRun} after the last time you ran anything, so it hasn't been checked. Run the code or its tests again now, fix anything that fails, then give your final answer.` });
             this.addEvent({ type: 'notice', content: `${changedSinceRun} changed after the last run; asked the agent to run it again before finishing.` });
             continue;
           }
@@ -2297,7 +2297,7 @@ export class Agent {
           if (!budgetNudged && content.trim() && !abort.signal.aborted && !questionOpen() && missingBudgetTotal(this.currentRequest(), content)) {
             budgetNudged = true;
             allowFixes(step);
-            this.messages.push({ role: 'user', content: '[Agent Studio] The user gave a budget, but your answer doesn\'t add up what it costs. Give the answer again with a "Total: $X" line that sums the prices you listed (add them with run_python), and say plainly whether it fits the budget. Items with no price count as unknown; say so instead of assuming they fit.' });
+            this.messages.push({ role: 'user', content: '[Ruvo] The user gave a budget, but your answer doesn\'t add up what it costs. Give the answer again with a "Total: $X" line that sums the prices you listed (add them with run_python), and say plainly whether it fits the budget. Items with no price count as unknown; say so instead of assuming they fit.' });
             this.addEvent({ type: 'notice', content: 'The answer had no total for the user\'s budget; asked the agent to add one.' });
             continue;
           }
@@ -2305,7 +2305,7 @@ export class Agent {
           if (!totalNudged && content.trim() && !abort.signal.aborted && !questionOpen() && missingTotal(this.currentRequest(), content)) {
             totalNudged = true;
             allowFixes(step);
-            this.messages.push({ role: 'user', content: '[Agent Studio] The user asked for the total, but your answer doesn\'t say which price is the total. Give the answer again with a "Total: $X" line: the price on the page for everything they asked about (all travelers, the whole stay or trip, taxes and fees if the page includes them), as the page shows it. If the page shows no total, say so.' });
+            this.messages.push({ role: 'user', content: '[Ruvo] The user asked for the total, but your answer doesn\'t say which price is the total. Give the answer again with a "Total: $X" line: the price on the page for everything they asked about (all travelers, the whole stay or trip, taxes and fees if the page includes them), as the page shows it. If the page shows no total, say so.' });
             this.addEvent({ type: 'notice', content: 'The answer gave prices but no total; asked the agent to state it.' });
             continue;
           }
@@ -2339,7 +2339,7 @@ export class Agent {
             if (invented.length) {
               hotelsNudged = true;
               allowFixes(step);
-              this.messages.push({ role: 'user', content: `[Agent Studio] These hotels in your answer aren't in any result you read: ${invented.join('; ')}. Remove them, or look them up first and give their price from the result. Then give the complete answer again.` });
+              this.messages.push({ role: 'user', content: `[Ruvo] These hotels in your answer aren't in any result you read: ${invented.join('; ')}. Remove them, or look them up first and give their price from the result. Then give the complete answer again.` });
               this.addEvent({ type: 'notice', content: `Hotels not found in any result (${invented.join('; ')}); asked the agent to remove them or look them up.` });
               continue;
             }
@@ -2376,7 +2376,7 @@ export class Agent {
             askedContinue = true;
             thinkNext = true;
             const left = Math.round((budget() - (Date.now() - started)) / 60000);
-            this.messages.push({ role: 'user', content: `[Agent Studio goal mode] You have about ${left} more minutes of work time. If more work would clearly improve the result (verify key facts, fill gaps, cover more options, improve the output file), continue now with tools and then give an updated final answer. If the user asked you to keep checking over time (prices, availability, a page that updates), use wait and then check again; don't stop early. If the result is already complete and solid, reply with only the word DONE.` });
+            this.messages.push({ role: 'user', content: `[Ruvo goal mode] You have about ${left} more minutes of work time. If more work would clearly improve the result (verify key facts, fill gaps, cover more options, improve the output file), continue now with tools and then give an updated final answer. If the user asked you to keep checking over time (prices, availability, a page that updates), use wait and then check again; don't stop early. If the result is already complete and solid, reply with only the word DONE.` });
             this.addEvent({ type: 'notice', content: `Goal mode: ${left} minutes left; asked the agent whether more work would improve the result.` });
             continue;
           }
@@ -2449,12 +2449,12 @@ export class Agent {
         if (last8.length === 8 && last8.filter(Boolean).length >= 5 && recent.length - lastStall >= 8) {
           lastStall = recent.length;
           thinkNext = true;
-          this.addNote('[Agent Studio] Most of your recent tool calls failed or repeated earlier ones. Stop and rethink: what is blocking you? Switch to a clearly different approach or different sources. If the information cannot be obtained, finish with what you found and say what is unavailable instead of retrying.');
+          this.addNote('[Ruvo] Most of your recent tool calls failed or repeated earlier ones. Stop and rethink: what is blocking you? Switch to a clearly different approach or different sources. If the information cannot be obtained, finish with what you found and say what is unavailable instead of retrying.');
           this.addEvent({ type: 'notice', content: 'The agent looked stuck (most recent calls failed or repeated); asked it to change approach.' });
         } else if (step > 0 && step % PROGRESS_EVERY === 0) {
           thinkNext = true;
           const used = budget() ? `${Math.round((Date.now() - started) / 60000)} of ${this.workBudget} minutes` : `${step + 1} of ${limit()} steps`;
-          this.addNote(`[Agent Studio progress check] You have used ${used}. Is your approach working, and do you already have enough to finish? Call update_plan to record what is done and what is left, then continue. If you already have enough, give the final answer now.`);
+          this.addNote(`[Ruvo progress check] You have used ${used}. Is your approach working, and do you already have enough to finish? Call update_plan to record what is done and what is left, then continue. If you already have enough, give the final answer now.`);
         }
       }
       this.attachSources(turnMsg);
@@ -2482,7 +2482,7 @@ export class Agent {
       // Grounding itself performs no actions and must run even when the signal is aborted.
       this.finalizeFacts(factEventStart);
     }
-    // On shutdown the run stays recorded as active, so it resumes when Agent Studio starts again.
+    // On shutdown the run stays recorded as active, so it resumes when Ruvo starts again.
     if (!this.hub.shuttingDown) { this.activeRun = null; this.touch(); }
     // Wake anyone waiting for this run (a parent agent waiting on its helper).
     const last = [...this.events].reverse().find((e) => e.type === 'assistant' && e.content?.trim());
@@ -2675,7 +2675,7 @@ export class Agent {
   // a sourced deal unsupported (food run, 2026-11-12). About 2,500 fewer characters to read per check.
   reviewPacket(turnStart, finalAnswer, compact = false) {
     const msgs = this.messages.slice(turnStart);
-    const request = msgs.filter((m) => m.role === 'user' && !m.content.startsWith('[Agent Studio')).map((m) => m.content).join('\n\n');
+    const request = msgs.filter((m) => m.role === 'user' && !m.content.startsWith('[Ruvo')).map((m) => m.content).join('\n\n');
     const actions = [];
     const pendingArgs = new Map();
     const writtenPaths = [];
@@ -3026,7 +3026,7 @@ export class Agent {
     let reason = null;
     // An approval check that throws fails closed: the action asks the user (it ran without asking before,
     // because the error became "no approval needed"; found in a code review, 2026-11-08).
-    try { reason = await tool.approval?.(args); } catch (err) { reason = { reason: `Agent Studio couldn't check whether this needs your OK (${String(err?.message || err).split('\n')[0].slice(0, 120)}), so it asks: ${name}`, critical: true }; }
+    try { reason = await tool.approval?.(args); } catch (err) { reason = { reason: `Ruvo couldn't check whether this needs your OK (${String(err?.message || err).split('\n')[0].slice(0, 120)}), so it asks: ${name}`, critical: true }; }
     // A practice run (improver.js) can read and work in its own folder, but nothing it does may reach
     // the user's accounts, data or PC: those tools, and anything that would need approval, are refused.
     if (this.sandbox && (SANDBOX_BLOCKED.has(name) || name.startsWith('desktop_') || name.startsWith('my_') || reason)) {
@@ -3208,11 +3208,11 @@ export class Agent {
       // Money back (a prepaid card, rebate, credit) added to a cost in the agent's own code (factcheck.js).
       if (name === 'run_python') {
         const added = creditsAdded(args.code, `${this.currentRequest()}\n${factEvidence(this.evidence || [], this.groundingOptions())}`);
-        if (added.length) text += `\n\n[Agent Studio] Your code adds ${added.map((c) => `$${c.amount} (a ${c.what})`).join(' and ')} to a cost. That is money back to the user: subtract it. Fix the code and run it again before answering.`;
+        if (added.length) text += `\n\n[Ruvo] Your code adds ${added.map((c) => `$${c.amount} (a ${c.what})`).join(' and ')} to a cost. That is money back to the user: subtract it. Fix the code and run it again before answering.`;
         // Prices typed in from memory: once flagged they stay flagged, though this output now shows them.
         const invented = unsourcedInputs(args.code, [this.factualContext(), factEvidence(this.evidence || [], this.groundingOptions())].join('\n'), this.inventedInputs ||= new Set());
         for (const v of invented) this.inventedInputs.add(Number(v).toFixed(2));
-        if (invented.length) text += `\n\n[Agent Studio] These amounts in your code are not in anything you read or the user gave: ${invented.map((v) => `$${v}`).join(', ')}. Look up real prices on the official page. Unknown external fees, admission prices and hours must stay not listed, never estimated. Calculating with invented inputs does not establish a price.`;
+        if (invented.length) text += `\n\n[Ruvo] These amounts in your code are not in anything you read or the user gave: ${invented.map((v) => `$${v}`).join(', ')}. Look up real prices on the official page. Unknown external fees, admission prices and hours must stay not listed, never estimated. Calculating with invented inputs does not establish a price.`;
       }
       // A command that exits non-zero is a failure worth thinking about.
       if (claimId) { try { finishClaim(claimId, (name === 'run_command' && !/^\[exit code 0\]/.test(text)) || /^Error\b/.test(String(result.text || '')) ? 'uncertain' : 'submitted'); } catch { /* best effort */ } }
@@ -3228,7 +3228,7 @@ export class Agent {
     }
   }
 
-  // A bot check a person can pass: Agent Studio asks the user itself (the model was told to and mostly
+  // A bot check a person can pass: Ruvo asks the user itself (the model was told to and mostly
   // didn't), at most twice a task and once a site. Stealth browsing alone didn't get past these
   // (scripts/eval/stealth-bench.mjs, 2026-10-29: OpenTable, Indeed, Yelp, Hyatt); a check the user
   // passes stays passed in the agent's browser for a while. Never when nobody is there to answer
@@ -3244,7 +3244,7 @@ export class Agent {
     this.checksAsked.add(host);
     const what = (msg.match(/\("([^"]+)"\)/) || [])[1];
     this.askUser(`${host} shows a bot check${what ? ` ("${what}")` : ''}. If you pass it once in the browser, I can read the site. Press "Open it", do the check, then "I passed it". Or skip it and I'll use other sources.`, [], { signIn: host, signInUrl: url, check: true });
-    return '\n\n[Agent Studio] The user was asked to pass this check in your browser. Meanwhile keep working with other sources; you will be told when they are done.';
+    return '\n\n[Ruvo] The user was asked to pass this check in your browser. Meanwhile keep working with other sources; you will be told when they are done.';
   }
 
   // Once deal_search, travel_agent or job_search has answered, more page reads rarely change the
@@ -3263,7 +3263,7 @@ export class Agent {
   researchBrake(name, resultText = '', args = {}) {
     // A deal_search of the wrong kind answered nothing: grocery ads for restaurant deals ended a food-deals
     // run's research at 8 pages before it read one chain's deals page (2026-11-12).
-    if (name === 'deal_search' && !dealFitsRequest(args?.kind, this.currentRequest())) return '\n\n[Agent Studio] These are grocery stores\' weekly ads: they don\'t cover restaurant or fast-food deals. For those, read each chain\'s own deals or rewards page (for example https://www.mcdonalds.com/us/en-us/deals.html, https://www.tacobell.com/rewards, https://www.wendys.com/offers-coupons, https://www.bk.com/offers) and local restaurants\' specials pages, and give each deal\'s price and conditions from those pages.';
+    if (name === 'deal_search' && !dealFitsRequest(args?.kind, this.currentRequest())) return '\n\n[Ruvo] These are grocery stores\' weekly ads: they don\'t cover restaurant or fast-food deals. For those, read each chain\'s own deals or rewards page (for example https://www.mcdonalds.com/us/en-us/deals.html, https://www.tacobell.com/rewards, https://www.wendys.com/offers-coupons, https://www.bk.com/offers) and local restaurants\' specials pages, and give each deal\'s price and conditions from those pages.';
     if (name === 'deal_search' && !/\$\s?\d/.test(resultText)) return '';
     if (['deal_search', 'travel_agent', 'job_search', 'job_hunt'].includes(name)) { this.dealAnswered = name; return ''; }
     if (!this.dealAnswered || !['fetch_url', 'web_search', 'research', 'browser_open'].includes(name)) return '';
@@ -3274,7 +3274,7 @@ export class Agent {
     // The note alone was ignored (a car task went on for 29 steps); past 8, runTool refuses more.
     if (this.pagesAfterDeal !== 5 && this.pagesAfterDeal !== 8) return '';
     const what = ['job_search', 'job_hunt'].includes(this.dealAnswered) ? 'job_search results (they are live postings)' : 'deal results';
-    return `\n\n[Agent Studio] You have tried ${this.pagesAfterDeal} more pages after ${this.dealAnswered}. That is enough: answer now from the ${what} and what you verified, saying plainly what you could not confirm. No more searching.`;
+    return `\n\n[Ruvo] You have tried ${this.pagesAfterDeal} more pages after ${this.dealAnswered}. That is enough: answer now from the ${what} and what you verified, saying plainly what you could not confirm. No more searching.`;
   }
 }
 

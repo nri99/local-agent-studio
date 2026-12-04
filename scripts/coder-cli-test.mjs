@@ -46,7 +46,7 @@ check('parseSlashCommand parses commands and skips normal prompts',
 const bLocal = stripAnsi(formatBanner({ version: '0.28.0', model: 'Qwen3.5-9B-IQ4_XS', workspace: 'C:\\demo', branch: 'main', dirtyCount: 2, autoApprove: true, port: 4778, selfCheck: false, color: true }));
 const bCloud = formatBanner({ version: '0.28.0', model: 'cloud:chatgpt/gpt-6.1-terra', workspace: '/app', branch: 'feat', dirtyCount: 0, autoApprove: false, port: 4778, selfCheck: true, color: false });
 check('formatBanner renders local/cloud badges, git metadata, and respects color: false',
-  bLocal.includes('Agent Studio Coder') && bLocal.includes('local · private') && bLocal.includes('main *2') && bLocal.includes('auto-approve ON')
+  bLocal.includes('Ruvo Coder') && bLocal.includes('local · private') && bLocal.includes('main *2') && bLocal.includes('auto-approve ON')
   && bCloud.includes('(cloud)') && bCloud.includes('feat clean') && !/\x1b\[/.test(bCloud),
   bLocal);
 

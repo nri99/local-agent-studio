@@ -3,7 +3,7 @@
 // and writes each problem to the event log (log.js) and the summary to data/startup-check.json:
 // - every tool a role lists exists, and each tool's schema carries its own name and a description;
 // - signed in with ChatGPT (cloud on) means ChatGPT models are listed;
-// - every agent's model is one Agent Studio can run.
+// - every agent's model is one Ruvo can run.
 // startupProblems is pure (tested); runStartupCheck gathers the inputs.
 import fs from 'node:fs';
 import path from 'node:path';

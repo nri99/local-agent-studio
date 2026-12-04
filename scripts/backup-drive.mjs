@@ -1,13 +1,13 @@
-// Backs up Agent Studio's own data that isn't on GitHub (agents and their chats, the job application
+// Backs up Ruvo's own data that isn't on GitHub (agents and their chats, the job application
 // tracker, memory, price watches, settings, eval results, workspaces...) to a Google Drive folder,
 // which Google Drive for desktop then syncs. The user asked for this on 2026-10-19.
 //
 // Never backed up, the same rule as .gitignore: sign-ins and sessions (auth, sessions,
 // initial-password, browser-state, agent-profile), the email connection, push keys, and financial
-// data (records, transactions). Caches Agent Studio rebuilds by itself are skipped too.
+// data (records, transactions). Caches Ruvo rebuilds by itself are skipped too.
 //
 // Usage: node scripts/backup-drive.mjs [destination folder]
-// Default destination: "<your Google Drive>/My Drive/Agent Studio backup" (found automatically).
+// Default destination: "<your Google Drive>/My Drive/Ruvo backup" (found automatically).
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -30,10 +30,10 @@ function driveFolders() {
 // Drive: with more than one, the destination must be given.
 const drives = driveFolders();
 if (!process.argv[2] && drives.length !== 1) {
-  console.error(drives.length ? `More than one Google Drive is signed in; say which: node scripts/backup-drive.mjs "<folder>"\n${drives.map((d) => `  ${path.join(d, 'Agent Studio backup')}`).join('\n')}` : 'No Google Drive folder found. Give the destination: node scripts/backup-drive.mjs "<folder>"');
+  console.error(drives.length ? `More than one Google Drive is signed in; say which: node scripts/backup-drive.mjs "<folder>"\n${drives.map((d) => `  ${path.join(d, 'Ruvo backup')}`).join('\n')}` : 'No Google Drive folder found. Give the destination: node scripts/backup-drive.mjs "<folder>"');
   process.exit(1);
 }
-const dest = process.argv[2] || path.join(drives[0], 'Agent Studio backup');
+const dest = process.argv[2] || path.join(drives[0], 'Ruvo backup');
 
 const copied = [];
 const skipped = [];
@@ -49,7 +49,7 @@ function copy(from, to, name) {
 fs.mkdirSync(path.join(dest, 'data'), { recursive: true });
 for (const name of fs.readdirSync(path.join(ROOT, 'data'))) {
   if (NEVER.test(name)) { skipped.push(`${name} (sign-in, email, push or financial data: never backed up)`); continue; }
-  if (CACHES.test(name)) { skipped.push(`${name} (cache Agent Studio rebuilds)`); continue; }
+  if (CACHES.test(name)) { skipped.push(`${name} (cache Ruvo rebuilds)`); continue; }
   try { copy(path.join(ROOT, 'data', name), path.join(dest, 'data', name), `data/${name}`); } catch (e) { failed++;skipped.push(`${name} (could not copy: ${e.message})`); }
 }
 // Backed-up files that are no longer in data/ (or are now excluded) are removed from the backup.
@@ -59,13 +59,13 @@ for (const name of fs.readdirSync(path.join(dest, 'data'))) {
 if (fs.existsSync(path.join(ROOT, 'workspaces'))) copy(path.join(ROOT, 'workspaces'), path.join(dest, 'workspaces'), 'workspaces/');
 
 const when = new Date().toISOString();
-fs.writeFileSync(path.join(dest, 'README.txt'), `Agent Studio backup (${when})
+fs.writeFileSync(path.join(dest, 'README.txt'), `Ruvo backup (${when})
 From ${ROOT}. Made by scripts/backup-drive.mjs; run it again to update this copy.
 
-To restore: copy data/ and workspaces/ from here into the Agent Studio folder (with Agent Studio
+To restore: copy data/ and workspaces/ from here into the Ruvo folder (with Ruvo
 stopped), then start it. Not in this backup, on purpose: sign-ins and sessions, the email
 connection, push keys and financial records (sign in again after a restore), and the models and
-engine (Agent Studio downloads those again).
+engine (Ruvo downloads those again).
 
 Backed up: ${copied.join(', ')}
 Left out: ${skipped.join('; ')}

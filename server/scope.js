@@ -1,5 +1,5 @@
-// General or personal? Knowledge Agent Studio learns is sorted so what helps anyone can ship with
-// Agent Studio (playbooks/, knowledge/) while what's about this user stays in data/, which is never
+// General or personal? Knowledge Ruvo learns is sorted so what helps anyone can ship with
+// Ruvo (playbooks/, knowledge/) while what's about this user stays in data/, which is never
 // shared. Personal: it names something from the user's memory notes (their bank, employer, city,
 // people), or holds contact details, account numbers, balances or an address.
 import { listNotes, readNote } from './memory.js';

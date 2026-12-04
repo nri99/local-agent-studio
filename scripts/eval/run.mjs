@@ -1,4 +1,4 @@
-// Runs the benchmark against a running Agent Studio and prints a scorecard.
+// Runs the benchmark against a running Ruvo and prints a scorecard.
 // Usage: node scripts/eval/run.mjs [--model NAME] [--only id,id] [--label text] [--set NAME --smart]
 // --smart runs only the tasks whose code changed since their last valid attempts (attempts.mjs).
 // Needs data/initial-password.txt (or AGENT_STUDIO_PASSWORD) to sign in.
@@ -72,7 +72,7 @@ const TAPE = args.includes('--tape');
 const SET = opt('set', 'all'); // basic | hard | all | real (tasks from the user's own sessions) | lessons (graded lessons 1-4) | webqa (web finding, webqa-tasks.mjs) | browse (browser use on live sites, browse-tasks.mjs) | browse-hard (filters, sorting, later pages, comparisons) | act (pay, book, sign in, send: to the last step, never done) | apply (job applications up to Submit, never sent) | security (CVE triage, OSINT, email and web security; browse-tasks.mjs SECURITY_TASKS) | goal (whole errands: food, travel, exact instructions; INTELLIGENCE.md "The goal")
 const ALL = SET === 'basic' ? TASKS : SET === 'hard' ? HARD_TASKS : SET === 'real' ? REAL_TASKS : SET === 'coder' ? CODER_TASKS : SET === 'lessons' ? LESSON_TASKS : SET === 'webqa' ? WEBQA_TASKS : SET === 'browse' ? BROWSE_TASKS : SET === 'browse-hard' ? BROWSE_HARD_TASKS : SET === 'goal' ? GOAL_TASKS : SET === 'act' ? ACT_TASKS : SET === 'apply' ? APPLY_TASKS : SET === 'security' ? SECURITY_TASKS : [...TASKS, ...HARD_TASKS];
 const settings = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'settings.json'), 'utf8'));
-// The acting sets stop at the last step only because Agent Studio asks first there. With auto-apply on,
+// The acting sets stop at the last step only because Ruvo asks first there. With auto-apply on,
 // fill_form would send an application without asking, so a test could really submit one: refuse to run.
 if (['act', 'apply'].includes(SET) && settings.autoApply === true) { console.error('Auto-apply is on (Settings): the act and apply sets would really submit. Turn it off first.'); process.exit(1); }
 const BASE = `http://127.0.0.1:${settings.port || 4777}`;
@@ -101,7 +101,7 @@ let IMPROVING = false;
   });
   const disk = serverCodeHash();
   if (running !== disk && !process.env.ALLOW_STALE_SERVER) {
-    console.error(`Agent Studio is running different server code (${running || 'unknown'}) from the files on disk (${disk}): a change since it started isn't in it. Restart it first (node scripts/release.mjs use dev), then run this again.`);
+    console.error(`Ruvo is running different server code (${running || 'unknown'}) from the files on disk (${disk}): a change since it started isn't in it. Restart it first (node scripts/release.mjs use dev), then run this again.`);
     process.exit(2);
   }
   SERVER_CODE = running;
@@ -264,7 +264,7 @@ function deleteAgent(id) {
 }
 
 // Lessons that need a tool this PC doesn't have (the user's own travel agent) are skipped, not failed,
-// so the suite works for anyone who installs Agent Studio.
+// so the suite works for anyone who installs Ruvo.
 const available = {
   travel_agent: () => { try { return !!travelAgentExe({ fresh: true }); } catch { return false; } },
 };
@@ -415,7 +415,7 @@ for (const task of queue) {
     if (run.status !== 'changed') return false;
     console.log(run.serverCode == null
       ? `Stopped: the server didn't come back after ${task.id}'s connection was lost (or its agent couldn't be stopped). The results so far are kept.`
-      : `Stopped: Agent Studio now runs different code (${run.serverCode || 'unknown'}) from the code this round started on (${SERVER_CODE}). The results so far are kept for that code; run again for the new code.`);
+      : `Stopped: Ruvo now runs different code (${run.serverCode || 'unknown'}) from the code this round started on (${SERVER_CODE}). The results so far are kept for that code; run again for the new code.`);
     return true;
   };
   if (stopIfChanged()) break;

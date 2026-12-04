@@ -1,4 +1,4 @@
-// Password login for Agent Studio. Anyone who can use the UI can run commands on this computer, so
+// Password login for Ruvo. Anyone who can use the UI can run commands on this computer, so
 // once the app is reachable from the internet (e.g. through a tunnel) a login is essential.
 // - The password is stored only as a scrypt hash in data/auth.json.
 // - On first start a random password is generated and written to data/initial-password.txt so the
@@ -50,7 +50,7 @@ export function ensurePassword() {
   if (fs.existsSync(AUTH_FILE)) return null;
   const pw = generatePassword();
   setPassword(pw);
-  fs.writeFileSync(INITIAL_PASSWORD_FILE, `Agent Studio password (generated ${new Date().toISOString()}):\n${pw}\n\nChange it after logging in, then delete this file.\n`, { mode: 0o600 });
+  fs.writeFileSync(INITIAL_PASSWORD_FILE, `Ruvo password (generated ${new Date().toISOString()}):\n${pw}\n\nChange it after logging in, then delete this file.\n`, { mode: 0o600 });
   return pw;
 }
 

@@ -1,11 +1,13 @@
-# Agent Studio
+# Ruvo: your private AI employee
+
+*Formerly Agent Studio.*
 
 **A private AI agent platform that runs entirely on your own PC.** Agents write and run code, drive a
 real browser, work with your files and carry out tasks on the internet end to end, on local models
 through llama.cpp. No cloud account is needed. Cloud models are an optional extra you can switch on
 when a task needs more power.
 
-![An Agent Studio researcher agent on a local 9B model: it browsed NerdWallet, wrote a cited report, and its fact check caught an unsupported number and sent it back to fix it](docs/media/agent-task.png)
+![A Ruvo researcher agent on a local 9B model: it browsed NerdWallet, wrote a cited report, and its fact check caught an unsupported number and sent it back to fix it](docs/media/agent-task.png)
 
 *Above: a researcher agent on a local Qwen 9B model (llama.cpp, Vulkan). It read five sources in its
 own browser and wrote a cited Word report. The built-in fact check then found a number that wasn't in
@@ -13,7 +15,7 @@ any source and sent the agent back to fix it.*
 
 ## About this project
 
-I built Agent Studio to have my own agentic platform that is completely local and can do any task on
+I built Ruvo to have my own agentic platform that is completely local and can do any task on
 the internet for me: research, shopping and deals, travel, job hunting, paperwork, coding and PC
 maintenance. Small local models make more mistakes than big cloud ones, so most of the work went into
 the parts around the model:
@@ -53,7 +55,7 @@ the parts around the model:
 
 ## Coding agent and benchmark
 
-Agent Studio includes a coding agent, and a CLI for it (`asc`). Its benchmark of hard tasks is built
+Ruvo includes a coding agent, and a CLI for it (`asc`). Its benchmark of hard tasks is built
 so the scores can be trusted:
 - Each grader is proven to fail on the starting code and to pass on a reference solution.
 - Tasks run in an isolated folder, so the agent can't read the graders.

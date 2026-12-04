@@ -86,10 +86,10 @@ function userBusy() {
 }
 
 export function prompt(items, heldOut) {
-  return `You are the guide in Agent Studio's improvement loop, running unattended at night (scripts/eval/guide.mjs). Make ONE general improvement to Agent Studio's code, then stop.
+  return `You are the guide in Ruvo's improvement loop, running unattended at night (scripts/eval/guide.mjs). Make ONE general improvement to Ruvo's code, then stop.
 
 What to work on:
-- The queue items below (from data/improve-queue.json: practice runs, and failures the local model's lessons and playbooks couldn't fix). Group them, pick the most common problem that code can fix, and fix it generally in the existing module (a new file only for a truly new part). Every person who uses Agent Studio should benefit, not one request.
+- The queue items below (from data/improve-queue.json: practice runs, and failures the local model's lessons and playbooks couldn't fix). Group them, pick the most common problem that code can fix, and fix it generally in the existing module (a new file only for a truly new part). Every person who uses Ruvo should benefit, not one request.
 - Add a test built from real data (the item's own tool results, data/ask-runs/*.json, or a page saved under scripts/fixtures) to the existing *-test.mjs that covers that module. Never put the user's personal details in committed files.
 - If nothing in the queue is fixable by code (model flakiness, a site down), do ONE of these instead: (a) audit a grader by replaying saved lesson results in data/eval/*.json for false fails or false passes, and write what you find to data/guide-notes.md (never edit graders); (b) add 3 new general practice tasks to scripts/eval/practice-tasks.mjs in an area it doesn't cover yet.
 

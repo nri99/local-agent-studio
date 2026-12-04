@@ -1,4 +1,4 @@
-// Run any Agent Studio tool directly, without an agent or the AI model: the same code agents use.
+// Run any Ruvo tool directly, without an agent or the AI model: the same code agents use.
 //   node scripts/tool.mjs <tool> '<json args>'          e.g.
 //   node scripts/tool.mjs deal_search '{"kind":"hotel","where":"Rio Rancho, New Mexico, United States","checkin":"2027-01-23","checkout":"2027-01-26"}'
 //   node scripts/tool.mjs deal_search '{"kind":"rental","where":"Rio Rancho, NM","checkin":"2027-01-23","checkout":"2027-01-26"}'
@@ -9,7 +9,7 @@
 //                                                         off until the owner turns it on in Settings -> MCP)
 // Tools that need the user's approval (sending, booking, paying, writing outside the workspace) are
 // refused here: use the app for those. Uses its own browser profile (isolated), never the Agent profile.
-// Made so searches reuse Agent Studio's tools instead of one-off scripts (2026-10-24).
+// Made so searches reuse Ruvo's tools instead of one-off scripts (2026-10-24).
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';

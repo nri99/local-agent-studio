@@ -1,9 +1,9 @@
 // The user's own travel tool (travel-browser-agent: flights, hotels, cars, whole-trip plans across many
 // booking sites). Offered to agents only while it's installed: its folder exists and holds a built
-// travel-agent.exe. Agent Studio runs the newest build in dist\ (that project's rule: run the compiled
+// travel-agent.exe. Ruvo runs the newest build in dist\ (that project's rule: run the compiled
 // binary, never change its source), from its own folder so its settings and caches apply, and only
 // its search commands; the ones that change its saved state (watch, booked, ...) are refused.
-// Location: data/settings.json "travelAgentDir", else the folder next to Agent Studio's.
+// Location: data/settings.json "travelAgentDir", else the folder next to Ruvo's.
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
@@ -280,7 +280,7 @@ export function compatibility(t) {
     try {
       fs.writeFileSync(COMPAT_FILE, JSON.stringify({ version: t.version, checkedAt: new Date().toISOString(), missing, accepted: Object.fromEntries(Object.entries(accepted).map(([c, s]) => [c, s ? [...s] : null])) }, null, 1));
     } catch { /* optional */ }
-    if (missing.length) console.log(`  Travel agent ${t.version}: options Agent Studio sends that it no longer accepts: ${missing.join(', ')}`);
+    if (missing.length) console.log(`  Travel agent ${t.version}: options Ruvo sends that it no longer accepts: ${missing.join(', ')}`);
     return accepted;
   })();
   compat.set(t.version, job);
@@ -313,7 +313,7 @@ export function runTravelAgent(command, args = [], { signal, onOutput, timeoutMs
   if (!SEARCH_COMMANDS.includes(command)) return Promise.reject(new Error(`Only these travel agent commands are allowed: ${SEARCH_COMMANDS.join(', ')}.`));
   args = (Array.isArray(args) ? args : []).map(String).filter((a) => a.length && a.length < 200);
   const bad = args.find((a) => STATEFUL_FLAGS.test(a));
-  if (bad) return Promise.reject(new Error(`${bad} changes the travel agent's saved jobs; that's not allowed from Agent Studio.`));
+  if (bad) return Promise.reject(new Error(`${bad} changes the travel agent's saved jobs; that's not allowed from Ruvo.`));
   let note = '';
   const run = busy.then(async () => {
     const fit = fitArgs(command, args, await compatibility(t).catch(() => null));

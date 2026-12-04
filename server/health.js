@@ -1,4 +1,4 @@
-// Settings → Health (2026-11-20, the owner: make it easy to see whether Agent Studio is getting better or worse): one
+// Settings → Health (2026-11-20, the owner: make it easy to see whether Ruvo is getting better or worse): one
 // screen for what used to need reading files. The startup check (startupcheck.js), recent errors and warnings (log.js),
 // the autopilot (paused or not, last good version, lessons that failed), the latest intelligence snapshot's verdict
 // (INTELLIGENCE.md) and what the owner flagged lately (feedback.js). healthStatus is read-only.
@@ -69,7 +69,7 @@ export function healthFixes({ startup, autopilot, unpriced = [] }) {
   return fixes;
 }
 
-export async function healthStatus({ root = ROOT } = {}) {
+export async function healthStatus({ root = ROOT, now = new Date() } = {}) {
   const settings = readJson(path.join(root, 'data', 'settings.json')) || {};
   const startup = readJson(path.join(root, 'data', 'startup-check.json'));
   let errors = [];
@@ -77,7 +77,7 @@ export async function healthStatus({ root = ROOT } = {}) {
   let intelligence = null;
   try { intelligence = latestVerdict(fs.readFileSync(path.join(root, 'INTELLIGENCE.md'), 'utf8')); } catch { /* no file */ }
   let feedback = [];
-  try { feedback = (await import('./feedback.js')).feedbackSummary(); } catch { /* none */ }
+  try { feedback = (await import('./feedback.js')).feedbackSummary({ now }); } catch { /* none */ }
   let unpriced = [];
   try {
     const c = await import('./cloud.js');

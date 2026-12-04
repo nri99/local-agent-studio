@@ -97,7 +97,7 @@ const QUESTIONS = [
 ];
 
 // Held out: every second question. The improvement loop (scripts/eval/guide.mjs) never sees how these went,
-// so a rising score on them means Agent Studio got better at finding things, not at these 40 questions.
+// so a rising score on them means Ruvo got better at finding things, not at these 40 questions.
 // The other 20 are the study set its fixes may come from. INTELLIGENCE.md shows both.
 export const WEBQA_HELDOUT = new Set(QUESTIONS.filter((_, i) => i % 2 === 1).map(([n]) => `w-${n}`));
 

@@ -1,6 +1,6 @@
 // Google AI Studio as a one-click cloud provider (2026-11-20) with the same protection as every cloud model: nothing
 // (not even the model list) goes to Google until cloud is on, the owner granted Google permission and the key is set;
-// the key is never written to Agent Studio's files; revoking stops the very next call. Stand-in Google, temp files.
+// the key is never written to Ruvo's files; revoking stops the very next call. Stand-in Google, temp files.
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';

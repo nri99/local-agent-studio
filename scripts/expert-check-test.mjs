@@ -60,7 +60,7 @@ const { dealFitsRequest } = await import('../server/agent.js');
 const food = 'Find the best food deals I can get tonight or tomorrow near Springfield, FL 32401: fast-food app deals and restaurant specials (BOGO, value meals, daily specials, happy hour food).';
 check('grocery ads do not answer a restaurant/fast-food request', dealFitsRequest('grocery', food) === false);
 check('grocery ads still answer a grocery request; other kinds unaffected', dealFitsRequest('grocery', 'Cheapest chicken breast in this week\'s ads near 32401?') && dealFitsRequest('car', food));
-check('a mismatched deal_search does not start the research limit and points to chains\' deals pages', /if \(name === 'deal_search' && !dealFitsRequest\(args\?\.kind, this\.currentRequest\(\)\)\) return '[^']*mcdonalds\.com/.test(src.replace(/\\'/g, '’')) || /dealFitsRequest\(args\?\.kind, this\.currentRequest\(\)\)\) return '\\n\\n\[Agent Studio\] These are grocery stores/.test(src));
+check('a mismatched deal_search does not start the research limit and points to chains\' deals pages', /if \(name === 'deal_search' && !dealFitsRequest\(args\?\.kind, this\.currentRequest\(\)\)\) return '[^']*mcdonalds\.com/.test(src.replace(/\\'/g, '’')) || /dealFitsRequest\(args\?\.kind, this\.currentRequest\(\)\)\) return '\\n\\n\[Ruvo\] These are grocery stores/.test(src));
 // Food run 2026-11-13T19-13: a Tampa Bay-only Chick-fil-A reward listed for Springfield.
 const { wrongAreaIssues } = await import('../server/expertcheck.js');
 const req = 'Find the best food deals I can get tonight or tomorrow near Springfield, FL 32401: fast-food app deals';

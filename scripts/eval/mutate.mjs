@@ -1,4 +1,4 @@
-// Are the tests any good? Plants small bugs in Agent Studio's code one at a time (a flipped comparison,
+// Are the tests any good? Plants small bugs in Ruvo's code one at a time (a flipped comparison,
 // && for ||, some for every, true for false), runs the tests that cover that file, and puts the code
 // back. A planted bug no test notices marks a weak test; the share caught is the tests' strength,
 // tracked in INTELLIGENCE.md. The user asked how they can know the tests aren't flawed (2026-10-24):
@@ -44,7 +44,7 @@ export function candidates(src, per) {
 }
 
 export function runMutations({ only = [], per = 8 } = {}) {
-  // Never while the autopilot tests: a planted bug in a file Agent Studio loads during a lesson run
+  // Never while the autopilot tests: a planted bug in a file Ruvo loads during a lesson run
   // would be graded as the real code (it overlapped once, 2026-10-24).
   try {
     const ap = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'autopilot.json'), 'utf8'));

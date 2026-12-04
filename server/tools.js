@@ -290,7 +290,7 @@ export function siteSearchHint(url, request) {
   if (!template) return '';
   const key = [...new URL(template.replace('{q}', 'x')).searchParams].find(([, v]) => v === 'x')?.[0];
   if (key && u.searchParams.has(key)) return '';
-  return `[Agent Studio] Searches on ${u.hostname.replace(/^www\./, '')} go to ${template}: open it with your words in place of {q} to see results in one step, unless the user asked you to use the site's own search box or spelled out the steps to take on the site (search for this, open the first result).\n\n`;
+  return `[Ruvo] Searches on ${u.hostname.replace(/^www\./, '')} go to ${template}: open it with your words in place of {q} to see results in one step, unless the user asked you to use the site's own search box or spelled out the steps to take on the site (search for this, open the first result).\n\n`;
 }
 
 // Asked to search a site in the browser, a results address guessed from memory skips its search box:
@@ -327,13 +327,13 @@ export function skipsSiteSearch(url, request, typedHosts = new Set()) {
   return `Not run: the user asked you to search ${host} yourself. Open https://${u.hostname}/ with browser_open, type "${phrase}" into its search box with browser_type (submit: true), and read the results there.`;
 }
 
-// Playwright's errors when Agent Studio's own browser or tab closed mid-step (not the site's doing).
+// Playwright's errors when Ruvo's own browser or tab closed mid-step (not the site's doing).
 export const BROWSER_GONE = /(Target page, context or browser|Target|browser|context) has been closed|Target closed|browser has disconnected/i;
 
 // Asked to apply or fill in an application, job_search's result points to job_hunt: the prompt line
 // alone didn't do it, and apply-4 tried postings at random, leaving required questions empty (2026-10-31).
 export const applyHint = (request) => (/\b(apply|application|applications)\b/i.test(String(request || ''))
-  ? '\n\n[Agent Studio] To fill in an application, call job_hunt instead (with profile_file and resume_file from the workspace): it checks each job\'s form against the saved answers and lists the READY ones, whose required questions they fully cover. Fill a READY job.' : '');
+  ? '\n\n[Ruvo] To fill in an application, call job_hunt instead (with profile_file and resume_file from the workspace): it checks each job\'s form against the saved answers and lists the READY ones, whose required questions they fully cover. Fill a READY job.' : '');
 
 // Button labels that book, buy, pay, apply or sign the user up for something. A job application's
 // final button ("Submit application", "Submit") is the user's to press.
@@ -519,7 +519,7 @@ export function commandHint(out, command = '') {
   if (/ERR_MODULE_NOT_FOUND/.test(out) && /Cannot find module ['"]\.{1,2}\//.test(out)) hints.push('In Node.js ESM, relative imports must include the exact file extension (e.g., "./foo.js" instead of "./foo").');
   if (/Cannot use import statement outside a module/i.test(out)) hints.push('Use a .mjs extension, set "type": "module" in package.json, or pass --input-type=module.');
   if (/ModuleNotFoundError:\s*No module named/i.test(out)) hints.push('Python could not import that module. Check PYTHONPATH / working directory or whether a project .venv/Scripts/python should be used.');
-  if (/Access is denied|requires elevation|UnauthorizedAccess/i.test(out)) hints.push('Access denied: Agent Studio is not running as administrator. Use a method that does not need admin rights, or tell the user what needs an admin.');
+  if (/Access is denied|requires elevation|UnauthorizedAccess/i.test(out)) hints.push('Access denied: Ruvo is not running as administrator. Use a method that does not need admin rights, or tell the user what needs an admin.');
   return hints.length ? `\n\nHint: ${hints.join(' ')}` : '';
 }
 
@@ -539,7 +539,7 @@ async function isBinary(file) {
   }
 }
 
-// Agent Studio's own secrets: saved sign-ins ("Take control" cookies), the login password hash,
+// Ruvo's own secrets: saved sign-ins ("Take control" cookies), the login password hash,
 // sessions and the first password. No agent tool may read, list, search or change them (a web page
 // could otherwise talk an agent into reading them).
 const APP_DATA = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'data');
@@ -713,7 +713,7 @@ export const previewOf = (text, max) => { const t = String(text ?? ''); return t
 const PLACEHOLDER = /\[(?:\s*(?:my|your|the|insert|enter|add|customer)\s+)?(?:full\s+)?(?:name|first name|last name|account(?:\s*(?:number|no\.?|#))?|address|phone(?:\s*number)?|email(?:\s*address)?|date|signature|order(?:\s*(?:number|no\.?|#))?|company|amount|title|city|zip(?:\s*code)?|member(?:ship)?\s*(?:id|number))\s*\]|<\s*(?:your|my|insert)\s+[a-z ]{2,30}>|\bX{3,}\b(?=[^a-z]|$)/gi;
 export const placeholdersIn = (text) => [...new Set(String(text || '').match(PLACEHOLDER) || [])];
 
-// Windows programs and scripts: downloading one asks first (download_file); nothing in Agent Studio runs them.
+// Windows programs and scripts: downloading one asks first (download_file); nothing in Ruvo runs them.
 export const EXEC_FILE = /\.(exe|msi|msix|msixbundle|appx|appxbundle|bat|cmd|ps1|psm1|psd1|vbs|vbe|js|jse|wsf|wsh|hta|jar|scr|com|cpl|msc|pif|dll|sys|reg|lnk|url|scf|inf|iso|img|vhd|vhdx)$/;
 
 // Every tool's arguments are normalized first (argaliases.js): web_search {q} searched "undefined" (2026-11-19).
@@ -743,7 +743,7 @@ function createToolList(agent, { byArea = false } = {}) {
     if (/^[A-Za-z]:$/.test(p)) p += path.sep;
     if (p === '~' || p.startsWith('~/') || p.startsWith('~\\')) p = path.join(os.homedir(), p.slice(1));
     const abs = path.resolve(agent.workspace, p);
-    if (isSecretPath(abs)) throw new Error('That is Agent Studio\'s private sign-in data; agents can\'t read or change it.');
+    if (isSecretPath(abs)) throw new Error('That is Ruvo\'s private sign-in data; agents can\'t read or change it.');
     return abs;
   };
   const inWorkspace = (abs) => {
@@ -755,12 +755,12 @@ function createToolList(agent, { byArea = false } = {}) {
   const outsideNote = (abs) => (inWorkspace(abs) ? '' : `
 
 Note: this file is OUTSIDE your workspace folder (${agent.workspace}). Files for the task belong in the workspace unless the user asked for this location; if this was a mistake, write it again inside the workspace.`);
-  // What the user said in this chat (not Agent Studio's own notes): form answers must come from here
+  // What the user said in this chat (not Ruvo's own notes): form answers must come from here
   // or from the user's profile file. Whole words, so "No" isn't found in "know".
   const saidByUser = (s) => {
     const t = String(s ?? '').trim().toLowerCase();
     if (!t) return false;
-    const said = (agent.messages || []).filter((m) => m.role === 'user' && typeof m.content === 'string' && !m.content.startsWith('[Agent Studio')).map((m) => m.content.toLowerCase()).join('\n');
+    const said = (agent.messages || []).filter((m) => m.role === 'user' && typeof m.content === 'string' && !m.content.startsWith('[Ruvo')).map((m) => m.content.toLowerCase()).join('\n');
     return new RegExp(`(^|[^a-z0-9])${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^a-z0-9])`).test(said);
   };
   // After fill_form, the agent doesn't answer that form's questions itself (it typed YES/NO into a
@@ -788,17 +788,17 @@ Note: this file is OUTSIDE your workspace folder (${agent.workspace}). Files for
     if (!added.length) return '';
     return `Not written: ${path.basename(abs)} holds the user's own answers, and ${added.length === 1 ? 'this value was' : 'these values were'} never said by the user: ${added.slice(0, 5).map((v) => `"${v.slice(0, 80)}"`).join(', ')}. Don't add answers for the user (no made-up links, experience or personal details). List the questions they need to answer, or skip forms that need them, as the task says.`;
   };
-  // Agent Studio's own data folder (settings, cloud permissions, records) always asks, even with auto-approve on: an
+  // Ruvo's own data folder (settings, cloud permissions, records) always asks, even with auto-approve on: an
   // agent could otherwise turn cloud models on in settings.json (2026-11-17). The cloud permission file is refused
   // outright in write_file/edit_file (consentFileRefusal): only the owner's Settings screen grants it.
   const inAppData = (abs) => { const rel = path.relative(APP_DATA, abs); return rel !== '' && !rel.startsWith('..') && !path.isAbsolute(rel); };
   const writeApproval = ({ path: p }) => {
     const abs = resolve(p);
-    if (inAppData(abs)) return { reason: `Change Agent Studio's own data file ${path.basename(abs)} (settings, permissions or records)`, critical: true };
+    if (inAppData(abs)) return { reason: `Change Ruvo's own data file ${path.basename(abs)} (settings, permissions or records)`, critical: true };
     return inWorkspace(abs) ? null : `Write to a file outside the workspace: ${abs}`;
   };
   const consentFileRefusal = (abs) => (/[\\/]cloud-consent\.json$/i.test(abs) ? 'Cloud permissions are changed only by the user, in Settings → Cloud models. Agents cannot grant or change them.'
-    // Agent Studio's MCP config: adding a server runs a program, so only the owner's Settings screen writes it (mcp.js).
+    // Ruvo's MCP config: adding a server runs a program, so only the owner's Settings screen writes it (mcp.js).
     : inAppData(abs) && /^mcp\.json$/i.test(path.basename(abs)) ? 'MCP servers are added and allowed only by the user, in Settings → MCP. Agents cannot change them.' : '');
 
   // Each file as it was before this agent first wrote it (null: the agent created it). fill_form counts
@@ -864,10 +864,10 @@ Note: this file is OUTSIDE your workspace folder (${agent.workspace}). Files for
       siteFailures.delete(host);
       return result;
     } catch (err) {
-      // Agent Studio's own browser closing isn't the site's failure: browse-hard-4 counted it against
+      // Ruvo's own browser closing isn't the site's failure: browse-hard-4 counted it against
       // target.com, and one slow page later Target was on a cooldown (2026-10-31).
       if (BROWSER_GONE.test(err.message)) {
-        err.message = `The browser closed while opening ${host} (Agent Studio's side, not the site). Try the same step again.`;
+        err.message = `The browser closed while opening ${host} (Ruvo's side, not the site). Try the same step again.`;
         throw err;
       }
       const template = /nearly empty/.test(err.message) && searchAddress(new URL(fullUrl(url)).hostname);

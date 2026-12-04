@@ -89,7 +89,7 @@ export function readOnlyPython(code) {
   if(/\b(?:pathlib|Path\s*\()/.test(code_)&&/\.(?:rename|replace)\s*\(/.test(code_))return false;
   if(net&&/\b(?:data|json|files)\s*=/.test(code_))return false;
   if(net&&PY_FILES.test(code_))return false;
-  // Local addresses only through Agent Studio's own tools, not from a script.
+  // Local addresses only through Ruvo's own tools, not from a script.
   if(net&&/(?:localhost|127\.|\b10\.\d|192\.168\.|169\.254\.|\[::1\])/i.test(src))return false;
   return true;
 }

@@ -1,4 +1,4 @@
-# Sets up read-only CPU temperature for Agent Studio (and Claude) without giving them admin rights.
+# Sets up read-only CPU temperature for Ruvo (and Claude) without giving them admin rights.
 # Run ONCE, yourself, in an administrator PowerShell:
 #   powershell -NoProfile -ExecutionPolicy Bypass -File "C:\Users\you\dev\agent-studio\scripts\cpu-temp\install-cpu-temp.ps1"
 # To remove everything it set up:
@@ -6,7 +6,7 @@
 #
 # What it does:
 #  1. Creates C:\ProgramData\AgentStudioCpuTemp, which only SYSTEM and Administrators can change
-#     (your normal account, Agent Studio and Claude can only read it).
+#     (your normal account, Ruvo and Claude can only read it).
 #  2. Copies cpu-temp-writer.ps1 and the LibreHardwareMonitor library into it. The task runs these
 #     copies, so nothing a normal account can edit ever runs as admin.
 #  3. Registers the scheduled task "AgentStudio CPU temperature": runs the writer as SYSTEM at

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Claude Code-style terminal interface for Agent Studio's Coder role.
-// Talks only to the running localhost Agent Studio WebSocket API (zero server changes), defaults
+// Claude Code-style terminal interface for Ruvo's Coder role.
+// Talks only to the running localhost Ruvo WebSocket API (zero server changes), defaults
 // to local models for privacy unless --model cloud:... is chosen, and supports both interactive
 // REPL (/help, /model, /auto, /think, /selfcheck, /plan, /diff, /clear, /stop, /exit) and -p one-shot runs.
 import { execFileSync } from 'node:child_process';
@@ -109,7 +109,7 @@ export function formatBanner({ version = '', model = '', workspace = '', branch 
   const modeStr = autoApprove ? c.yellow('auto-approve ON') : c.green('interactive approvals');
   const reviewStr = selfCheck ? 'self-check on' : 'fast (--no-selfcheck)';
   const width = 72;
-  const top = `╭─ ${c.magenta('◆')} ${c.bold('Agent Studio Coder')}${version ? ` ${c.dim(`v${version}`)}` : ''} ${c.gray('─'.repeat(Math.max(4, width - 27 - (version ? version.length + 2 : 0))))}╮`;
+  const top = `╭─ ${c.magenta('◆')} ${c.bold('Ruvo Coder')}${version ? ` ${c.dim(`v${version}`)}` : ''} ${c.gray('─'.repeat(Math.max(4, width - 27 - (version ? version.length + 2 : 0))))}╮`;
   const row = (txt) => {
     const pad = Math.max(0, width - 4 - stripAnsi(txt).length);
     return `${c.gray('│')} ${txt}${' '.repeat(pad)} ${c.gray('│')}`;
@@ -198,7 +198,7 @@ async function resolvePassword(rlAsk) {
     const line = fs.readFileSync(pwFile, 'utf8').split('\n')[1]?.trim();
     if (line) return line;
   }
-  return (await rlAsk('Agent Studio password: ', { hidden: true })).trim();
+  return (await rlAsk('Ruvo password: ', { hidden: true })).trim();
 }
 
 export function helpText() {
@@ -214,7 +214,7 @@ export function helpText() {
     '  --think <auto|on|off>  Reasoning mode (default: auto)',
     '  --no-selfcheck         Skip post-turn self-check for faster local iterations',
     '  --show-thinking        Stream reasoning tokens to terminal',
-    '  --keep                 Keep agent chat saved in Agent Studio after exit',
+    '  --keep                 Keep agent chat saved in Ruvo after exit',
     '  --resume <agentId>     Attach to an existing Coder agent',
     '  --best-of <1-3>        Run N parallel isolated worktree attempts on -p and merge winner',
     '  --timeout <min>        One-shot timeout in minutes (default: 20)',
@@ -466,7 +466,7 @@ export async function runCli(argv = process.argv.slice(2)) {
     body: JSON.stringify({ password }),
   }).catch(() => null);
   if (!login?.ok) {
-    console.error(c.red(`Could not connect/authenticate to Agent Studio at ${base}. Is it running?`));
+    console.error(c.red(`Could not connect/authenticate to Ruvo at ${base}. Is it running?`));
     rl?.close();
     return 2;
   }

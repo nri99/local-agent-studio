@@ -1,6 +1,6 @@
 // Finances (owner, 2026-11-21): the owner's bank transactions, imported from statement files or linked through Plaid,
 // seen ONLY by models on this PC. Plaid is the official way: the owner signs in to the bank on Plaid's own page (Plaid
-// Link), Agent Studio never sees the bank password. Plaid keys and each bank's access token are kept DPAPI-encrypted
+// Link), Ruvo never sees the bank password. Plaid keys and each bank's access token are kept DPAPI-encrypted
 // (keystore.js) and nothing goes to Plaid until the owner ticks permission in Settings → Finances. Agents can't change
 // any of it: data/finance.json and the keys are Settings-only.
 import fs from 'node:fs';
@@ -62,7 +62,7 @@ async function plaid(route, body, { fetchImpl = fetch } = {}) {
 }
 
 export async function linkToken(opts) {
-  const r = await plaid('/link/token/create', { client_name: 'Agent Studio', user: { client_user_id: 'owner' }, products: ['transactions'], country_codes: ['US'], language: 'en' }, opts);
+  const r = await plaid('/link/token/create', { client_name: 'Ruvo', user: { client_user_id: 'owner' }, products: ['transactions'], country_codes: ['US'], language: 'en' }, opts);
   return r.link_token;
 }
 

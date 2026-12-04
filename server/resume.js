@@ -1,4 +1,4 @@
-// Which interrupted tasks pick up again when Agent Studio starts (index.js, after a crash, restart or reboot).
+// Which interrupted tasks pick up again when Ruvo starts (index.js, after a crash, restart or reboot).
 // Not runs whose runner script lost its connection, since nobody reads or grades their result:
 // - lesson runs (scripts/eval/run.mjs): a resumed one shared the GPU with the next release check (2026-10-23)
 // - scripts/ask.mjs runs ("Claude: …", "practice: …"): a model test stopped by restarting the server came

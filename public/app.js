@@ -96,7 +96,7 @@ const STATUS_LABEL = {
 };
 
 const EXAMPLES = [
-  { role: 'general', name: 'Set me up', task: 'Use the get-started playbook to get to know me and set Agent Studio up for my life.' },
+  { role: 'general', name: 'Set me up', task: 'Use the get-started playbook to get to know me and set Ruvo up for my life.' },
   { role: 'general', name: "What's coming up", task: 'What bills, renewals and important dates do I have coming up in the next 30 days?' },
   { role: 'general', name: 'Daily briefing', task: 'Set up a daily briefing for me every weekday at 7am that follows the daily-briefing playbook.' },
   { role: 'general', name: 'Where my money went', task: 'Import the bank statements in my Downloads folder, then tell me where my money went last month and which subscriptions I pay for.' },
@@ -164,11 +164,11 @@ function reconnectNow() {
 }
 window.addEventListener('online', reconnectNow);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) reconnectNow(); });
-// While the connection is down (Agent Studio restarting), a click used to vanish silently (2026-11-20: a Stop pressed
+// While the connection is down (Ruvo restarting), a click used to vanish silently (2026-11-20: a Stop pressed
 // during a restart never arrived). Now the page says so; the click can be repeated once it reconnects.
 const send = (msg) => {
   if (ws?.readyState === 1) { ws.send(JSON.stringify(msg)); return true; }
-  toast('Not connected to Agent Studio right now (it may be restarting). Try again in a few seconds.', 'error');
+  toast('Not connected to Ruvo right now (it may be restarting). Try again in a few seconds.', 'error');
   return false;
 };
 
@@ -181,11 +181,11 @@ function handle(msg) {
   switch (msg.type) {
     case 'init':
       for (const box of document.querySelectorAll('[data-option]')) box.checked = !!msg.options?.[box.dataset.option];
-      // Agent Studio was updated since this page loaded: reload to get the new page (a draft in the
+      // Ruvo was updated since this page loaded: reload to get the new page (a draft in the
       // message box is kept by asking first).
       if (state.uiVersion && msg.uiVersion && msg.uiVersion !== state.uiVersion) {
         if (!$('#input').value.trim()) { location.reload(); return; }
-        toast('Agent Studio was updated. Reload this page to get the new version.', 'error');
+        toast('Ruvo was updated. Reload this page to get the new version.', 'error');
       }
       state.uiVersion = msg.uiVersion;
       setTypingKey(msg.typingKey);
@@ -389,11 +389,11 @@ function handle(msg) {
       }
       break;
     case 'ui_updated':
-      // Agent Studio's page was updated: reload now, unless that would lose a draft or the user is
+      // Ruvo's page was updated: reload now, unless that would lose a draft or the user is
       // in control of a browser (then say so).
       if (msg.uiVersion && msg.uiVersion !== state.uiVersion) {
         if (!$('#input').value.trim() && !controlling) location.reload();
-        else toast('Agent Studio was updated. Reload this page when you\'re done to get the new version.');
+        else toast('Ruvo was updated. Reload this page when you\'re done to get the new version.');
       }
       break;
     case 'browser_picker':
@@ -416,7 +416,7 @@ function handle(msg) {
       openPlaidLink(msg.token);
       break;
     // Sign in with ChatGPT: the sign-in page opened in the PC's browser (the link is a fallback for this PC only:
-    // its answer goes to 127.0.0.1 on the PC running Agent Studio).
+    // its answer goes to 127.0.0.1 on the PC running Ruvo).
     case 'chatgpt_signin_started':
       chatgptSigninStarted(msg.url);
       break;
@@ -801,7 +801,7 @@ function eventEl(ev) {
         <div class="q-reply"><input class="q-input" placeholder="Type your answer…"><button class="btn primary small" data-answer-send>Answer</button></div>`}
     </div>`;
   } else if (ev.type === 'error') {
-    // A failed task: try again, or switch to another model and try again (recorded for whoever improves Agent Studio).
+    // A failed task: try again, or switch to another model and try again (recorded for whoever improves Ruvo).
     const a = state.agents.get(state.selected);
     const others = state.models.filter((m) => m.tools && m.ready !== false && m.name !== a?.model);
     el.innerHTML = `<div class="error-card">
@@ -1036,10 +1036,10 @@ function appendTerminal(ev, text) {
 
 // ---- notifications --------------------------------------------------------------
 
-// The tab title shows how many agents are waiting for approval, e.g. "(2) Agent Studio".
+// The tab title shows how many agents are waiting for approval, e.g. "(2) Ruvo".
 function updateTitle() {
   const waiting = [...state.agents.values()].filter((a) => a.status === 'waiting').length;
-  document.title = waiting ? `(${waiting}) Agent Studio` : 'Agent Studio';
+  document.title = waiting ? `(${waiting}) Ruvo` : 'Ruvo';
 }
 
 // Desktop notification when an agent needs approval, finishes or fails while the tab is hidden.
@@ -1060,8 +1060,8 @@ const swReady = 'serviceWorker' in navigator && isSecureContext
   : Promise.resolve(null);
 navigator.serviceWorker?.addEventListener('message', (e) => { if (e.data?.openAgent) openAgent(e.data.openAgent); });
 // Web Push (server/push.js): with notifications allowed, this device subscribes with its browser's
-// push service, so reminders, questions and finished tasks arrive even when Agent Studio is closed.
-// The subscription is re-sent on every connect (and remade if Agent Studio's key changed).
+// push service, so reminders, questions and finished tasks arrive even when Ruvo is closed.
+// The subscription is re-sent on every connect (and remade if Ruvo's key changed).
 let pushKey = null;
 const b64ToBytes = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (s.length % 4)) % 4)), (c) => c.charCodeAt(0));
 const sameKey = (buf, key) => { const a = new Uint8Array(buf || []); const b = b64ToBytes(key); return a.length === b.length && a.every((x, i) => x === b[i]); };
@@ -1386,7 +1386,7 @@ function renderCloud(msg) {
   renderCloudCost(msg);
   $('#cloud-note').textContent = msg.enabled
     ? 'On: cloud models are listed. A provider receives your data only after you allow it below, and only in tasks that use one of its models.'
-    : 'Off: Agent Studio uses only the models on this PC, and nothing you do leaves it.';
+    : 'Off: Ruvo uses only the models on this PC, and nothing you do leaves it.';
   // One-click providers (Google AI Studio): only the address and the key variable's name; the key stays in Windows.
   $('#cloud-presets').innerHTML = msg.presets?.length ? `<div class="small muted">Add a provider in one click:</div><div class="preset-grid">${msg.presets.map((p) => `<button class="btn ghost small cloud-preset" type="button" data-preset="${esc(p.id)}">+ ${esc(p.name)}</button>`).join('')}</div><div class="set-inline" id="preset-account" hidden><input id="preset-account-id" type="text" spellcheck="false" autocomplete="off" placeholder="Cloudflare account ID (Workers AI page of the dashboard)"><button id="preset-account-add" class="btn primary small" type="button">Add</button></div>` : '';
   // A preset whose address needs the owner's account ID (Cloudflare) asks for it first.
@@ -1464,7 +1464,7 @@ function renderChatGPT(g, cloudOn) {
     ? `${g.models?.length ? `Models: ${g.models.map((m) => m.name).join(', ')}.` : 'No models listed yet (Refresh models).'}${cloudOn ? '' : ' Turn on "Allow cloud models" above to use them.'}${g.consent?.granted ? '' : ' Tick the permission above to use them.'}`
     : '';
 }
-// At the PC, the sign-in opens in the PC's browser and returns there by itself. From another device (Agent Studio's
+// At the PC, the sign-in opens in the PC's browser and returns there by itself. From another device (Ruvo's
 // own website), it opens in this browser, which can't reach the PC's 127.0.0.1 at the end: the owner pastes that
 // address. The window is opened right on the click (later, browsers block it as a popup) and pointed at the sign-in.
 const atThePc = () => ['localhost', '127.0.0.1', '[::1]', '::1'].includes(location.hostname);
@@ -1489,7 +1489,7 @@ $('#chatgpt-finish').addEventListener('click', () => {
 });
 $('#chatgpt-models').addEventListener('click', () => send({ type: 'chatgpt_models' }));
 $('#chatgpt-signout').addEventListener('click', () => {
-  if (!window.confirm('Sign out of ChatGPT and revoke Agent Studio\'s access?\n\nAgent Studio stops using your ChatGPT plan right away, revokes its sign-in at OpenAI and deletes the saved tokens. Agents using a ChatGPT model will need another model.')) return;
+  if (!window.confirm('Sign out of ChatGPT and revoke Ruvo\'s access?\n\nRuvo stops using your ChatGPT plan right away, revokes its sign-in at OpenAI and deletes the saved tokens. Agents using a ChatGPT model will need another model.')) return;
   send({ type: 'chatgpt_signout' });
 });
 $('#chatgpt-consent').addEventListener('change', (e) => {
@@ -1544,7 +1544,7 @@ function renderMcp(msg) {
   }
 }
 $('#mcp-serve-enabled').addEventListener('change', (e) => {
-  if (e.target.checked && !window.confirm('Let other AI apps on this PC use the ticked Agent Studio tools?\n\nWhat those tools return goes to the app that called them, and from a cloud app (like Claude) to its provider. Only public lookups can be offered: never your email, files, memory, browser or commands.')) { e.target.checked = false; return; }
+  if (e.target.checked && !window.confirm('Let other AI apps on this PC use the ticked Ruvo tools?\n\nWhat those tools return goes to the app that called them, and from a cloud app (like Claude) to its provider. Only public lookups can be offered: never your email, files, memory, browser or commands.')) { e.target.checked = false; return; }
   send({ type: 'mcp_serve', enabled: e.target.checked });
 });
 $('#mcp-save').addEventListener('click', () => send({ type: 'mcp_server', id: $('#mcp-id').value.trim(), name: $('#mcp-name').value.trim(), command: $('#mcp-command').value.trim(), args: $('#mcp-args').value, env: $('#mcp-env').value }));
@@ -1681,7 +1681,7 @@ function renderEmail(status) {
     rm.type = 'button';
     rm.className = 'btn ghost small danger';
     rm.textContent = 'Remove';
-    rm.title = `Disconnect ${a.address} from Agent Studio (also remove its app password in that account to cut access)`;
+    rm.title = `Disconnect ${a.address} from Ruvo (also remove its app password in that account to cut access)`;
     rm.addEventListener('click', () => {
       if (rm.dataset.armed) { send({ type: 'email_disconnect', address: a.address }); return; }
       rm.dataset.armed = '1'; rm.textContent = 'Remove?';
@@ -1756,7 +1756,7 @@ $('#settings-close').addEventListener('click', () => $('#settings-dialog').close
 document.querySelectorAll('[data-maint]').forEach((b) => b.addEventListener('click', () => send({ type: 'maintenance', action: b.dataset.maint })));
 $('#maint-use-version').addEventListener('click', () => {
   const version = $('#maint-version').value.trim();
-  if (version && confirm(`Switch Agent Studio to ${version}? It restarts, and running tasks pick up after.`)) send({ type: 'maintenance', action: 'use_version', version });
+  if (version && confirm(`Switch Ruvo to ${version}? It restarts, and running tasks pick up after.`)) send({ type: 'maintenance', action: 'use_version', version });
 });
 // Theme: saved per device (light unless changed); applied at once and before the page draws next time.
 function applyTheme(t) {
@@ -1945,7 +1945,7 @@ $('#browser-signout').addEventListener('click', (e) => {
 let controlling = false;
 let controlTarget = null;
 const browserInput = (input) => send({ type: 'browser_input', id: controlling && controlTarget ? controlTarget : state.selected, input });
-// Typed text is encrypted here with Agent Studio's public key (sent at sign-in, made new at every
+// Typed text is encrypted here with Ruvo's public key (sent at sign-in, made new at every
 // start), so Cloudflare and the VPS on the way to this PC only see ciphertext. RSA-OAEP takes up to
 // 190 bytes per block, so longer text goes in several blocks.
 let typingKey = null;
@@ -1954,7 +1954,7 @@ async function setTypingKey(jwk) {
   if (!jwk || !globalThis.crypto?.subtle) return;
   typingKey = await crypto.subtle.importKey('jwk', { kty: jwk.kty, n: jwk.n, e: jwk.e }, { name: 'RSA-OAEP', hash: 'SHA-256' }, false, ['encrypt']).catch(() => null);
 }
-// Encrypts text for Agent Studio only (see above); null when this page couldn't set up encryption.
+// Encrypts text for Ruvo only (see above); null when this page couldn't set up encryption.
 async function encryptForServer(text) {
   if (!typingKey) { toast('This page could not set up encryption. Reload and try again.', 'error'); return null; }
   const blocks = [];
@@ -1972,7 +1972,7 @@ async function typeSecretly(text) {
 }
 // Pop out (the user, 2026-10-19: "pop out the browser from any agent to make my view bigger and more
 // interactive when I press take control, and it goes back to normal when I press done"): the agent's
-// browser fills the whole Agent Studio window, in control; Done puts it back. A separate pop-up
+// browser fills the whole Ruvo window, in control; Done puts it back. A separate pop-up
 // window did nothing in the user's browser, so it is this same window: it works in any browser, an
 // installed app window and on a phone (F11 makes it full screen).
 let expanded = false;

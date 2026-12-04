@@ -1,4 +1,4 @@
-// After an upload, Agent Studio reports what each upload box holds and warns about a file in the
+// After an upload, Ruvo reports what each upload box holds and warns about a file in the
 // wrong box. Run: node scripts/upload-check-test.mjs  (a local test page; no website is visited)
 import fs from 'node:fs';
 import os from 'node:os';

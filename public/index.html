@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Agent Studio</title>
+  <title>Ruvo</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%236d5efc'/><path d='M9 22l7-13 7 13M12 17h8' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
   <link rel="manifest" href="/manifest.webmanifest">
   <meta name="theme-color" content="#0f1115">
@@ -17,7 +17,7 @@
     <aside id="sidebar">
       <div class="brand">
         <span class="logo">A</span>
-        <span>Agent Studio</span>
+        <span>Ruvo</span>
         <span id="conn" class="conn" title="Server connection"></span>
       </div>
       <button id="new-agent-btn" class="btn primary block">+ New agent</button>
@@ -159,7 +159,7 @@
           <button id="browser-signout" class="btn ghost small" type="button" title="Delete every site sign-in saved in this agent's browser (bank, email, shopping). The next page opens signed out.">Sign out</button>
         </div>
         <div id="control-bar" class="control-bar" hidden>
-          <div class="control-hint muted small">Use the page below like a normal browser: click a field and type, scroll, press Enter or Tab (on a phone, tap the page to bring up the keyboard). Everything you type is encrypted on this device and only Agent Studio on your PC can read it; the agent can't see the page until you press Done. Your sign-ins stay in this agent's browser only.</div>
+          <div class="control-hint muted small">Use the page below like a normal browser: click a field and type, scroll, press Enter or Tab (on a phone, tap the page to bring up the keyboard). Everything you type is encrypted on this device and only Ruvo on your PC can read it; the agent can't see the page until you press Done. Your sign-ins stay in this agent's browser only.</div>
           <div class="control-row">
             <input id="control-url" type="url" placeholder="Open address (e.g. usaa.com)…" autocomplete="off" autocapitalize="off" spellcheck="false">
             <button class="btn small" id="control-go" type="button">Open</button>
@@ -276,7 +276,7 @@
       </div>
       <div>
         <div class="label-text">Self-improvement</div>
-        <small class="muted">Agents learn from tasks that went wrong (a thumbs-down, errors, answers the checks sent back): for each, a lesson or playbook is written, then tested by re-running the task as a practice run (sandboxed: no email, records, memory, schedules, sign-ins or commands). It's kept only if the new answer is better. Agent Studio's code is never changed.</small>
+        <small class="muted">Agents learn from tasks that went wrong (a thumbs-down, errors, answers the checks sent back): for each, a lesson or playbook is written, then tested by re-running the task as a practice run (sandboxed: no email, records, memory, schedules, sign-ins or commands). It's kept only if the new answer is better. Ruvo's code is never changed.</small>
         <div class="memory-bar">
           <label class="toggle small"><input type="checkbox" id="improver-enabled"><span>Every night at 3 AM</span></label>
           <button type="button" id="improve-now" class="btn ghost small">Improve now</button>
@@ -334,7 +334,7 @@
       <div class="set-body">
 
         <section class="set-card" id="health-card">
-          <div class="set-card-head"><span class="set-ico ico-green"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><div><h3>Health</h3><p>Is Agent Studio getting better or worse, and what went wrong lately</p></div></div>
+          <div class="set-card-head"><span class="set-ico ico-green"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><div><h3>Health</h3><p>Is Ruvo getting better or worse, and what went wrong lately</p></div></div>
           <div id="health-box" class="small muted">Loading…</div>
           <div class="set-actions"><button id="health-refresh" class="btn ghost small" type="button">Refresh</button><button id="whatsnew-open" class="btn ghost small" type="button">What's new</button></div>
         </section>
@@ -346,7 +346,7 @@
             <div class="set-inline"><label class="btn ghost small" for="finance-file">Import a statement (CSV, OFX, QFX)</label><input id="finance-file" type="file" accept=".csv,.ofx,.qfx" hidden></div>
             <details class="set-details" id="finance-plaid">
               <summary>Link a bank with Plaid</summary>
-              <p class="small muted">You sign in to your bank on Plaid's own page; Agent Studio never sees your bank password. Get a client ID and secret at <a href="https://dashboard.plaid.com/developers/keys" target="_blank" rel="noopener">dashboard.plaid.com</a> (Sandbox works right away with Plaid's test bank; Production needs Plaid's approval). Keys and bank links are stored encrypted on this PC.</p>
+              <p class="small muted">You sign in to your bank on Plaid's own page; Ruvo never sees your bank password. Get a client ID and secret at <a href="https://dashboard.plaid.com/developers/keys" target="_blank" rel="noopener">dashboard.plaid.com</a> (Sandbox works right away with Plaid's test bank; Production needs Plaid's approval). Keys and bank links are stored encrypted on this PC.</p>
               <div class="set-form">
                 <select id="plaid-env"><option value="sandbox">Sandbox (test bank)</option><option value="production">Production (real banks)</option></select>
                 <input id="plaid-client" type="password" autocomplete="off" spellcheck="false" placeholder="Plaid client ID">
@@ -363,14 +363,14 @@
           <div class="set-card-head"><span class="set-ico ico-violet"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span><div><h3>Account</h3><p>Email, notifications and sign-in</p></div></div>
           <div class="set-actions">
             <button id="email-btn" class="btn ghost" type="button">Email…</button>
-            <button id="push-btn" class="btn ghost" type="button" title="Notifications on this device for reminders, questions and finished tasks, also when Agent Studio isn't open">Notifications</button>
+            <button id="push-btn" class="btn ghost" type="button" title="Notifications on this device for reminders, questions and finished tasks, also when Ruvo isn't open">Notifications</button>
             <button id="password-btn" class="btn ghost" type="button">Change password…</button>
             <button id="signout-btn" class="btn ghost danger" type="button">Sign out</button>
           </div>
         </section>
 
         <section class="set-card">
-          <div class="set-card-head"><span class="set-ico ico-blue"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><div><h3>Appearance</h3><p>How Agent Studio looks on this device</p></div></div>
+          <div class="set-card-head"><span class="set-ico ico-blue"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></span><div><h3>Appearance</h3><p>How Ruvo looks on this device</p></div></div>
           <label class="set-field"><span>Theme</span>
             <select id="theme-select">
               <option value="light">Light</option>
@@ -407,17 +407,17 @@
         <section class="set-card">
           <div class="set-card-head"><span class="set-ico ico-amber"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><div><h3>Memory folder</h3><p>Where your notes and playbooks are kept</p></div></div>
           <div class="set-inline">
-            <input id="memory-dir-input" type="text" spellcheck="false" placeholder="C:\Users\you\My Drive\Agent Studio Memory" aria-label="Memory folder">
+            <input id="memory-dir-input" type="text" spellcheck="false" placeholder="C:\Users\you\My Drive\Ruvo Memory" aria-label="Memory folder">
             <button id="memory-dir-save" class="btn ghost small" type="button" title="Notes are copied to the new folder; the old folder is left as it was">Use this folder</button>
           </div>
         </section>
 
         <section class="set-card">
-          <div class="set-card-head"><span class="set-ico ico-sky"><svg viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 0 1-.5-9 6 6 0 0 1 11.5 1.5A3.75 3.75 0 0 1 17.5 18z"/></svg></span><div><h3>Cloud models</h3><p id="cloud-note">Off: Agent Studio uses only the models on this PC, and nothing you do leaves it.</p></div></div>
+          <div class="set-card-head"><span class="set-ico ico-sky"><svg viewBox="0 0 24 24"><path d="M7 18a4.5 4.5 0 0 1-.5-9 6 6 0 0 1 11.5 1.5A3.75 3.75 0 0 1 17.5 18z"/></svg></span><div><h3>Cloud models</h3><p id="cloud-note">Off: Ruvo uses only the models on this PC, and nothing you do leaves it.</p></div></div>
           <label class="set-switch" title="Lists cloud models next to the local ones. Each provider still needs your permission below before it receives anything."><span>Allow cloud models<small>Each provider still needs your permission before it receives anything</small></span><input type="checkbox" id="cloud-enabled"></label>
           <div class="set-chatgpt" id="chatgpt-box">
             <div class="set-chatgpt-head"><strong>ChatGPT plan</strong><span class="small muted" id="chatgpt-state">Not signed in</span></div>
-            <p class="small muted">Use your ChatGPT Plus or Pro plan for Agent Studio's models, without an API key. You can revoke it at any time here, or in ChatGPT → Settings → Security and login.</p>
+            <p class="small muted">Use your ChatGPT Plus or Pro plan for Ruvo's models, without an API key. You can revoke it at any time here, or in ChatGPT → Settings → Security and login.</p>
             <div class="set-actions">
               <button id="chatgpt-signin" class="btn primary small" type="button">Continue with ChatGPT</button>
               <button id="chatgpt-models" class="btn ghost small" type="button" hidden>Refresh models</button>
@@ -426,7 +426,7 @@
             </div>
             <div class="set-form" id="chatgpt-paste-row" hidden>
               <div><a id="chatgpt-link" class="btn primary small" href="#" target="_blank" rel="noopener">1. Open the ChatGPT sign-in page</a></div>
-              <p class="small muted">2. Sign in and approve Agent Studio. Your browser then shows a page that can't load, starting with <span class="mono">http://127.0.0.1</span>: that's expected. 3. Copy that page's whole address and paste it here.</p>
+              <p class="small muted">2. Sign in and approve Ruvo. Your browser then shows a page that can't load, starting with <span class="mono">http://127.0.0.1</span>: that's expected. 3. Copy that page's whole address and paste it here.</p>
               <div class="set-inline"><input id="chatgpt-paste" type="text" spellcheck="false" placeholder="http://127.0.0.1:1455/auth/callback?code=..."><button id="chatgpt-finish" class="btn primary small" type="button">Finish sign-in</button></div>
             </div>
             <label class="set-switch" id="chatgpt-consent-row" hidden title="Without this, nothing is sent to OpenAI, even while signed in."><span>Allow ChatGPT to receive my data<small>Only in tasks that use a ChatGPT model; untick to stop it at once</small></span><input type="checkbox" id="chatgpt-consent"></label>
@@ -440,7 +440,7 @@
             <div class="set-form">
               <div class="set-grid2"><input id="cloud-id" type="text" placeholder="id, e.g. openrouter" spellcheck="false"><input id="cloud-name" type="text" placeholder="Name, e.g. OpenRouter"></div>
               <input id="cloud-url" type="text" placeholder="https://openrouter.ai/api/v1" spellcheck="false">
-              <input id="cloud-key" type="password" autocomplete="off" placeholder="Paste the API key (stored encrypted on this PC)" spellcheck="false" title="Saved encrypted for your Windows account on this PC. Agent Studio never shows it again and agents can't read it.">
+              <input id="cloud-key" type="password" autocomplete="off" placeholder="Paste the API key (stored encrypted on this PC)" spellcheck="false" title="Saved encrypted for your Windows account on this PC. Ruvo never shows it again and agents can't read it.">
               <input id="cloud-key-env" type="text" placeholder="Or a key variable name (optional), e.g. OPENROUTER_API_KEY" spellcheck="false" title="Instead of pasting: the NAME of a Windows environment variable that holds the key.">
               <input id="cloud-models" type="text" placeholder="Models, comma-separated, e.g. anthropic/claude-sonnet-5.5" spellcheck="false">
               <div><button id="cloud-save" class="btn primary small" type="button">Save provider</button></div>
@@ -454,8 +454,8 @@
         </section>
 
         <section class="set-card">
-          <div class="set-card-head"><span class="set-ico ico-pink"><svg viewBox="0 0 24 24"><path d="M9 7V3M15 7V3M7 7h10v4a5 5 0 0 1-10 0zM12 16v5"/></svg></span><div><h3>MCP</h3><p>Connect Agent Studio with other AI apps. Both directions are off until you turn them on.</p></div></div>
-          <label class="set-switch" title="Other AI apps on this PC (e.g. Claude Code) can call the public lookup tools you tick below. What a tool returns goes to that app, and from a cloud app to its provider."><span>Let other AI apps use Agent Studio tools<small>Only the public lookup tools you tick below</small></span><input type="checkbox" id="mcp-serve-enabled"></label>
+          <div class="set-card-head"><span class="set-ico ico-pink"><svg viewBox="0 0 24 24"><path d="M9 7V3M15 7V3M7 7h10v4a5 5 0 0 1-10 0zM12 16v5"/></svg></span><div><h3>MCP</h3><p>Connect Ruvo with other AI apps. Both directions are off until you turn them on.</p></div></div>
+          <label class="set-switch" title="Other AI apps on this PC (e.g. Claude Code) can call the public lookup tools you tick below. What a tool returns goes to that app, and from a cloud app to its provider."><span>Let other AI apps use Ruvo tools<small>Only the public lookup tools you tick below</small></span><input type="checkbox" id="mcp-serve-enabled"></label>
           <div class="set-chips" id="mcp-serve-tools"></div>
           <p class="small mono set-code" id="mcp-connect"></p>
           <h4 class="set-sub">MCP servers for agents</h4>
@@ -476,17 +476,17 @@
         <section class="set-card">
           <div class="set-card-head"><span class="set-ico ico-teal"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"/></svg></span><div><h3>Maintenance</h3><p>Automatic upkeep while the PC is idle</p></div></div>
           <label class="set-switch" title="When an application's required questions are all answered by your saved answers (no sign-in, no CAPTCHA), agents send it and record it as submitted, without asking each time. Anything uncertain is left for you."><span>Auto apply to jobs<small>Only when your saved answers cover every required question</small></span><input type="checkbox" data-option="autoApply"></label>
-          <label class="set-switch" title="When the PC is idle (no game, no task for 10 minutes), new Agent Studio code is tested and released only if nothing got worse."><span>Autopilot updates<small>Tests new code when idle; releases only if nothing got worse</small></span><input type="checkbox" data-option="autopilot"></label>
-          <label class="set-switch" title="When the PC is idle and nothing needs testing (at most every 3 hours), Agent Studio practices on a few everyday tasks and records what it got wrong, so it can be fixed."><span>Practice tasks<small>Practices everyday tasks when idle and records mistakes</small></span><input type="checkbox" data-option="practice"></label>
+          <label class="set-switch" title="When the PC is idle (no game, no task for 10 minutes), new Ruvo code is tested and released only if nothing got worse."><span>Autopilot updates<small>Tests new code when idle; releases only if nothing got worse</small></span><input type="checkbox" data-option="autopilot"></label>
+          <label class="set-switch" title="When the PC is idle and nothing needs testing (at most every 3 hours), Ruvo practices on a few everyday tasks and records what it got wrong, so it can be fixed."><span>Practice tasks<small>Practices everyday tasks when idle and records mistakes</small></span><input type="checkbox" data-option="practice"></label>
           <div class="set-actions">
             <button class="btn ghost small" type="button" data-maint="model_scout" title="Look up better local AI models that fit this PC (downloads nothing)">Check for better models</button>
-            <button class="btn ghost small" type="button" data-maint="backup" title="Copy Agent Studio's data (never sign-ins or financial records) to your backup folder">Back up now</button>
+            <button class="btn ghost small" type="button" data-maint="backup" title="Copy Ruvo's data (never sign-ins or financial records) to your backup folder">Back up now</button>
             <button class="btn ghost small" type="button" data-maint="setup_engine" title="Download or repair the llama.cpp engine">Set up engine</button>
           </div>
           <div class="set-inline">
             <button class="btn ghost small" type="button" data-maint="versions" title="Installed versions; switch to one below">Versions</button>
             <input id="maint-version" type="text" spellcheck="false" placeholder="v0.27.0 or dev" aria-label="Version">
-            <button id="maint-use-version" class="btn ghost small" type="button" title="Switch to this version (Agent Studio restarts)">Switch</button>
+            <button id="maint-use-version" class="btn ghost small" type="button" title="Switch to this version (Ruvo restarts)">Switch</button>
           </div>
           <pre id="maint-output" class="muted small" hidden></pre>
         </section>
@@ -499,7 +499,7 @@
     <form id="email-form" method="dialog">
       <h2>Email</h2>
       <p id="email-state" class="muted"></p>
-      <small class="muted">Agents can search and read your mail, save attachments (bills, statements), write drafts for you, and send mail only after you approve each message. For Gmail, use an <b>app password</b>, not your Google password: Google Account → Security → 2-Step Verification → App passwords (<a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener noreferrer">open</a>). It's encrypted on this device before it leaves, and stored only on your PC in the Agent Studio folder (data/email.json), where agents can't read it. Remove the app password in your Google Account to cut access at any time.</small>
+      <small class="muted">Agents can search and read your mail, save attachments (bills, statements), write drafts for you, and send mail only after you approve each message. For Gmail, use an <b>app password</b>, not your Google password: Google Account → Security → 2-Step Verification → App passwords (<a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener noreferrer">open</a>). It's encrypted on this device before it leaves, and stored only on your PC in the Ruvo folder (data/email.json), where agents can't read it. Remove the app password in your Google Account to cut access at any time.</small>
       <label class="toggle small" title="Checks new mail every 5 minutes, read-only (nothing is marked read or changed). Bills, renewals and appointments go to Records; urgent mail is sent to you as a notification. The model reading the mail has no tools, so an email can't make it do anything."><input type="checkbox" id="email-watch"><span>Also check new mail on its own every 5 minutes (off: only when you ask an agent)</span></label>
       <div id="email-watch-status" class="muted small"></div>
       <ul id="email-watch-list" class="playbook-list lesson-list"></ul>

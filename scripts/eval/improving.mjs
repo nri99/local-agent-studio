@@ -1,4 +1,4 @@
-// Whether the running Agent Studio is in an improvement round (its init message's `improving`), for run.mjs to wait
+// Whether the running Ruvo is in an improvement round (its init message's `improving`), for run.mjs to wait
 // on: a round holds the model engine (2026-11-17). Resolves false when the server can't be asked.
 import WebSocket from 'ws';
 export function improvingNow(base, cookie, port = 4777) {

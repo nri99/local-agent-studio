@@ -235,7 +235,7 @@ check('the snapshot keeps its data for the next comparison', /<!-- snapshot \{.*
     check('autopilot: its own lesson agents running don\'t count as the user being busy', calls.includes('scripts/eval/autopilot.mjs'));
   }
   // Either sign is enough: a practice name, or a workspace under eval or practice (planted bugs went
-  // unnoticed, mutate.mjs 2026-11-01). Practice runs on its own, detached from Agent Studio.
+  // unnoticed, mutate.mjs 2026-11-01). Practice runs on its own, detached from Ruvo.
   for (const [why, agent] of [['named "practice: …"', { name: 'practice: groceries', status: 'running', workspace: 'C:/x/workspaces/agent-9' }], ['working under workspaces/practice', { name: 'Groceries', status: 'running', workspace: 'C:/x/workspaces/practice/p1' }]]) {
     const calls = [];
     let clock = 1e12;

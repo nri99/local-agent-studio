@@ -1,4 +1,4 @@
-// Gaming mode: while a game runs, Agent Studio gets out of the way of the graphics card.
+// Gaming mode: while a game runs, Ruvo gets out of the way of the graphics card.
 //   - The model unloads as soon as it's idle (1 minute instead of the user's setting; never mid-task:
 //     llamacpp.js only unloads an idle engine). The user's saved setting is never changed.
 //   - Google Drive for desktop is closed, and started again 2 minutes after the last game exits (its

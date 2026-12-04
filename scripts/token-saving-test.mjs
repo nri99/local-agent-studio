@@ -48,7 +48,7 @@ check('a provider that rejects the key is asked once more without it, and the st
 // (2) Old tool results shrink to their facts.
 const page = (i) => `Hotels in Sacramento, CA, result ${i}\nCOUNTS: OFFERS=40\n${Array.from({ length: 120 }, (_, k) => k % 10 === 0 ? `${k}. Hotel ${k}: $${100 + k} total, 8.${k % 10} rating, https://www.booking.com/hotel/${k}` : `filler words about amenities and the neighbourhood ${k} lorem ipsum dolor sit amet`).join('\n')}`;
 const short = shortenToolResult(page(1));
-check('a long result keeps its start, its fact lines (prices, links) and says it was shortened', short.length < page(1).length / 2 && /COUNTS: OFFERS=40/.test(short) && /Hotel 110: \$210 total.*booking\.com\/hotel\/110/.test(short) && !/filler words about amenities and the neighbourhood 115/.test(short) && /Shortened by Agent Studio/.test(short), `${short.length} of ${page(1).length}`);
+check('a long result keeps its start, its fact lines (prices, links) and says it was shortened', short.length < page(1).length / 2 && /COUNTS: OFFERS=40/.test(short) && /Hotel 110: \$210 total.*booking\.com\/hotel\/110/.test(short) && !/filler words about amenities and the neighbourhood 115/.test(short) && /Shortened by Ruvo/.test(short), `${short.length} of ${page(1).length}`);
 check('a short result is left as it is', shortenToolResult('Flights: $487') === 'Flights: $487');
 const hub = { broadcast() {}, save() {}, push() {}, agents: new Map() };
 const ag = new Agent(hub, { name: 'Token test', model: 'x', workspace: fs.mkdtempSync(path.join(tmp, 'ws-')) });

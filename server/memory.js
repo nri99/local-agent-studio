@@ -87,7 +87,7 @@ export function migrateOldMemory() {
 // Moves memory to another folder (Settings): notes are copied, the old folder is left as it was.
 export function setMemoryDir(dir) {
   const target = path.resolve(String(dir || '').trim());
-  if (!path.isAbsolute(String(dir || '').trim())) throw new Error('Give a full folder path, e.g. C:\\Users\\you\\My Drive\\Agent Studio Memory');
+  if (!path.isAbsolute(String(dir || '').trim())) throw new Error('Give a full folder path, e.g. C:\\Users\\you\\My Drive\\Ruvo Memory');
   fs.mkdirSync(target, { recursive: true });
   const from = memoryDir();
   const old = listNotes();

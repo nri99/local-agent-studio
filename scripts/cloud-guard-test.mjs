@@ -1,4 +1,4 @@
-// Agents can't grant themselves cloud permission (2026-11-17): writes into Agent Studio's data folder always ask, even
+// Agents can't grant themselves cloud permission (2026-11-17): writes into Ruvo's data folder always ask, even
 // with auto-approve on, and the cloud permission file is refused by write_file and edit_file. Nothing real is written.
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -10,7 +10,7 @@ const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'cloud-guard-'));
 try {
   const tools = createTools({ workspace: tmp, messages: [], browser: { page: null }, currentRequest: () => '', recordFileChange: () => {} });
   const settingsApproval = tools.write_file.approval({ path: path.join(DATA, 'settings.json') });
-  check('writing Agent Studio settings always asks (critical)', settingsApproval?.critical === true, JSON.stringify(settingsApproval));
+  check('writing Ruvo settings always asks (critical)', settingsApproval?.critical === true, JSON.stringify(settingsApproval));
   check('editing them asks too', tools.edit_file.approval({ path: path.join(DATA, 'settings.json') })?.critical === true);
   check('a workspace file needs no approval', tools.write_file.approval({ path: path.join(tmp, 'notes.txt') }) === null);
   let err = '';

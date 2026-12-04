@@ -1,4 +1,4 @@
-# Agent Studio architecture
+# Ruvo architecture
 
 A map for people and AI coding agents. Read this first, then open only the files you need. Each `server/*.js`
 file starts with a comment saying what it does and why; this page is the index. `scripts/architecture-test.mjs`

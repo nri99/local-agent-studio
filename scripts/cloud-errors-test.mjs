@@ -32,7 +32,7 @@ check('kind: Google 429 "exceeded your current quota" is quota, not busy', c.clo
 check('kind: ChatGPT\'s plan usage limit is quota', c.cloudErrorKind(0, 'ChatGPT: The ChatGPT user has reached their Subscription Sharing usage limit. Ask the user to try again after their usage limit resets or use an API key instead') === 'quota');
 check('kind: usage_limit_reached and plan-limit phrasing are quota, not busy',
   c.cloudErrorKind(429, '{"error":{"code":"usage_limit_reached","message":"The usage limit has been reached"}}') === 'quota'
-  && c.cloudErrorKind(429, 'Your ChatGPT plan limit for Agent Studio is reached') === 'quota');
+  && c.cloudErrorKind(429, 'Your ChatGPT plan limit for Ruvo is reached') === 'quota');
 // A bare "Not Found" was a wrong base URL (https://openrouter.ai/api/v1/responses), not a dropped model (2026-11-20).
 check('kind: a bare 404 "Not Found" is a wrong address; one that names the model or its endpoints is gone', c.cloudErrorKind(404, '{"error":{"message":"Not Found","code":404}}') === 'address' && c.cloudErrorKind(404, '{"error":{"message":"No endpoints found for x/y."}}') === 'gone');
 check('kind: Cloudflare 520 in front of OpenRouter is busy (retried)', c.cloudErrorKind(520, 'error code: 520') === 'busy');

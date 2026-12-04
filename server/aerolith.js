@@ -1,5 +1,5 @@
 // Aerolith Agent as an optional page-reading engine (2026-11-17, phase 1 of using the user's standalone Aerolith
-// browser for agentic browsing). Aerolith stays its own project: Agent Studio only calls its local HTTP API when it is
+// browser for agentic browsing). Aerolith stays its own project: Ruvo only calls its local HTTP API when it is
 // running and the user turned it on (settings browserEngine: "aerolith"). Any failure falls back to the built-in
 // browser. The access token comes from AEROLITH_AGENT_TOKEN and is only ever sent to Aerolith on 127.0.0.1.
 

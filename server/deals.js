@@ -381,7 +381,7 @@ export function flightHeader({ from, to, depart, ret, n = 1, now = new Date() })
 export const RETURN_TIMES = 'The times above are the outbound flights; Google Flights shows the return flights after one is picked on the link above. Give the outbound times with the link, and say the return is chosen there (don\'t ask the user to pick first).';
 // For a request that goes on to the booking page ("go to the booking page for it", "the last step"): the
 // table is where to start, not the answer.
-export const BOOKING_STEP = 'The user asked you to go on to the booking page, so this table is not the answer yet. Open the link above with browser_open, click the cheapest outbound flight, then the cheapest return flight, then the booking option (picking flights books nothing), until the page shows where to book. Agent Studio asks the user before anything that books or pays. Don\'t offer to open it: do it.';
+export const BOOKING_STEP = 'The user asked you to go on to the booking page, so this table is not the answer yet. Open the link above with browser_open, click the cheapest outbound flight, then the cheapest return flight, then the booking option (picking flights books nothing), until the page shows where to book. Ruvo asks the user before anything that books or pays. Don\'t offer to open it: do it.';
 export const wantsBookingStep = (request) => /\b(go|get|take it|continue|proceed)\b[^.?!\n]{0,30}\b(booking|checkout|check-out|reservation) (page|step|screen)\b|\b(last|final) step\b|\bup to (the )?(booking|purchase|payment)\b/i.test(String(request || ''));
 
 // Web search (Startpage, through the agent's browser) for what Booking.com's list doesn't show: the

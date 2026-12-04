@@ -1,5 +1,5 @@
 // The review queue: lessons agents proposed and playbook changes the improver queued. Nothing in it is
-// used until approved. Usage (with Agent Studio running):
+// used until approved. Usage (with Ruvo running):
 //   node scripts/review.mjs                          list everything waiting
 //   node scripts/review.mjs approve lesson <id> ["corrected text"]
 //   node scripts/review.mjs reject lesson <id>
@@ -34,4 +34,4 @@ ws.on('message', (raw) => {
   }
   if (m.type === 'review_done') { console.log(m.error ? `Error: ${m.error}` : `${m.decision === 'approve' ? 'Approved' : 'Rejected'} ${m.kind} ${m.id}`); process.exit(m.error ? 1 : 0); }
 });
-setTimeout(() => { console.log('No reply from Agent Studio.'); process.exit(1); }, 15000);
+setTimeout(() => { console.log('No reply from Ruvo.'); process.exit(1); }, 15000);

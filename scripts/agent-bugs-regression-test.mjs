@@ -1,4 +1,4 @@
-// Regression tests for the 6 Agent Studio bugs & edge cases found in trace auditing (2026-12-02):
+// Regression tests for the 6 Ruvo bugs & edge cases found in trace auditing (2026-12-02):
 // 1. stripToolStatusComments strips raw HTML markers without breaking withToolStatus
 // 2. deepResearch cache pre-check rejects off-topic cached pages & strips focused-read banners
 // 3. environment.js parses true 64-bit GPU VRAM and discovers configured local modelDirs
