@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Expert Use</title>
+<style>
+  :root { --bg: #f7f7f5; --fg: #1d1d1b; --muted: #6b6b66; --card: #fff; --line: #e3e3de; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #151514; --fg: #ecece8; --muted: #9a9a93; --card: #1f1f1d; --line: #33332f; } }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.45 system-ui, sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; padding: 20px 16px 40px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  h2 { font-size: 16px; margin: 22px 0 4px; }
+  p.sub { color: var(--muted); margin: 0 0 12px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 12px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .stat b { display: block; font-size: 20px; font-variant-numeric: tabular-nums; }
+  .stat span { color: var(--muted); font-size: 12px; }
+  .wrap { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px; overflow-x: auto; }
+  canvas { display: block; image-rendering: pixelated; width: 100%; min-width: 512px; }
+  .legend { color: var(--muted); font-size: 12px; margin-top: 8px; }
+  .empty { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Expert use</h1>
+  <p class="sub">Which of the big model&#39;s experts your tasks use. Rows are layers, columns are experts; brighter means used more (each row scaled to its own busiest expert).</p>
+
+  <h2>While writing (live)</h2>
+  <p class="sub">Updated every 2 seconds while the model writes. Covers the expert layers on the CPU (47 of 48).</p>
+  <div id="liveOff" class="empty">No data yet: it appears the next time the big model writes.</div>
+  <div id="live">
+    <div class="stats">
+      <div class="stat"><b id="gen">-</b><span>tokens written</span></div>
+      <div class="stat"><b id="overlap">-</b><span>experts reused on the next token</span></div>
+      <div class="stat"><b id="conc">-</b><span>picks going to the busiest 25% of experts</span></div>
+      <div class="stat"><b id="unused">-</b><span>layer-expert slots never used</span></div>
+    </div>
+    <div class="wrap"><canvas id="heat"></canvas><div class="legend" id="legend"></div></div>
+  </div>
+
+  <h2>While reading prompts (after each task)</h2>
+  <p class="sub">Counted when Agent Studio is idle, over the prompts the big model read for its reviews; stops at once when a task needs the model.</p>
+  <div id="readOff" class="empty">No data yet: it appears after the big model's next review, once Agent Studio has been idle for a while.</div>
+  <div id="read">
+    <div class="stats">
+      <div class="stat"><b id="rprompts">-</b><span>review prompts counted</span></div>
+      <div class="stat"><b id="rconc">-</b><span>picks going to the busiest 25% of experts</span></div>
+      <div class="stat"><b id="runused">-</b><span>layer-expert slots never used</span></div>
+      <div class="stat"><b id="rwhen">-</b><span>last updated</span></div>
+    </div>
+    <div class="wrap"><canvas id="rheat"></canvas><div class="legend" id="rlegend"></div></div>
+  </div>
+</main>
+<script src="/experts.js" defer></script>
+</body>
+</html>

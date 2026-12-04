@@ -1,0 +1,37 @@
+// A leftover browser holding the Agent profile is ended, and nothing else ever is.
+// Run: node scripts/browser-profile-test.mjs  (nothing is actually stopped: a stand-in runs instead)
+import path from 'node:path';
+import { endProfileProcesses, newPageOn, PROFILE_IN_USE, PROFILE_ROOT } from '../server/browser.js';
+
+let failed = 0;
+const check = (name, ok) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}`); if (!ok) failed++; };
+let attempted = 0;
+const never = async () => { attempted++; return { stdout: '1' }; };
+
+// The error of 2026-10-22: Brave kept the profile after the idle browser was closed.
+check('"Opening in existing browser session" is recognized', PROFILE_IN_USE.test('browserType.launchPersistentContext: Opening in existing browser session. This usually means that the profile is already in use by another instance of Chromium.'));
+check('an unrelated launch error is not', !PROFILE_IN_USE.test('Executable doesn\'t exist at C:\\brave.exe'));
+check('the user\'s own Brave profile is never touched', await endProfileProcesses('C:/Users/you/AppData/Local/BraveSoftware/Brave-Browser/User Data', never) === 0);
+check('a folder that only starts like the profile root is never touched', await endProfileProcesses(`${PROFILE_ROOT}-keep-123`, never) === 0);
+check('the profile root itself is never touched', await endProfileProcesses(PROFILE_ROOT, never) === 0);
+check('...and no stop command was even tried for any of them', attempted === 0);
+let seen = null;
+await endProfileProcesses(path.join(PROFILE_ROOT, 'brave'), async (cmd, args, opts) => { seen = { cmd, args, dir: opts.env.AS_PROFILE_DIR }; return { stdout: '1' }; });
+check('the Agent profile is: only browsers whose command line has that folder', !!seen && seen.dir === path.join(PROFILE_ROOT, 'brave') && (process.platform !== 'win32' || /Contains\(\$d\)/.test(seen.args.join(' ')) && /brave\|chrome/.test(seen.args.join(' '))));
+
+// A task that starts as the idle profile browser closes gets a fresh one (stand-in browsers, the real
+// error of browse-hard-4); any other error still fails.
+{
+  const closing = { newPage: async () => { throw new Error('browserContext.newPage: Target page, context or browser has been closed'); } };
+  const fresh = { newPage: async () => 'page' };
+  let asked = 0;
+  const got = await newPageOn(async () => (asked++ ? fresh : closing));
+  check('profile: a closing browser is asked for again, and the fresh one used', got.ctx === fresh && got.page === 'page' && asked === 2);
+  const other = await newPageOn(async () => ({ newPage: async () => { throw new Error('net::ERR_FAILED'); } })).then(() => 'opened', (e) => e.message);
+  check('profile: another error is not retried', other === 'net::ERR_FAILED');
+  let once = 0;
+  const open = await newPageOn(async () => { once++; return fresh; });
+  check('profile: a working browser is asked for once', open.page === 'page' && once === 1);
+}
+console.log(failed ? `\n${failed} check(s) failed` : '\nall checks passed');
+process.exit(failed ? 1 : 0);

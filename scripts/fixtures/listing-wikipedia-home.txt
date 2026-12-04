@@ -1,0 +1,49 @@
+URL: https://www.wikipedia.org/
+Title: Wikipedia
+Position: scrolled 0% (page is 1 screens tall)
+
+Interactive elements (use the [number] as ref):
+[1] a "English 7,254,000+ articles"
+[2] a "日本語 1,523,000+ 記事"
+[3] a "Deutsch 3.159.000+ Artikel"
+[4] a "Français 2 785 000+ articles"
+[5] a "Русский 2 123 000+ статей"
+[6] a "Español 2.144.000+ artículos"
+[7] a "Italiano 1.991.000+ voci"
+[8] a "中文 1,561,000+ 条目 / 條目"
+[9] a "Português 1.185.000+ artigos"
+[10] a "Polski 1 711 000+ haseł"
+[11] input[search] "search"
+[12] select "Afrikaans Shqip العربية Asturianu Azərbaycanca Български 閩南語" selected="English"
+[13] button "Search"
+[14] button "Read Wikipedia in your language"
+[15] button "minimize"
+[16] a "Donate now"
+[17] a "I already donated"
+[18] a "Donate now" (offscreen)
+[19] a "donor privacy policy" (offscreen)
+[20] a "Wikimedia Foundation" (offscreen)
+[21] button "COLLAPSE" (offscreen)
+[22] a "Donate now" (offscreen)
+[23] a "You can support our work with a donation."
+[24] a "Download Wikipedia for Android or iOS"
+[25] a "Google Play Store" (offscreen)
+[26] a "Apple App Store" (offscreen)
+[27] a "Commons Free media collection"
+[28] a "Wikivoyage Free travel guide"
+[29] a "Wiktionary Free dictionary"
+[30] a "Wikibooks Free textbooks"
+[31] a "Wikidata Free knowledge base"
+[32] a "Wikiversity Free learning resources"
+[33] a "Wikiquote Free quote compendium" (offscreen)
+[34] a "MediaWiki Free & open wiki software" (offscreen)
+[35] a "Wikisource Free content library" (offscreen)
+[36] a "Wikispecies Free species directory" (offscreen)
+[37] a "Wikifunctions Free function library" (offscreen)
+[38] a "Meta-Wiki Community coordination & documentation" (offscreen)
+[39] a "Creative Commons Attribution-ShareAlike License" (offscreen)
+[40] a "Terms of Use" (offscreen)
+[41] a "Privacy Policy" (offscreen)
+
+Main text (beginning; use fetch_url to read the whole page):
+Wikipedia The Free Encyclopedia English 7,254,000+ articles 日本語 1,523,000+ 記事 Deutsch 3.159.000+ Artikel Français 2 785 000+ articles Русский 2 123 000+ статей Español 2.144.000+ artículos Italiano 1.991.000+ voci 中文 1,561,000+ 条目 / 條目 Português 1.185.000+ artigos Polski 1 711 000+ haseł Search Wikipedia EN Afrikaans Shqip العربية Asturianu Azərbaycanca Български 閩南語 / Bân-lâm-gú বাংলা Беларуская Català Čeština Cymraeg Dansk Deutsch Eesti Ελληνικά English Español Esperanto Euskara فارسی Français Galego 한국어 Hausa Հայերեն हिन्दी Hrvatski Bahasa Indonesia Italiano עברית ქართული Ladin Latina Latviešu Lietuvių Magyar Македонски Malagasy मराठी مصرى Bahasa Melayu Bahaso Minangkabau မြန်မာဘာသာ Nederlands 日本語 Norsk (bokmål) Norsk (nynorsk) Нохчийн Oʻzbekcha / Ўзбекча Polski Português Қазақша / Qazaqşa / قازاقشا Română Simple English Sinugboanong Binisaya Slovenčina Slovenščina Српски / Srpski Srpskohrvatski / Српскохрватски Suomi Svenska Kiswahili தமிழ் Татарча / Tatarça తెలుగు ภาษาไทย Тоҷикӣ تۆرکجه Türkçe Українська اردو Tiếng Việt Winaray 中文 Русский 粵語 Search Read Wikipedia in your language Donate now | I already donated The internet is changing. An important update for readers in the United States. You deserve an explanation, so please don't skip this 1-minute read. This year, Wikipedia has had fewer visitors and fewer new supporters, so your visit today means a lot. We hope that Wikipedia's given you at least $2.75 of knowledge recently. If everyone who found Wikipedia useful gave

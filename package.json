@@ -1,0 +1,44 @@
+{
+  "name": "agent-studio",
+  "version": "0.28.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "agent-studio-coder": "./scripts/coder-cli.mjs",
+    "asc": "./scripts/coder-cli.mjs"
+  },
+  "description": "Private AI agents that run on your own PC (llama.cpp): code, browser, files and errands, with safety gates and regression-gated self-improvement.",
+  "scripts": {
+    "start": "node server/index.js",
+    "coder": "node scripts/coder-cli.mjs",
+    "setup": "npx playwright install chromium && node scripts/setup-engine.mjs",
+    "setup-engine": "node scripts/setup-engine.mjs",
+    "eval": "node scripts/eval/run.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.12.0",
+    "@mozilla/readability": "^0.6.0",
+    "diff": "^9.0.0",
+    "docx": "^9.8.1",
+    "dompurify": "^3.4.16",
+    "exceljs": "^4.4.0",
+    "express": "^5.2.1",
+    "imapflow": "^2.3.0",
+    "impit": "^0.14.9",
+    "linkedom": "^0.18.15",
+    "mailparser": "^3.9.37",
+    "mammoth": "^1.13.0",
+    "marked": "^18.1.0",
+    "nodemailer": "^10.0.16",
+    "patchright": "^1.64.3",
+    "playwright": "^1.63.0",
+    "undici": "^8.11.2",
+    "unpdf": "^1.8.1",
+    "web-push": "^3.6.7",
+    "ws": "^8.22.0"
+  },
+  "devDependencies": {
+    "eslint": "^9.39.5",
+    "globals": "^15.15.0"
+  }
+}

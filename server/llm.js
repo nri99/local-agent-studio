@@ -1,0 +1,341 @@
+// Engine-neutral model access. "llamacpp" runs GGUF files (Ollama's library + ./models) through
+// llama-server; "ollama" talks to Ollama directly. If llama.cpp can't run a model, we fall back.
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { biggerThanRam, chatStreamLlama, findServerBinary, listLlamaModels, llamaServer } from './llamacpp.js';
+import { chatStream as chatStreamOllama, listModels as listOllamaModels, modelInfo, OLLAMA_URL } from './ollama.js';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const SETTINGS_FILE = process.env.AGENT_STUDIO_SETTINGS_FILE || path.join(ROOT, 'data', 'settings.json');
+const OLLAMA_DEFAULT_CTX = 16384;
+
+function sleep(ms, signal) {
+  return new Promise((resolve) => {
+    const t = setTimeout(resolve, ms);
+    signal?.addEventListener('abort', () => { clearTimeout(t); resolve(); }, { once: true });
+  });
+}
+
+function loadSettings() {
+  try { return JSON.parse(fs.readFileSync(SETTINGS_FILE, 'utf8')); } catch { return {}; }
+}
+
+export const settings = {
+  engine: findServerBinary() ? 'llamacpp' : 'ollama',
+  ...loadSettings(),
+};
+
+// The model that writes the final review of an agent's work, when it differs from the agent's own model
+// ("reviewModel" in data/settings.json). Big brain, fast hands (2026-11-12): the 9B searches, browses and
+// reads pages at ~600 tok/s; Qwen3.8-Flash-Next (125B, reads ~60-140 tok/s) only reads the compact review
+// packet and judges the reasoning. Doing whole tasks it took 25-40 minutes.
+// Engine failures worth one more try before any output streamed: a dropped connection, or llama.cpp's "Compute
+// error" (2026-11-16: it ended a 25-minute coding benchmark task after 104 s, before the agent's first step).
+export const transientEngineError = (err) => /fetch failed|ECONNRESET|socket|other side closed|compute error/i.test(`${err?.message || ''} ${err?.cause?.message || ''}`);
+
+// A cloud model (cloud:<provider>/<model>, e.g. ChatGPT's GPT-6.2) is far stronger than any local reviewer, so it
+// gets no local expert plan, review or correction: it checks its own work instead (the owner, 2026-11-20: "Qwen
+// shouldn't review models work that is smarter than it"; a GPT-6.2-Sol travel answer sat waiting on the local
+// reviewer). The model-free answer checks still run.
+// "Best available" (auto:best) runs on cloud models too, so it gets no local reviewer either.
+export const isCloudModel = (model) => /^(cloud|auto):/.test(String(model || ''));
+
+// "Best available" (2026-11-20, the owner: "make it superior to everything available"): a travel agent died on four
+// cloud models in a row (plan limit, quota, overload, a dropped model) and the owner switched by hand five times. With
+// this model the agent uses, at every step, the strongest model the owner has allowed (cloud on, that provider's
+// permission, its key), and when one fails it moves to the next, saying so, ending on the local model. Never a default:
+// the owner picks it per agent. A model that failed sits out for a while (quota, key, gone: an hour; busy: 10 min).
+export const AUTO_MODEL = 'auto:best';
+const autoCooldown = new Map();
+const autoSticky = new Map(); // cacheKey -> active healthy model for that task
+const WORKHORSE = /gpt-6\.1-terra|(?<!lite[-_])flash(?!-lite)|gpt-oss-120b|glm-5/i;
+const WEAK = /lite|nano|haiku|(?<![a-z])mini\b|gemma|preview|omni|decision|transcribe|tts|image|banana|computer|customtools|:free|free\b/i;
+
+export function clearAutoSticky(key) {
+  if (key) autoSticky.delete(key);
+  else autoSticky.clear();
+}
+export function clearAutoCooldown() { autoCooldown.clear(); }
+
+// Reorders strong cloud models so fast workhorse models come before expensive flagships within each provider,
+// keeping provider tiers (ChatGPT > other strong > WEAK) intact.
+export function autoWorkhorseOrder(order) {
+  const rank = (n, i) => {
+    const base = /^cloud:chatgpt\//.test(n) ? 2000 : !WEAK.test(n) ? 1000 : 0;
+    const wh = !WEAK.test(n) && WORKHORSE.test(n) ? 100 : 0;
+    return base + wh - i * 0.001;
+  };
+  return order.map((n, i) => ({ n, r: rank(n, i) })).sort((a, b) => b.r - a.r).map((x) => x.n);
+}
+
+// The order to try: ChatGPT models first (the owner's plan, no per-token cost; its catalog lists the best first), then
+// other cloud models by generation (gemini-4 before 3.8), small and special-purpose ones last; models sitting out skipped.
+export function autoOrder(names, { now = Date.now(), cooldown = autoCooldown } = {}) {
+  const stripParams = (s) => String(s).replace(/^cloud:[^/]+\//, '').replace(/\b\d+(?:\.\d+)?\s*[x×]\s*\d+(?:\.\d+)?[bB]\b/g, '').replace(/(?<![a-z0-9])\d+(?:\.\d+)?[bB]\b/g, '').replace(/[-_]\d+(?:\.\d+)?[bB](?=$|[-_:/])/g, '');
+  const gen = (n) => Number((stripParams(n).match(/(\d+(?:\.\d+)?)/) || [0, 0])[1]);
+  const rank = (n, i) => (/^cloud:chatgpt\//.test(n) ? 10000 - i : gen(n) * 10 - (WEAK.test(n) ? 1000 : 0) - (/latest/i.test(n) ? 50 : 0));
+  return names.map((n, i) => ({ n, r: rank(n, i), i })).filter((x) => !(cooldown.get(x.n) > now)).sort((a, b) => b.r - a.r || a.i - b.i).map((x) => x.n);
+}
+export const autoFallbackLocals = (role, firstLocal, tiers = settings.tiers) => [...new Set([role && tiers?.[role], tiers?.everyday, firstLocal].filter((m) => m && !isCloudModel(m)))];
+
+async function chatAuto(args) {
+  const { cloudModels } = await import('./cloud.js');
+  const rankedCloud = autoOrder(cloudModels().filter((m) => m.ready).map((m) => m.name));
+  const cloud = args.preferWorkhorse && !args.escalate ? autoWorkhorseOrder(rankedCloud) : rankedCloud;
+  // Role-aware local fallback: try the role's tier (e.g. coder -> 35B) before everyday (9B) or any tool-capable local model.
+  const firstLocal = (await listModels().catch(() => [])).find((m) => m.tools && !isCloudModel(m.name))?.name;
+  const locals = autoFallbackLocals(args.role, firstLocal);
+  let order = [...cloud, ...locals];
+  const sticky = args.cacheKey && !args.escalate ? autoSticky.get(args.cacheKey) : null;
+  if (sticky && order.includes(sticky) && !(autoCooldown.get(sticky) > Date.now())) {
+    order = [sticky, ...order.filter((m) => m !== sticky)];
+  }
+  if (!order.length) throw new Error('Best available: no model can run (no allowed cloud model and no local model).');
+  const providerOf = (m) => m.match(/^cloud:([^/]+)\//)?.[1] || '';
+  const provFails = new Map();
+  let last = null;
+  for (const [i, model] of order.entries()) {
+    if (autoCooldown.get(model) > Date.now()) continue;
+    if (args.signal?.aborted) throw Object.assign(new Error('Stopped'), { name: 'AbortError' });
+    try {
+      const res = await chat({ ...args, model, retryWaits: args.retryWaits || [1500] });
+      if (args.cacheKey) {
+        if (autoSticky.size >= 200) autoSticky.delete(autoSticky.keys().next().value);
+        autoSticky.set(args.cacheKey, model);
+      }
+      return { ...res, model, stats: { ...(res.stats || {}), model } };
+    } catch (err) {
+      if (args.signal?.aborted || err?.name === 'AbortError') throw err;
+      last = err;
+      if (args.cacheKey && autoSticky.get(args.cacheKey) === model) autoSticky.delete(args.cacheKey);
+      if (/^cloud:/.test(model)) {
+        const until = Date.now() + (['quota', 'auth', 'gone', 'blocked'].includes(err.kind) ? 3600000 : 600000);
+        autoCooldown.set(model, until);
+        const prov = providerOf(model);
+        if (prov) provFails.set(prov, (provFails.get(prov) || 0) + 1);
+        const provDown = prov && (err.kind === 'auth' || err.kind === 'blocked' || (err.kind === 'quota' && prov === 'chatgpt')
+          || (['busy', 'quota'].includes(err.kind) && (provFails.get(prov) || 0) >= 2));
+        if (provDown) for (const m of order) if (providerOf(m) === prov) autoCooldown.set(m, until);
+      }
+      const next = order.slice(i + 1).find((m) => !(autoCooldown.get(m) > Date.now()));
+      if (next) args.onStatus?.(`${model.replace(/^cloud:[^/]+\//, '')} can't run right now (${String(err.message).split(/[.:]/)[0].slice(0, 80)}); switching to ${next.replace(/^cloud:[^/]+\//, '')}…`);
+    }
+  }
+  throw last;
+}
+export function reviewModelFor(model) {
+  if (isCloudModel(model)) return model;
+  const r = String(settings.reviewModel || '').trim();
+  return r && r !== model && !isCloudModel(r) ? r : model;
+}
+
+export function planModelFor(model, role = 'general') {
+  const local = !isCloudModel(model);
+  const t = settings.tiers || {};
+  const rolePlan = role === 'coder' ? String(t.coderPlan || '').trim() : '';
+  const explicit = rolePlan || String(settings.planModel || '').trim();
+  if (explicit && explicit !== model && !(local && isCloudModel(explicit))) return explicit;
+  return reviewModelFor(model);
+}
+
+// Model tiers (2026-11-14, the user: "model tiers that are the experts and that are used for certain things").
+// settings.tiers = { everyday: "<small fast model>", coder: "<model for the Coder role>", researcher: ..., ... }:
+// an agent on the everyday model gets its role's tier model; an agent the user put on a specific other model
+// (or a benchmark run with --model) keeps it. The review tier is settings.reviewModel, gaming is gamingModel.
+export function tierModelFor(model, role) {
+  const local = !isCloudModel(model);
+  const t = settings.tiers || {};
+  const pick = t.everyday && model === t.everyday ? String(t[role] || '').trim() : '';
+  return pick && !(local && isCloudModel(pick)) ? pick : model;
+}
+
+// Fast model for mechanical sub-tasks (compaction summaries, extraction): explicit fast tier,
+// else everyday model for local runs, else the role's active model. Never routes a local model to cloud.
+export function fastModelFor(model, role = 'general') {
+  const t = settings.tiers || {};
+  const local = !isCloudModel(model);
+  const pick = [String(t.fast || '').trim(), local ? String(t.everyday || '').trim() : '']
+    .find((c) => c && c !== model && (!local || !isCloudModel(c)));
+  if (pick) return pick;
+  const base = tierModelFor(model, role);
+  return local && isCloudModel(base) ? model : base;
+}
+
+// Saves only these keys into the settings file, read fresh (2026-11-20): writing the whole in-memory copy, loaded at
+// startup, overwrote what other code had saved since (cloud providers, API-key settings, prices, the monthly cap).
+function persist(...keys) {
+  const disk = loadSettings();
+  for (const k of keys) disk[k] = settings[k];
+  fs.mkdirSync(path.dirname(SETTINGS_FILE), { recursive: true });
+  fs.writeFileSync(SETTINGS_FILE, JSON.stringify(disk, null, 2));
+}
+
+export function setEngine(engine) {
+  if (!['llamacpp', 'ollama'].includes(engine)) throw new Error(`Unknown engine ${engine}`);
+  if (engine === 'llamacpp' && !findServerBinary()) throw new Error('llama.cpp is not installed. Run: npm run setup-engine');
+  settings.engine = engine;
+  persist('engine');
+  if (engine === 'ollama') llamaServer.stop();
+}
+
+export function engineStatus() {
+  return { engine: settings.engine, llamacppAvailable: !!findServerBinary(), slots: settings.slots || 1, server: llamaServer.status() };
+}
+
+// Models for the current engine: [{ name, size, tools, thinking, vision, contextLength, source }]
+// Cloud models (cloud.js) come after the local ones, and only while the owner has cloud turned on.
+export async function listModels({ refresh = false } = {}) {
+  const { cloudModels } = await import('./cloud.js');
+  const cloud = cloudModels();
+  // Best available: offered only while at least one cloud model can run (it never becomes a default).
+  if (cloud.some((m) => m.ready)) cloud.unshift({ name: AUTO_MODEL, size: 0, tools: true, thinking: false, vision: false, contextLength: 128000, source: 'auto', provider: 'Automatic', label: 'Best available', ready: true });
+  if (settings.engine === 'llamacpp') {
+    const models = await listLlamaModels({ refresh });
+    return [...models
+      .map(({ name, size, tools, thinking, vision, contextLength, source }) => ({ name, size, tools, thinking, vision, contextLength, source }))
+      .sort((a, b) => Number(b.tools) - Number(a.tools) || Number(b.source === 'file') - Number(a.source === 'file') || a.name.localeCompare(b.name)), ...cloud];
+  }
+  return [...(await listOllamaModels()), ...cloud];
+}
+
+export async function capabilities(name) {
+  const raw = String(name || '');
+  if (/^cloud:/i.test(raw)) {
+    const { cloudThinking, cloudVision } = await import('./cloud.js');
+    return { thinking: cloudThinking(raw), vision: cloudVision(raw), tools: true, cloud: true };
+  }
+  if (/^auto:/i.test(raw)) return { thinking: false, vision: false, tools: true, cloud: true };
+  if (settings.engine === 'llamacpp') {
+    const m = (await listLlamaModels()).find((x) => x.name === name);
+    // slow: a model bigger than RAM (Qwen3.8-Flash-Next) reads ~60 tok/s, so the agent skips its optional model calls.
+    if (m) return { thinking: m.thinking, vision: !!m.projector, tools: m.tools, slow: biggerThanRam(m) };
+  }
+  const info = await modelInfo(name);
+  return { thinking: info.capabilities.includes('thinking'), vision: info.capabilities.includes('vision'), tools: info.capabilities.includes('tools') };
+}
+
+// Recommended sampling for the Qwen family (Qwen model cards); a sane default for others.
+// settings.sampling "qwen-current" (2026-11-17): the Qwen3.5/3.6 cards' newer values, under test before becoming the
+// default. Thinking: general tasks temperature 1.0 + presence_penalty 1.5, precise coding (the coder tier) 0.6 + 0;
+// non-thinking presence_penalty 1.5. The values below date from the Qwen3 cards (initial commit, 2026-10-09).
+export function samplingFor(model, think, profile = settings.sampling, coderModel = settings.tiers?.coder) {
+  const qwen = /qwen/i.test(model);
+  if (profile === 'qwen-current' && qwen) {
+    if (think) return model === coderModel ? { temperature: 0.6, top_p: 0.95, top_k: 20, min_p: 0, presence_penalty: 0 } : { temperature: 1.0, top_p: 0.95, top_k: 20, min_p: 0, presence_penalty: 1.5 };
+    return { temperature: 0.7, top_p: 0.8, top_k: 20, min_p: 0, presence_penalty: 1.5 };
+  }
+  if (think) return { temperature: 0.6, top_p: 0.95, top_k: 20, min_p: 0 };
+  return qwen ? { temperature: 0.7, top_p: 0.8, top_k: 20, min_p: 0, presence_penalty: 0.5 } : { temperature: 0.6, top_p: 0.9 };
+}
+
+// How many agents can generate at the same time on llama.cpp. Each gets 1/N of the context.
+export function setSlots(n) {
+  settings.slots = Math.max(1, Math.min(2, Number(n) || 1));
+  persist('slots');
+  llamaServer.setSlots(settings.slots);
+}
+llamaServer.setSlots(settings.slots || 1);
+
+// Minutes without requests before the model is unloaded to free VRAM and RAM (0 = never).
+// On/off options set from Settings (any other name is refused): autoApply sends job applications the
+// user's saved answers fully cover; autopilot tests and releases new code when the PC is idle.
+export const OPTIONS = { autoApply: false, autopilot: true, practice: true };
+export function setOption(name, value) {
+  if (!(name in OPTIONS)) throw new Error(`Unknown option "${name}".`);
+  settings[name] = !!value;
+  persist(name);
+}
+export const optionValues = () => Object.fromEntries(Object.entries(OPTIONS).map(([k, d]) => [k, settings[k] ?? d]));
+
+export function setUnloadAfter(minutes) {
+  settings.unloadAfterMinutes = Math.max(0, Math.min(24 * 60, Number(minutes) || 0));
+  persist('unloadAfterMinutes');
+  llamaServer.setUnloadAfter(settings.unloadAfterMinutes);
+}
+llamaServer.setUnloadAfter(settings.unloadAfterMinutes ?? 30);
+
+// One streamed assistant turn. On llama.cpp it waits for a free slot (agents beyond the slot count
+// queue); `buildMessages(ctx)` is called once the real context size is known so history can be fit.
+// `requestedCtx` (from the agent's settings) caps the context; 0/undefined means use all of it.
+export async function chat({ model, vision, requestedCtx, buildMessages, tools, think, signal, onThinking, onContent, onStatus, thinkBudget, effort, cacheKey, retryWaits, timeoutMs }) {
+  if (signal?.aborted) throw Object.assign(new Error('Stopped'), { name: 'AbortError' });
+  if (model === AUTO_MODEL) return chatAuto(arguments[0]);
+  // A cloud model runs only with cloud on, the owner's permission for its provider and its key (cloud.js checks
+  // all three at this call and throws, sending nothing, when one is missing).
+  if (/^cloud:/i.test(String(model))) {
+    const { chatCloud } = await import('./cloud.js');
+    onStatus?.(null);
+    const opts = Array.isArray(retryWaits) || timeoutMs
+      ? { ...(Array.isArray(retryWaits) ? { waits: retryWaits } : {}), ...(timeoutMs ? { timeoutMs } : {}) }
+      : undefined;
+    const result = await chatCloud({ model, messages: buildMessages(requestedCtx || 128000), tools, signal, onThinking, onContent, onStatus, effort, cacheKey }, opts);
+    return { ...result, engine: 'cloud', ctx: requestedCtx || 128000 };
+  }
+  const sampling = samplingFor(model, think);
+  const m = settings.engine === 'llamacpp' ? (await listLlamaModels()).find((x) => x.name === model) : null;
+
+  if (m) {
+    let lease = null;
+    const st = llamaServer.status();
+    onStatus?.(st.model !== model ? `Loading ${model}…` : st.busy >= st.slots ? 'Waiting for a free GPU slot…' : null);
+    // Loading can fail transiently (VRAM still held by a process that is exiting, a port race), so
+    // retry with backoff before giving up. Falling back to Ollama only helps for models Ollama has:
+    // a GGUF from ./models made one agent fail with "model not found" instead of a clear error.
+    let lastErr = null;
+    for (const [attempt, wait] of [0, 5000, 15000].entries()) {
+      if (wait) {
+        onStatus?.(`llama.cpp failed to load ${model}; retrying (${attempt + 1}/3)…`);
+        await sleep(wait, signal);
+      }
+      if (signal?.aborted) throw Object.assign(new Error('Stopped'), { name: 'AbortError' });
+      try {
+        lease = await llamaServer.acquire(m, { vision, ollamaUrl: OLLAMA_URL });
+        break;
+      } catch (err) {
+        lastErr = err;
+      }
+    }
+    if (!lease) {
+      const inOllama = m.source === 'ollama' || (await listOllamaModels().catch(() => [])).some((x) => x.name === model);
+      if (!inOllama) throw new Error(`llama.cpp could not load ${model} after 3 attempts: ${lastErr.message.split('\n').slice(0, 3).join(' ')}`);
+      onStatus?.(`llama.cpp couldn't load ${model}; using Ollama. (${lastErr.message.split('\n')[0]})`);
+    }
+    if (lease) {
+      try {
+        onStatus?.(null);
+        if (signal?.aborted) throw Object.assign(new Error('Stopped'), { name: 'AbortError' });
+        const ctx = requestedCtx ? Math.min(requestedCtx, lease.ctx) : lease.ctx;
+        const messages = buildMessages(ctx);
+        // A dropped connection to llama-server ("fetch failed") before any output is transient:
+        // retry instead of failing the whole task. Once output has streamed, retrying would duplicate it.
+        for (let attempt = 1; ; attempt++) {
+          let streamed = false;
+          try {
+            const result = await chatStreamLlama({
+              messages, tools, think, sampling, signal, thinkBudget,
+              onThinking: (t) => { streamed = true; onThinking?.(t); },
+              onContent: (t) => { streamed = true; onContent?.(t); },
+            });
+            return { ...result, engine: 'llamacpp', ctx };
+          } catch (err) {
+            if (signal?.aborted || streamed || attempt >= 3 || !transientEngineError(err)) throw err;
+            onStatus?.(`${/compute error/i.test(err.message) ? 'llama.cpp hit a compute error' : 'Lost the connection to llama.cpp'}; retrying (${attempt + 1}/3)…`);
+            await sleep(2000 * attempt, signal);
+            onStatus?.(null);
+          }
+        }
+      } finally {
+        lease.release();
+      }
+    }
+  }
+
+  const ctx = requestedCtx || OLLAMA_DEFAULT_CTX;
+  onStatus?.(null);
+  const result = await chatStreamOllama({
+    model, messages: buildMessages(ctx), tools, think, numCtx: ctx, signal, onThinking, onContent,
+    options: { temperature: sampling.temperature, top_p: sampling.top_p, top_k: sampling.top_k, presence_penalty: sampling.presence_penalty },
+  });
+  return { ...result, engine: 'ollama', ctx };
+}

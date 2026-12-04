@@ -1,0 +1,81 @@
+URL: https://www.walmart.com/search?q=1+gallon+milk
+Title: 1 gallon milk - Walmart.com
+Position: scrolled 0% (page is 6 screens tall)
+This page also loaded 21 records in the background (products, results, listings...): browser_data shows them as clean fields (names, prices, links).
+Results on this page, in its order (10; names, prices and links as the page shows them):
+1. 10K+ bought since yesterday, Great Value Whole Vitamin D Milk, Gallon, Price $2.78 2.2 ¢/fl oz | $2.78 | 4.6 stars | https://www.walmart.com/ip/Great-Value-Whole-Vitamin-D-Milk-Gallon-Plastic-Jug-128-Fl-Oz/10450114?classType=REGULAR&athbdg=L1102&from=/search
+2. 10K+ bought since yesterday, Great Value, 2% Reduced Fat Milk, Gallon, Price $2.78 2.2 ¢/fl oz | $2.78 | 4.6 stars | https://www.walmart.com/ip/Great-Value-2-Reduced-Fat-Milk-Gallon-Refrigerated/10450115?classType=REGULAR&athbdg=L1102&from=/search
+3. Overall pick Information, Great Value 1% Low-Fat Milk, Gallon, Price $2.78 4.3 ¢/fl oz | $2.78 | 4.5 stars | https://www.walmart.com/ip/Great-Value-1-Low-Fat-Milk-1-Gallon-Jug/10450116?classType=REGULAR&athbdg=L1200&from=/search
+4. Prairie Farms Whole, Vitamin D Milk, Gallon, 128 Fl Oz, Price $6.34 5.0 ¢/fl oz | $6.34 | 4.5 stars | https://www.walmart.com/ip/Prairie-Farms-Dairy-Whole-Vitamin-D-Milk-One-Gallon-128-Fl-Oz/43236037?classType=REGULAR&from=/search
+5. Prairie Farms Dairy 1% Low Fat Milk, One Gallon, 128 Fl Oz, Price $6.34 5.0 ¢/fl oz | $6.34 | 4.3 stars | https://www.walmart.com/ip/Prairie-Farms-Dairy-1-Low-Fat-Milk-One-Gallon-128-Fl-Oz/43236038?classType=REGULAR&from=/search
+6. Prairie Farms Dairy Lactose Free 2% Milk Gallon, Price $5.94 4.6 ¢/fl oz | $5.94 | 4.2 stars | https://www.walmart.com/ip/Prairie-Farms-Dairy-Lactose-Free-2-Milk-Gallon/5650151658?classType=REGULAR&from=/search
+7. Prairie Farms 2% Reduced Fat Milk, Gallon, 128 Fl Oz, Price $6.34 5.0 ¢/fl oz | $6.34 | 4.5 stars | https://www.walmart.com/ip/Prairie-Farms-Dairy-2-Reduced-Fat-Milk-One-Gallon-128-Fl-Oz/43269804?classType=REGULAR&from=/search
+8. Organic Valley Organic Whole Vitamin D Milk, Gallon, 128 fl oz, Price $9.97 7.8 ¢/fl oz | $9.97 | 4.5 stars | https://www.walmart.com/ip/Organic-Valley-Organic-Whole-Vitamin-D-Milk-Gallon-128-fl-oz/498874357?classType=REGULAR&from=/search
+9. Great Value Organic Whole Vitamin D Milk, Gallon, 128 fl oz, Price $7.87 6.1 ¢/fl oz | $7.87 | 4.6 stars | https://www.walmart.com/ip/Great-Value-Organic-Whole-Vitamin-D-Milk-Gallon-128-fl-oz/44391006?classType=REGULAR&from=/search
+10. Prairie Farms Dairy Fat Free Milk, One Gallon, 128 Fl Oz, Price $6.34 5.0 ¢/fl oz | $6.34 | 4.4 stars | https://www.walmart.com/ip/Prairie-Farms-Dairy-Fat-Free-Milk-One-Gallon-128-Fl-Oz/43353426?classType=REGULAR&from=/search
+
+Interactive elements (use the [number] as ref):
+[1] button "Open sparky, your AI shopping assistant"
+[2] a "Walmart Homepage" -> https://www.walmart.com/
+[3] button "How do you want your items? Springfield, 32503 • Springfield Cre"
+[4] input[search] "Search" placeholder="Search everything at Walmart online and " value="1 gallon milk"
+[5] button "Clear search field text"
+[6] button "Search"
+[7] button "EN"
+[8] button "Close Switch countries"
+[9] button "Reorder My Items" -> https://www.walmart.com/my-items
+[10] button "Sign In Account" -> https://identity.walmart.com/account/login
+[11] button "Cart contains 0 items Total Amount $0.00"
+[12] button "Departments"
+[13] button "Services"
+[14] a "Rollbacks & More" -> https://www.walmart.com/shop/savings
+[15] a "Get it Fast" -> https://www.walmart.com/cp/get-it-fast/6545138
+[16] a "Pharmacy" -> https://www.walmart.com/cp/pharmacy/5431
+[17] a "Thanksgiving" -> https://www.walmart.com/cp/holiday-food/7998220
+[18] a "Holiday Shop" -> https://www.walmart.com/cp/christmas-shop/1386088
+[19] a "Gifting" -> https://www.walmart.com/cp/3131907
+[20] a "Toys" -> https://www.walmart.com/cp/toys/4171
+[21] a "New Arrivals" -> https://www.walmart.com/cp/new-arrivals/2593086
+[22] a "Meals Made Easy" -> https://www.walmart.com/cp/dinner-tonight/5681029
+[23] a "Only at Walmart" -> https://www.walmart.com/cp/only-at-walmart/2119250
+[24] a "Credit Card" -> https://www.walmart.com/cp/9435689
+[25] a "Walmart+" -> https://www.walmart.com/plus
+[26] switch "Filter by In-store"
+[27] switch "Filter by Get it fast"
+[28] button "Filter by Price not applied, activate to change"
+[29] button "Filter by Brand not applied, activate to change"
+[30] button "Sort by Best Match"
+[31] button "Price"
+[32] button "Brand"
+[33] button "Flavor"
+[34] button "Special Diet Needs"
+[35] button "Weight"
+[36] button "Container"
+[37] button "Number of Pieces"
+[38] button "Form"
+[39] button "Subscription"
+[40] button "Availability" (offscreen)
+[41] button "Departments" (offscreen)
+[42] button "Retailer" (offscreen)
+[43] button "legal information"
+[44] a "10K+ bought since yesterday, Great Value Whole Vitamin D Mil" -> https://www.walmart.com/ip/Great-Value-Whole-Vitamin-D-Milk-Gallon-Plastic-Jug-128-Fl-Oz/10450114?classType=REGULAR&athbdg=L1102&from=/search
+[45] button "Sign in to add to Favorites list, Great Value Whole Vitamin "
+[46] button "Add to cart - Great Value Whole Vitamin D Milk, Gallon"
+[47] button "Subscribe Great Value Whole Vitamin D Milk, Gallon"
+[48] a "10K+ bought since yesterday, Great Value, 2% Reduced Fat Mil" -> https://www.walmart.com/ip/Great-Value-2-Reduced-Fat-Milk-Gallon-Refrigerated/10450115?classType=REGULAR&athbdg=L1102&from=/search
+[49] button "Sign in to add to Favorites list, Great Value, 2% Reduced Fa"
+[50] button "Add to cart - Great Value, 2% Reduced Fat Milk, Gallon"
+[51] button "Subscribe Great Value, 2% Reduced Fat Milk, Gallon"
+[52] a "Overall pick Information, Great Value 1% Low-Fat Milk, Gallo" -> https://www.walmart.com/ip/Great-Value-1-Low-Fat-Milk-1-Gallon-Jug/10450116?classType=REGULAR&athbdg=L1200&from=/search
+[53] button "Information"
+[54] button "Sign in to add to Favorites list, Great Value 1% Low-Fat Mil"
+[55] button "Add to cart - Great Value 1% Low-Fat Milk, Gallon"
+[56] button "Subscribe Great Value 1% Low-Fat Milk, Gallon"
+[57] a "Prairie Farms Whole, Vitamin D Milk, Gallon, 128 Fl Oz, Pric" -> https://www.walmart.com/ip/Prairie-Farms-Dairy-Whole-Vitamin-D-Milk-One-Gallon-128-Fl-Oz/43236037?classType=REGULAR&from=/search
+[58] button "Sign in to add to Favorites list, Prairie Farms Whole, Vitam"
+[59] button "Add to cart - Prairie Farms Whole, Vitamin D Milk, Gallon, 1"
+[60] button "Subscribe Prairie Farms Whole, Vitamin D Milk, Gallon, 128 F"
+... 126 more elements not listed: browser_read with find (words, e.g. "sort", "next", "filter price") lists matching ones from anywhere on the page, without scrolling
+
+Main text (beginning; use fetch_url to read the whole page):
+In-store Get it fast Price Brand Sort by | Best Match Price Brand Flavor Special Diet Needs Weight Container Number of Pieces Form Subscription Availability Departments Retailer Benefit Programs Results for "1 gallon milk"(19) Uses item details. Price when purchased online 10K+ bought since yesterday, Great Value Whole Vitamin D Milk, Gallon, Price $2.78 2.2 ¢/fl oz 10K+ bought since yesterday Add Subscribe Price $2.78 2.2 ¢/fl oz $ 2 78 2.2 ¢/fl oz Great Value Whole Vitamin D Milk, Gallon 4.6 out of 5 stars 442126 4.6 out of 5 Stars. 442126 reviews SNAP EBT eligible Save with Pickup as soon as 1 hour Delivery as soon as 28 mins 10K+ bought since yesterday, Great Value, 2% Reduced Fat Milk, Gallon, Price $2.78 2.2 ¢/fl oz 10K+ bought since yesterday Add Subscribe Price $2.78 2.2 ¢/fl oz $ 2 78 2.2 ¢/fl oz Great Value, 2% Reduced Fat Milk, Gallon 4.6 out of 5 stars 271112 4.6 out of 5 Stars. 271112 reviews SNAP EBT eligible Save with Pickup as soon as 1 hour Delivery as soon as 28 mins Overall pick Information, Great Value 1% Low-Fat Milk, Gallon, Price $2.78 4.3 ¢/fl oz Overall pick Add Subscribe Price $2.78 4.3 ¢/fl oz $ 2 78 4.3 ¢/fl oz Great Value 1% Low-Fat Milk, Gallon 4.5 out of 5 stars 38054 4.5 out of 5 Stars. 38054 reviews SNAP EBT eligible Save with Pickup as soon as 1 hour Delivery as soon as 28 mins Prairie Farms Whole, Vitamin D Milk, Gallon, 128 Fl Oz, Price $6.34 5.0 ¢/fl oz Add Subscribe Price $6.34 5.0 ¢/fl oz $ 6 34 5.0 ¢/fl oz Prairie Farms Whole, Vitamin D

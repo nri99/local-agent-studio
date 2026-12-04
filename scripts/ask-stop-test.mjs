@@ -1,0 +1,13 @@
+import {EventEmitter} from 'node:events';
+import {stopAndCollect} from './ask-stop.mjs';
+let failed=0;const check=(name,ok)=>{console.log(`${ok?'ok  ':'FAIL'} ${name}`);if(!ok)failed++;};
+const ws=new EventEmitter();let sent;
+ws.send=text=>{sent=JSON.parse(text);queueMicrotask(()=>ws.emit('message',JSON.stringify({type:'agent_stop_checked',agentId:'a',answer:'Report\n\n**Not confirmed by a source:** $114.'})));};
+const out=await stopAndCollect(ws,'a',{timeoutMs:100});
+check('hard timeout sends stop then collects checked answer',sent.type==='stop'&&sent.id==='a'&&out.checked&&out.answer.includes('$114'));
+check('listeners are removed after acknowledgment',ws.listenerCount('message')===0&&ws.listenerCount('close')===0);
+const silent=new EventEmitter();silent.send=()=>{};
+check('missing acknowledgment is never called checked',!(await stopAndCollect(silent,'a',{timeoutMs:5})).checked);
+const closed=new EventEmitter();closed.send=()=>queueMicrotask(()=>closed.emit('close'));
+check('connection loss is never called checked',!(await stopAndCollect(closed,'a',{timeoutMs:100})).checked);
+console.log(failed?`\n${failed} check(s) failed`:'\nall checks passed');process.exit(failed?1:0);

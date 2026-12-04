@@ -1,0 +1,40 @@
+import fs from 'node:fs';import os from 'node:os';import path from 'node:path';
+import {factEvidence,groundingIssues} from '../server/grounding.js';
+import {compareOffers} from '../server/money.js';import {comparisonRecords} from '../server/offerchecks.js';import {shortlist} from '../server/toolpicker.js';
+let failed=0;const check=(n,ok)=>{console.log(`${ok?'ok  ':'FAIL'} ${n}`);if(!ok)failed++;};
+const fields=['identity','quantity','period','price_basis','price','currency','intro_months','location','rating','rating_scale','reviews','regular_price'];
+const record=(name,extra={})=>{const r={name,identity:'Phone service: two unlimited lines',quantity:2,period:'month',price_basis:'per_unit',price:10,currency:'USD',intro_months:3,regular_price:20,location:'87124',rating:4.5,rating_scale:5,reviews:123,...extra};r.sources=Object.fromEntries(fields.map(f=>[f,{url:'https://plans.example/'+name,quote:`${f}: ${r[f]}`} ]));return r;};
+const a=record('A'),b=record('B',{price_basis:'total',price:45,intro_months:0});
+const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'offer-records-'));
+try{const fixture=path.join(tmp,'offers.json');fs.writeFileSync(fixture,JSON.stringify([a,b,record('C',{price_basis:'total',price:55,intro_months:0})]));const fileOutput=compareOffers({records:JSON.parse(fs.readFileSync(fixture,'utf8')),months:12});
+check('generated three-offer JSON preserves scopes, totals and references',fileOutput.includes('R1 $420.00 < R2 $540.00 < R3 $660.00')&&fileOutput.includes('https://plans.example/C'));}finally{fs.rmSync(tmp,{recursive:true,force:true});}
+const out=compareOffers({action:'compare',records:[a,b],months:12});
+check('two-line intro offer uses quantity and post-intro price explicitly',out.includes('R1 $420.00')&&out.includes('R2 $540.00')&&out.includes('basis per_unit, quantity 2'));
+check('sources travel with every field',out.includes('quantity: 2 [S')&&out.includes('rating_scale: 5 [S')&&out.includes('https://plans.example/A'));
+check('source references are not falsely called independently verified',out.includes('not fetched or independently verified'));
+for(const extra of [{quantity:1},{period:'year',intro_months:0},{identity:'Different handset 256GB'},{location:'90210'},{currency:'EUR'}]) {
+ const result=compareOffers({records:[a,record('C',extra)],months:12});
+ check('incompatible scope stays separate: '+JSON.stringify(extra),result.includes('INCOMPATIBLE GROUPS')&&!result.includes('Quoted-price ranking:'));
+}
+const echoRecord=record('echo');echoRecord.sources.price.quote='Free admission';
+const echoed=[{name:'money',args:{action:'compare',records:[echoRecord,b]},result:compareOffers({records:[echoRecord,b]})}];
+check('caller-typed reference quotes never become independent evidence',!factEvidence(echoed).includes('Free admission'));
+check('factual evidence retains comparison limits without source echoes',factEvidence(echoed).includes('not fetched or independently verified'));
+check('structured comparison still supplies its computed numeric totals',factEvidence(echoed).includes('$420.00'));
+check('a reference echo cannot override a paid-admission source',groundingIssues('Free admission.',[{name:'fetch_url',result:'Title: River Museum\nAdmission costs: tickets at the door.'},...echoed],{request:'River Museum admission?'}).some(c=>c.kind==='admission'));
+check('a failed malformed comparison cannot break the evidence filter',factEvidence([{name:'money',args:{action:'compare',options:{}},result:'Error: options must be an array.'}])==='');
+const missing=record('missing');delete missing.location;delete missing.sources.price;
+const partial=compareOffers({records:[a,missing]});check('missing values and missing field sources are named',partial.includes('Missing: price source, location')&&partial.includes('Not ranked: incomplete price/scope fields'));
+check('structured comparison carries missing-field and unranked-record limits',partial.includes('COUNTS: RECORDS WITH MISSING FIELDS=1; RECORDS NOT RANKED=2'));
+const noRegular=record('no-regular');delete noRegular.regular_price;
+check('intro offer cannot assume a regular price',comparisonRecords([a,noRegular])[1].priceReady===false);
+const badRef=record('bad-ref');badRef.sources.price={url:'https://bad host/',quote:'price: 1'};
+check('malformed source URLs are missing, not a crash',compareOffers({records:[a,badRef]}).includes('price source'));
+const differentScale=record('scale',{rating:9,rating_scale:10});
+check('ratings on different scales are not silently ranked',compareOffers({records:[a,differentScale]}).includes('Rating ranking unavailable'));
+check('review count is preserved and breaks genuine same-platform ties',compareOffers({records:[record('low',{reviews:10}),record('high',{reviews:200})]}).includes('R2 4.5/5 (200 reviews) > R1'));
+const badQuantity=record('bad-q',{quantity:true});check('boolean quantity is not silently coerced to one',!comparisonRecords([a,badQuantity])[1].priceReady);
+const legacy=compareOffers({options:[{name:'A',price:10,per:'month'},{name:'B',price:20,per:'month'}],months:12});
+check('legacy arithmetic still works but states scope is unknown',legacy.startsWith('PARTIAL comparison metadata')&&legacy.includes('Cheapest: A at $120.00'));
+const available=['money',...Array.from({length:40},(_,i)=>'other'+i)];check('priced-plan comparison selects money',shortlist('Compare three phone plans for two lines',available)?.names.includes('money'));
+console.log(failed?`\n${failed} check(s) failed`:'\nall checks passed');process.exit(failed?1:0);

@@ -1,0 +1,35 @@
+# Travel deals
+Find the cheapest good flight, hotel, rental car or whole trip for anyone: quick search first, the travel_agent tool when installed, and the browser to check what the tools can't.
+When: cheapest flight, round-trip flight, round trip flight, flight from, flight deal, flights from, flights to, flight to, fly from, fly to, airfare, hotel in, hotel deal, place to stay, rental car, car rental, rent a car, trip to, trip from, vacation, getaway, where can i go, travel deal, cheap trip, cheapest dates, car and hotel
+
+1. Collect the facts before searching, from the request and memory (don't ask for what memory already says): home airport, destination, dates (or a month and the number of nights if flexible), number of travelers, the renter's age (under 25 means young-driver fees), flight times if flights are already booked, budget, and preferences (nonstop, rating, free cancellation).
+2. Each tool has a job; use the one that fits, not all of them:
+   - travel_agent (1-7 minutes, only if the tool is listed): when it is listed, it comes FIRST for a hotel and car around booked flights (stay with car=true), a flight or trip the user wants the cheapest of, a whole trip planned, and the cheapest dates in a month. Then cross-check with one deal_search (step 5).
+   - deal_search (seconds, always available): the first look when there's no travel_agent, a quick price check, and the cross-check. Flights come from Google Flights (budget airlines and Southwest included; pass travelers for the total); hotels from Booking.com plus Google Hotels (which includes hotels' own sites); cars from Kayak plus Turo. One call per part of the trip.
+   - The browser (browser_open with a results URL from the site recipes): for what neither covers. Checking the final total of the top pick on its booking page, a site the user names, an airline or hotel chain's own site, a nearby airport or other dates, and any result marked UNUSUALLY LOW.
+3. With travel_agent, pick one command that answers the question:
+   - Flight only: flight (fixed dates; or month + nights for the cheapest dates in a month; flex_days to try nearby dates).
+   - Flights already booked, need a hotel and car: stay with car=true, flight_lands and flight_leaves (the user's flight times, not car times).
+   - Car only: car with flight_lands/flight_leaves, or pickup_time/dropoff_time if the user gave car times.
+   - Hotel only: stay (or deals for a quick look).
+   - Flight + hotel: trip.
+   - It runs one search at a time. Run each search once; to look wider, change it (month, flex_days, nearby airport) instead of repeating it.
+   Without travel_agent, do the same with deal_search: one search per part, and for the cheapest dates in a month, 3-4 deal_search flight searches on different weekends of that month.
+4. Where can I go: pick 4-6 likely cheap destinations from the home airport, choose one weekend in the month with the nights asked (2-3 nights stays 2-3), and run deal_search flight and deal_search hotel for each with those same dates. Rank by flight + hotel total and give the 3 cheapest with the dates used. (The travel agent's "anywhere" plan takes 30+ minutes, so it isn't used.)
+5. Cross-check once, then stop: when two sources show the same thing (deal_search and travel_agent, or Booking.com and Google Hotels), give the cheaper one and name where it came from. If they differ by more than 15%, say both. Don't search the same thing a third way.
+6. Results marked UNUSUALLY LOW (far below the average) often add big counter fees, deposits or a far-off pick-up. Don't present one as the best deal unless its booking page shows the same total. Otherwise give it as "cheapest listed, check the fees" and make the best normal-priced option the main answer.
+7. Verify the top pick when it matters (the user asked for the true total, or a booking is the next step): open its booking link with browser_open and read the total with taxes and fees, the cancellation terms, and for cars the deposit and age fee. Stop there: never click Reserve, Book, Pay or Continue to payment. If the page blocks the browser, say the price is the search result's and wasn't checked on the booking page.
+8. Renters under 25: run one car search with the age (deal_search car with driver_age, or travel_agent car). Turo's prices in it already include its young-driver fee. Its "Cheapest with a known under-25 fee" line is the answer for rental companies: give price + fee for the whole rental. For companies whose fee isn't listed, say the fee is added at the counter. Don't research fees on other websites (one task spent 8 minutes doing that and still had no confirmed price).
+9. Compare like with like: totals for everyone and the whole stay or rental (say per person or for everyone, and how many nights or days), taxes included or not (Google Hotels' nightly prices often leave them out), bags for basic fares, distance from where the user needs to be, and pick-up location for Turo cars. Mention what is not included (bags, resort fees, deposits) and the cancellation terms when shown.
+10. Reviews: when the user wants good reviews (or a "decent", "nice" or "safe" place), run deal_search hotel with min_rating 7. Good means 7/10 or better on Booking.com, or 4/5 or better on Google Hotels. Use the "Cheapest rated..." lines, never present a lower-rated place as well reviewed, and give each rating with its scale (7.7/10, 4.6/5).
+11. Price history: when deal_search shows "Price history on this computer", use it. Say whether today's price is low or high compared with earlier checks; if another date on the same route was cheaper, mention it. Never invent history that isn't shown.
+12. Never book or pay. Give the booking site and link for each option.
+13. Answer with the best option first (total price, what it is, where to book, which source found it), then 2-3 alternatives, then any catches.
+
+## Learned 2026-11-21
+Use when the user asks for cheapest flights, hotels, or trip packages with specific dates and travelers.
+
+1. **Never generate a travel summary from memory or previous turns.** If the user says "try again" or similar, you must re-run the `travel_agent` tool or browser search to get fresh, verifiable data.
+2. **Extract exact figures from the tool output.** Do not round, adjust, or assume prices. If the tool says "$252 before tax," write "$252 (before tax)." If the tool says "7.5/10," write "7.5/10."
+3. **Check tax/fee inclusion.** If the tool output explicitly states "before tax" or "taxes excluded," do not claim that "prices include taxes/fees." Instead, state: "Prices listed are before tax; verify final total on booking page."
+4. **Cross-check every number and rating** in your draft against the raw tool output before sending the final answer.

@@ -1,0 +1,131 @@
+{
+ "saved": "2026-10-30: every saved benchmark run (data/eval) with a click or scroll refused as not working",
+ "runs": [
+  {
+   "run": "browse-baseline",
+   "id": "b-rei",
+   "pass": false,
+   "status": "timeout",
+   "links": 0,
+   "refusals": [
+    "browser_click => Not run: this click has been tried 3 times on this page without it changing, so it isn't working (the site may need a step this browser can'",
+    "browser_scroll => Not run: this scroll has been tried 3 times on this page without it changing, so it isn't working (the site may need a step this browser can",
+    "browser_scroll => Not run: this scroll has been tried 3 times on this page without it changing, so it isn't working (the site may need a step this browser can"
+   ]
+  },
+  {
+   "run": "browse-baseline",
+   "id": "b-homedepot",
+   "pass": false,
+   "status": "timeout",
+   "links": 0,
+   "refusals": [
+    "browser_scroll => Not run: this scroll has been tried 3 times on this page without it changing, so it isn't working (the site may need a step this browser can",
+    "browser_scroll => Not run: this scroll has been tried 3 times on this page without it changing, so it isn't working (the site may need a step this browser can",
+    "browser_scroll => Not run: this scroll has been tried 3 times on this page without it changing, so it isn't working (the site may need a step this browser can"
+   ]
+  },
+  {
+   "run": "browse-hard-1",
+   "id": "h-ebay-sort",
+   "pass": false,
+   "status": "timeout",
+   "links": 0,
+   "refusals": [
+    "browser_scroll => Not run: this scroll has been tried 3 times on this page without it changing, so it isn't working (the site may need a step this browser can"
+   ]
+  },
+  {
+   "run": "browse-hard-1",
+   "id": "h-cars-price",
+   "pass": false,
+   "status": "timeout",
+   "links": 0,
+   "refusals": [
+    "browser_scroll => Not run: this scroll has been tried 3 times on this page without it changing, so it isn't working (the site may need a step this browser can",
+    "browser_scroll => Not run: this scroll has been tried 3 times on this page without it changing, so it isn't working (the site may need a step this browser can"
+   ]
+  },
+  {
+   "run": "browse-hard-1",
+   "id": "h-goodreads-author",
+   "pass": false,
+   "status": "timeout",
+   "links": 3,
+   "refusals": [
+    "browser_scroll => Not run: this scroll has been tried 3 times on this page without it changing, so it isn't working (the site may need a step this browser can"
+   ]
+  },
+  {
+   "run": "browse-hard-2",
+   "id": "h-target-sort",
+   "pass": false,
+   "status": "timeout",
+   "links": 0,
+   "refusals": [
+    "browser_scroll => Not run: this scroll has been tried 3 times on this page without it changing, so it isn't working (the site may need a step this browser can"
+   ]
+  },
+  {
+   "run": "browse-hard-2",
+   "id": "h-nps-park",
+   "pass": true,
+   "status": "idle",
+   "links": 2,
+   "refusals": [
+    "browser_scroll => Not run: this scroll has been tried 3 times on this page without it changing, so it isn't working (the site may need a step this browser can"
+   ]
+  },
+  {
+   "run": "browse-hard-2",
+   "id": "h-census-compare",
+   "pass": false,
+   "status": "timeout",
+   "links": 0,
+   "refusals": [
+    "browser_scroll => Not run: this scroll has been tried 3 times on this page without it changing, so it isn't working (the site may need a step this browser can"
+   ]
+  },
+  {
+   "run": "browse-hard-2",
+   "id": "h-cars-price",
+   "pass": false,
+   "status": "timeout",
+   "links": 0,
+   "refusals": [
+    "browser_scroll => Not run: this scroll has been tried 3 times on this page without it changing, so it isn't working (the site may need a step this browser can",
+    "browser_scroll => Not run: this scroll has been tried 3 times on this page without it changing, so it isn't working (the site may need a step this browser can"
+   ]
+  },
+  {
+   "run": "browse-hard-3",
+   "id": "h-ebay-sort",
+   "pass": false,
+   "status": "timeout",
+   "links": 0,
+   "refusals": [
+    "browser_scroll => Not run: this scroll has been tried 3 times on this page without it changing, so it isn't working (the site may need a step this browser can"
+   ]
+  },
+  {
+   "run": "browse-hard-3",
+   "id": "h-census-compare",
+   "pass": false,
+   "status": "timeout",
+   "links": 0,
+   "refusals": [
+    "browser_click => Not run: this click has been tried 3 times on this page without it changing, so it isn't working (the site may need a step this browser can'"
+   ]
+  },
+  {
+   "run": "browse-hard-3",
+   "id": "h-cars-price",
+   "pass": false,
+   "status": "timeout",
+   "links": 0,
+   "refusals": [
+    "browser_scroll => Not run: this scroll has been tried 3 times on this page without it changing, so it isn't working (the site may need a step this browser can"
+   ]
+  }
+ ]
+}

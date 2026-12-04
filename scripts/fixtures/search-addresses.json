@@ -1,0 +1,167 @@
+[
+ {
+  "task": "b-wiki",
+  "typed": "Naval Air Station Springfield",
+  "url": "https://en.wikipedia.org/wiki/Naval_Air_Station_Springfield"
+ },
+ {
+  "task": "b-weather",
+  "typed": "32501",
+  "url": "https://www.weather.gov/"
+ },
+ {
+  "task": "b-usajobs",
+  "typed": "IT Specialist",
+  "url": "https://www.usajobs.gov/search/results/?k=IT+Specialist"
+ },
+ {
+  "task": "b-arxiv",
+  "typed": "retrieval augmented generation",
+  "url": "https://arxiv.org/search/?query=retrieval+augmented+generation&searchtype=all&source=header"
+ },
+ {
+  "task": "b-npm",
+  "typed": "date picker",
+  "url": "https://www.npmjs.com/"
+ },
+ {
+  "task": "b-pypi",
+  "typed": "pdf",
+  "url": "https://pypi.org/search/?q=pdf"
+ },
+ {
+  "task": "b-ebay",
+  "typed": "usb c hub",
+  "url": "https://www.ebay.com/sch/i.html?_nkw=usb+c+hub&_sacat=0&_from=R40&_trksid=m570.l1313"
+ },
+ {
+  "task": "b-rei",
+  "typed": "rain jacket",
+  "url": "https://www.rei.com/search?q=rain+jacket"
+ },
+ {
+  "task": "b-allrecipes",
+  "typed": "chicken enchiladas",
+  "url": "https://www.allrecipes.com/search?q=chicken+enchiladas"
+ },
+ {
+  "task": "b-imdb",
+  "typed": "Dune: Part Two",
+  "url": "https://www.imdb.com/find/?q=Dune%3A%20Part%20Two&ref_=hm_nv_srb_sm"
+ },
+ {
+  "task": "b-fueleconomy",
+  "typed": "2020",
+  "url": "https://www.fueleconomy.gov/feg/findacar.shtml"
+ },
+ {
+  "task": "b-fueleconomy",
+  "typed": "Camry",
+  "url": "https://www.fueleconomy.gov/feg/PowerSearch.do?action=noform&path=1&year1=2020&year2=2020&make=Toyota&baseModel=Camry&srchtyp=ymm&pageno=1&rowLimit=50"
+ },
+ {
+  "task": "b-census",
+  "typed": "Escambia County, Florida",
+  "url": "https://www.census.gov/quickfacts/"
+ },
+ {
+  "task": "b-census",
+  "typed": "",
+  "url": "https://www.census.gov/quickfacts/fact/table/escambiacountyflorida,US/PST045225"
+ },
+ {
+  "task": "b-homedepot",
+  "typed": "cordless drill",
+  "url": "https://www.homedepot.com/"
+ },
+ {
+  "task": "b-target",
+  "typed": "paper towels",
+  "url": "https://www.target.com/s?searchTerm=paper+towels"
+ },
+ {
+  "task": "b-cars",
+  "typed": "Honda Civic",
+  "url": "https://www.cars.com/shopping/results/?zip=32505&maximum_distance=30&makes%5B%5D=honda&models%5B%5D=honda-civic&models%5B%5D=honda-civic_hybrid&models%5B%5D=honda-civic_si&models%5B%5D=honda-civic_type_r&sort=best_match_desc&sid=0053b8bb-e67f-4aca-a1e5-6ff42016cb62"
+ },
+ {
+  "task": "b-timeanddate",
+  "typed": "Springfield, Florida sunrise sunset",
+  "url": "https://www.timeanddate.com/worldclock/?query=Springfield%2C+Florida+sunrise+sunset"
+ },
+ {
+  "task": "b-goodreads",
+  "typed": "Project Hail Mary",
+  "url": "https://www.goodreads.com/search?utf8=%E2%9C%93&query=Project+Hail+Mary"
+ },
+ {
+  "task": "b-etsy",
+  "typed": "leather wallet",
+  "url": "https://www.etsy.com/search?q=leather%20wallet&ref=search_bar"
+ },
+ {
+  "task": "b-irs",
+  "typed": "standard mileage rate",
+  "url": "https://www.irs.gov/site-index-search?search=standard+mileage+rate&field_pup_historical_1=1&field_pup_historical=1"
+ },
+ {
+  "task": "b-arxiv",
+  "typed": "retrieval augmented generation",
+  "url": "https://arxiv.org/search/physics"
+ },
+ {
+  "task": "b-arxiv",
+  "typed": "retrieval augmented generation",
+  "url": "https://arxiv.org/search/physics?query=retrieval+augmented+generation&searchtype=all&abstracts=show&order=-announced_date_first&size=50"
+ },
+ {
+  "task": "b-pypi",
+  "typed": "pdf",
+  "url": "https://pypi.org/project/pdf/"
+ },
+ {
+  "task": "b-imdb",
+  "typed": "Dune: Part Two",
+  "url": "https://www.imdb.com/title/tt15239678/?ref_=fn_i_1"
+ },
+ {
+  "task": "b-nps",
+  "typed": "Florida",
+  "url": "https://www.nps.gov/findapark/index.htm"
+ },
+ {
+  "task": "b-census",
+  "typed": "Escambia County, Florida",
+  "url": "https://www.census.gov/quickfacts/?"
+ },
+ {
+  "task": "b-homedepot",
+  "typed": "cordless drill",
+  "url": "https://www.homedepot.com/b/Tools-Power-Tools-Drills/Cordless/N-5yc1vZc27fZ1z140i3?NCNI-5&searchRedirect=cordless%20drill&semanticToken=j27r10r10f240400205000_20261030172923322163214881_us-central1-0rlj%20j27r10r10f240400205000%20%3E%20st%3A%7Bcordless%20drill%7D%3Ast%20ml%3A%7B24%7D%3Aml%20nr%3A%7Bcordless%20drill%7D%3Anr%20nf%3A%7Bn%2Fa%7D%3Anf%20qu%3A%7Bcordless%20drill%7D%3Aqu%20ie%3A%7B0%7D%3Aie%20qr%3A%7Bcordless%20drill%7D%3Aqr"
+ },
+ {
+  "task": "b-walmart",
+  "typed": "air fryer",
+  "url": "https://www.walmart.com/search?q=air+fryer"
+ },
+ {
+  "task": "b-cars",
+  "typed": "used Honda Civic 32501",
+  "url": "https://www.cars.com/shopping/results/?models%5B%5D=honda-civic&models%5B%5D=honda-civic_hybrid&models%5B%5D=honda-civic_si&models%5B%5D=honda-civic_type_r&stock_type=used&makes%5B%5D=honda&zip=32501&maximum_distance=30&sort=best_match_desc&sid=e5ea4eb1-1b0f-4669-87a3-dff833069186"
+ },
+ {
+  "task": "b-timeanddate",
+  "typed": "Springfield, Florida",
+  "url": "https://www.timeanddate.com/worldclock/?query=Springfield%2C+Florida"
+ },
+ {
+  "task": "b-irs",
+  "typed": "standard mileage rate",
+  "url": "https://www.irs.gov/newsroom/irs-sets-2026-business-standard-mileage-rate-at-725-cents-per-mile-up-25-cents"
+ },
+ {
+  "task": "b-nhtsa",
+  "typed": "2018 Honda Civic",
+  "url": "https://www.nhtsa.gov/recalls?vymm=2018%20Honda%20Civic"
+ }
+]

@@ -1,0 +1,8 @@
+node_modules/
+workspaces/
+engine/
+models/
+
+# Your private data (chats, memory, lessons, keys, sign-ins, finances) lives in data/ and never goes on GitHub.
+# It is backed up to your own Drive folder (Settings -> Back up now), never to git.
+data/

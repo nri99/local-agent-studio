@@ -1,0 +1,4949 @@
+{
+ "saved": "2026-11-06",
+ "note": "Two Shopify stores' public search and product data for \"hoka clifton\" and \"hoka clifton men wide\" (bodies and images left out).",
+ "stores": [
+  "https://www.stridesrunning.com",
+  "https://tcrunningco.com"
+ ],
+ "responses": {
+  "https://www.stridesrunning.com/search/suggest.json?q=hoka%20clifton&resources[type]=product&resources[limit]=10": {
+   "resources": {
+    "results": {
+     "products": [
+      {
+       "handle": "hoka-womens-clifton-72",
+       "title": "Hoka Women's Clifton 11"
+      },
+      {
+       "handle": "hoka-womens-clifton-73",
+       "title": "Hoka Women's Clifton 11"
+      },
+      {
+       "handle": "hoka-mens-clifton-47",
+       "title": "Hoka Men's Clifton 10"
+      },
+      {
+       "handle": "hoka-womens-clifton-11-wide-2",
+       "title": "Hoka Women's Clifton 11 Wide"
+      },
+      {
+       "handle": "hoka-mens-clifton-pro-1",
+       "title": "Hoka Men's Clifton Pro"
+      },
+      {
+       "handle": "hoka-mens-clifton-59",
+       "title": "Hoka Men's Clifton 11"
+      },
+      {
+       "handle": "hoka-mens-clifton-51",
+       "title": "Hoka Men's Clifton 11"
+      },
+      {
+       "handle": "hoka-mens-clifton-11-wide-1",
+       "title": "Hoka Men's Clifton 11 Wide"
+      },
+      {
+       "handle": "hoka-womens-clifton-10-wide-1",
+       "title": "Hoka Women's Clifton 10 Wide"
+      },
+      {
+       "handle": "hoka-womens-clifton-11-wide-3",
+       "title": "Hoka Women's Clifton 11 Wide"
+      }
+     ]
+    }
+   }
+  },
+  "https://www.stridesrunning.com/products/hoka-womens-clifton-72.js": {
+   "title": "Hoka Women's Clifton 11",
+   "handle": "hoka-womens-clifton-72",
+   "vendor": "Hoka",
+   "type": "Shoes - Women's Shoes",
+   "tags": [
+    "8mm",
+    "clifton",
+    "Footwear",
+    "Hoka",
+    "Moderate Cushion",
+    "Neutral",
+    "Regular",
+    "Road",
+    "Running",
+    "Women's"
+   ],
+   "variants": [
+    {
+     "title": "BNNN / 6",
+     "option1": "BNNN",
+     "option2": "6",
+     "option3": null,
+     "available": true,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "BNNN / 6.5",
+     "option1": "BNNN",
+     "option2": "6.5",
+     "option3": null,
+     "available": true,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "BNNN / 7",
+     "option1": "BNNN",
+     "option2": "7",
+     "option3": null,
+     "available": true,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "BNNN / 7.5",
+     "option1": "BNNN",
+     "option2": "7.5",
+     "option3": null,
+     "available": true,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "BNNN / 8",
+     "option1": "BNNN",
+     "option2": "8",
+     "option3": null,
+     "available": true,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "BNNN / 8.5",
+     "option1": "BNNN",
+     "option2": "8.5",
+     "option3": null,
+     "available": false,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "BNNN / 9",
+     "option1": "BNNN",
+     "option2": "9",
+     "option3": null,
+     "available": true,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "BNNN / 9.5",
+     "option1": "BNNN",
+     "option2": "9.5",
+     "option3": null,
+     "available": true,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "BNNN / 10",
+     "option1": "BNNN",
+     "option2": "10",
+     "option3": null,
+     "available": false,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "BNNN / 10.5",
+     "option1": "BNNN",
+     "option2": "10.5",
+     "option3": null,
+     "available": true,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "BNNN / 11",
+     "option1": "BNNN",
+     "option2": "11",
+     "option3": null,
+     "available": true,
+     "price": 18500,
+     "compare_at_price": 18500
+    }
+   ]
+  },
+  "https://www.stridesrunning.com/products/hoka-womens-clifton-73.js": {
+   "title": "Hoka Women's Clifton 11",
+   "handle": "hoka-womens-clifton-73",
+   "vendor": "Hoka",
+   "type": "Shoes - Women's Shoes",
+   "tags": [
+    "8mm",
+    "clifton",
+    "Footwear",
+    "Hoka",
+    "Moderate Cushion",
+    "Neutral",
+    "Regular",
+    "Road",
+    "Running",
+    "Women's"
+   ],
+   "variants": [
+    {
+     "title": "SLWL / 5",
+     "option1": "SLWL",
+     "option2": "5",
+     "option3": null,
+     "available": false,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "SLWL / 5.5",
+     "option1": "SLWL",
+     "option2": "5.5",
+     "option3": null,
+     "available": false,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "SLWL / 6",
+     "option1": "SLWL",
+     "option2": "6",
+     "option3": null,
+     "available": true,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "SLWL / 6.5",
+     "option1": "SLWL",
+     "option2": "6.5",
+     "option3": null,
+     "available": false,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "SLWL / 7",
+     "option1": "SLWL",
+     "option2": "7",
+     "option3": null,
+     "available": false,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "SLWL / 7.5",
+     "option1": "SLWL",
+     "option2": "7.5",
+     "option3": null,
+     "available": true,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "SLWL / 8",
+     "option1": "SLWL",
+     "option2": "8",
+     "option3": null,
+     "available": true,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "SLWL / 8.5",
+     "option1": "SLWL",
+     "option2": "8.5",
+     "option3": null,
+     "available": true,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "SLWL / 9",
+     "option1": "SLWL",
+     "option2": "9",
+     "option3": null,
+     "available": false,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "SLWL / 9.5",
+     "option1": "SLWL",
+     "option2": "9.5",
+     "option3": null,
+     "available": true,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "SLWL / 10",
+     "option1": "SLWL",
+     "option2": "10",
+     "option3": null,
+     "available": true,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "SLWL / 10.5",
+     "option1": "SLWL",
+     "option2": "10.5",
+     "option3": null,
+     "available": false,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "SLWL / 11",
+     "option1": "SLWL",
+     "option2": "11",
+     "option3": null,
+     "available": false,
+     "price": 18500,
+     "compare_at_price": 18500
+    }
+   ]
+  },
+  "https://www.stridesrunning.com/products/hoka-mens-clifton-47.js": {
+   "title": "Hoka Men's Clifton 10",
+   "handle": "hoka-mens-clifton-47",
+   "vendor": "Hoka",
+   "type": "Shoes - Men's Shoes",
+   "tags": [
+    "8mm",
+    "clifton",
+    "Footwear",
+    "Hoka",
+    "Men's",
+    "Moderate Cushion",
+    "Neutral",
+    "Regular",
+    "Road",
+    "Running",
+    "Sale"
+   ],
+   "variants": [
+    {
+     "title": "SGNN / 7.5",
+     "option1": "SGNN",
+     "option2": "7.5",
+     "option3": null,
+     "available": false,
+     "price": 15000,
+     "compare_at_price": 18000
+    },
+    {
+     "title": "SGNN / 8",
+     "option1": "SGNN",
+     "option2": "8",
+     "option3": null,
+     "available": false,
+     "price": 15000,
+     "compare_at_price": 18000
+    },
+    {
+     "title": "SGNN / 8.5",
+     "option1": "SGNN",
+     "option2": "8.5",
+     "option3": null,
+     "available": false,
+     "price": 15000,
+     "compare_at_price": 18000
+    },
+    {
+     "title": "SGNN / 9",
+     "option1": "SGNN",
+     "option2": "9",
+     "option3": null,
+     "available": false,
+     "price": 15000,
+     "compare_at_price": 18000
+    },
+    {
+     "title": "SGNN / 9.5",
+     "option1": "SGNN",
+     "option2": "9.5",
+     "option3": null,
+     "available": true,
+     "price": 15000,
+     "compare_at_price": 18000
+    },
+    {
+     "title": "SGNN / 10",
+     "option1": "SGNN",
+     "option2": "10",
+     "option3": null,
+     "available": false,
+     "price": 15000,
+     "compare_at_price": 18000
+    },
+    {
+     "title": "SGNN / 10.5",
+     "option1": "SGNN",
+     "option2": "10.5",
+     "option3": null,
+     "available": false,
+     "price": 15000,
+     "compare_at_price": 18000
+    },
+    {
+     "title": "SGNN / 11",
+     "option1": "SGNN",
+     "option2": "11",
+     "option3": null,
+     "available": false,
+     "price": 15000,
+     "compare_at_price": 18000
+    },
+    {
+     "title": "SGNN / 11.5",
+     "option1": "SGNN",
+     "option2": "11.5",
+     "option3": null,
+     "available": false,
+     "price": 15000,
+     "compare_at_price": 18000
+    },
+    {
+     "title": "SGNN / 12",
+     "option1": "SGNN",
+     "option2": "12",
+     "option3": null,
+     "available": false,
+     "price": 15000,
+     "compare_at_price": 18000
+    },
+    {
+     "title": "SGNN / 12.5",
+     "option1": "SGNN",
+     "option2": "12.5",
+     "option3": null,
+     "available": false,
+     "price": 15000,
+     "compare_at_price": 18000
+    },
+    {
+     "title": "SGNN / 13",
+     "option1": "SGNN",
+     "option2": "13",
+     "option3": null,
+     "available": false,
+     "price": 15000,
+     "compare_at_price": 18000
+    },
+    {
+     "title": "SGNN / 14",
+     "option1": "SGNN",
+     "option2": "14",
+     "option3": null,
+     "available": false,
+     "price": 15000,
+     "compare_at_price": 18000
+    }
+   ]
+  },
+  "https://www.stridesrunning.com/products/hoka-womens-clifton-11-wide-2.js": {
+   "title": "Hoka Women's Clifton 11 Wide",
+   "handle": "hoka-womens-clifton-11-wide-2",
+   "vendor": "Hoka",
+   "type": "Shoes - Women's Shoes",
+   "tags": [
+    "8mm",
+    "clifton",
+    "Footwear",
+    "Hoka",
+    "Moderate Cushion",
+    "Neutral",
+    "Road",
+    "Running",
+    "wide",
+    "Women's"
+   ],
+   "variants": [
+    {
+     "title": "FYZ / 6 / D",
+     "option1": "FYZ",
+     "option2": "6",
+     "option3": "D",
+     "available": false,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "FYZ / 6.5 / D",
+     "option1": "FYZ",
+     "option2": "6.5",
+     "option3": "D",
+     "available": false,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "FYZ / 7 / D",
+     "option1": "FYZ",
+     "option2": "7",
+     "option3": "D",
+     "available": false,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "FYZ / 7.5 / D",
+     "option1": "FYZ",
+     "option2": "7.5",
+     "option3": "D",
+     "available": false,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "FYZ / 8 / D",
+     "option1": "FYZ",
+     "option2": "8",
+     "option3": "D",
+     "available": false,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "FYZ / 8.5 / D",
+     "option1": "FYZ",
+     "option2": "8.5",
+     "option3": "D",
+     "available": false,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "FYZ / 9 / D",
+     "option1": "FYZ",
+     "option2": "9",
+     "option3": "D",
+     "available": false,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "FYZ / 9.5 / D",
+     "option1": "FYZ",
+     "option2": "9.5",
+     "option3": "D",
+     "available": false,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "FYZ / 10 / D",
+     "option1": "FYZ",
+     "option2": "10",
+     "option3": "D",
+     "available": false,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "FYZ / 10.5 / D",
+     "option1": "FYZ",
+     "option2": "10.5",
+     "option3": "D",
+     "available": true,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "FYZ / 11 / D",
+     "option1": "FYZ",
+     "option2": "11",
+     "option3": "D",
+     "available": true,
+     "price": 18500,
+     "compare_at_price": 18500
+    }
+   ]
+  },
+  "https://www.stridesrunning.com/products/hoka-mens-clifton-pro-1.js": {
+   "title": "Hoka Men's Clifton Pro",
+   "handle": "hoka-mens-clifton-pro-1",
+   "vendor": "Hoka",
+   "type": "Shoes - Men's Shoes",
+   "tags": [
+    "8mm",
+    "cliftonpro",
+    "Footwear",
+    "Hoka",
+    "Men's",
+    "Moderate Cushion",
+    "Neutral",
+    "Regular",
+    "Road",
+    "Running"
+   ],
+   "variants": [
+    {
+     "title": "CMCGR / 7.5",
+     "option1": "CMCGR",
+     "option2": "7.5",
+     "option3": null,
+     "available": false,
+     "price": 19500,
+     "compare_at_price": 19500
+    },
+    {
+     "title": "CMCGR / 8",
+     "option1": "CMCGR",
+     "option2": "8",
+     "option3": null,
+     "available": false,
+     "price": 19500,
+     "compare_at_price": 19500
+    },
+    {
+     "title": "CMCGR / 8.5",
+     "option1": "CMCGR",
+     "option2": "8.5",
+     "option3": null,
+     "available": false,
+     "price": 19500,
+     "compare_at_price": 19500
+    },
+    {
+     "title": "CMCGR / 9",
+     "option1": "CMCGR",
+     "option2": "9",
+     "option3": null,
+     "available": true,
+     "price": 19500,
+     "compare_at_price": 19500
+    },
+    {
+     "title": "CMCGR / 9.5",
+     "option1": "CMCGR",
+     "option2": "9.5",
+     "option3": null,
+     "available": true,
+     "price": 19500,
+     "compare_at_price": 19500
+    },
+    {
+     "title": "CMCGR / 10",
+     "option1": "CMCGR",
+     "option2": "10",
+     "option3": null,
+     "available": true,
+     "price": 19500,
+     "compare_at_price": 19500
+    },
+    {
+     "title": "CMCGR / 10.5",
+     "option1": "CMCGR",
+     "option2": "10.5",
+     "option3": null,
+     "available": true,
+     "price": 19500,
+     "compare_at_price": 19500
+    },
+    {
+     "title": "CMCGR / 11",
+     "option1": "CMCGR",
+     "option2": "11",
+     "option3": null,
+     "available": true,
+     "price": 19500,
+     "compare_at_price": 19500
+    },
+    {
+     "title": "CMCGR / 11.5",
+     "option1": "CMCGR",
+     "option2": "11.5",
+     "option3": null,
+     "available": true,
+     "price": 19500,
+     "compare_at_price": 19500
+    },
+    {
+     "title": "CMCGR / 12",
+     "option1": "CMCGR",
+     "option2": "12",
+     "option3": null,
+     "available": true,
+     "price": 19500,
+     "compare_at_price": 19500
+    },
+    {
+     "title": "CMCGR / 12.5",
+     "option1": "CMCGR",
+     "option2": "12.5",
+     "option3": null,
+     "available": true,
+     "price": 19500,
+     "compare_at_price": 19500
+    },
+    {
+     "title": "CMCGR / 13",
+     "option1": "CMCGR",
+     "option2": "13",
+     "option3": null,
+     "available": true,
+     "price": 19500,
+     "compare_at_price": 19500
+    },
+    {
+     "title": "CMCGR / 14",
+     "option1": "CMCGR",
+     "option2": "14",
+     "option3": null,
+     "available": false,
+     "price": 19500,
+     "compare_at_price": 19500
+    }
+   ]
+  },
+  "https://www.stridesrunning.com/products/hoka-mens-clifton-59.js": {
+   "title": "Hoka Men's Clifton 11",
+   "handle": "hoka-mens-clifton-59",
+   "vendor": "Hoka",
+   "type": "Shoes - Men's Shoes",
+   "tags": [
+    "8mm",
+    "clifton",
+    "Footwear",
+    "Hoka",
+    "Men's",
+    "Moderate Cushion",
+    "Neutral",
+    "Regular",
+    "Road",
+    "Running"
+   ],
+   "variants": [
+    {
+     "title": "GLCT / 7.5",
+     "option1": "GLCT",
+     "option2": "7.5",
+     "option3": null,
+     "available": false,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "GLCT / 8",
+     "option1": "GLCT",
+     "option2": "8",
+     "option3": null,
+     "available": true,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "GLCT / 8.5",
+     "option1": "GLCT",
+     "option2": "8.5",
+     "option3": null,
+     "available": true,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "GLCT / 9",
+     "option1": "GLCT",
+     "option2": "9",
+     "option3": null,
+     "available": true,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "GLCT / 9.5",
+     "option1": "GLCT",
+     "option2": "9.5",
+     "option3": null,
+     "available": false,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "GLCT / 10",
+     "option1": "GLCT",
+     "option2": "10",
+     "option3": null,
+     "available": false,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "GLCT / 10.5",
+     "option1": "GLCT",
+     "option2": "10.5",
+     "option3": null,
+     "available": false,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "GLCT / 11",
+     "option1": "GLCT",
+     "option2": "11",
+     "option3": null,
+     "available": false,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "GLCT / 11.5",
+     "option1": "GLCT",
+     "option2": "11.5",
+     "option3": null,
+     "available": true,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "GLCT / 12",
+     "option1": "GLCT",
+     "option2": "12",
+     "option3": null,
+     "available": true,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "GLCT / 12.5",
+     "option1": "GLCT",
+     "option2": "12.5",
+     "option3": null,
+     "available": false,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "GLCT / 13",
+     "option1": "GLCT",
+     "option2": "13",
+     "option3": null,
+     "available": false,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "GLCT / 14",
+     "option1": "GLCT",
+     "option2": "14",
+     "option3": null,
+     "available": false,
+     "price": 18500,
+     "compare_at_price": 18500
+    }
+   ]
+  },
+  "https://www.stridesrunning.com/products/hoka-mens-clifton-51.js": {
+   "title": "Hoka Men's Clifton 11",
+   "handle": "hoka-mens-clifton-51",
+   "vendor": "Hoka",
+   "type": "Shoes - Men's Shoes",
+   "tags": [
+    "8mm",
+    "clifton",
+    "Footwear",
+    "Hoka",
+    "Men's",
+    "Moderate Cushion",
+    "Neutral",
+    "Regular",
+    "Road",
+    "Running"
+   ],
+   "variants": [
+    {
+     "title": "BBLC / 7.5",
+     "option1": "BBLC",
+     "option2": "7.5",
+     "option3": null,
+     "available": false,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "BBLC / 8",
+     "option1": "BBLC",
+     "option2": "8",
+     "option3": null,
+     "available": false,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "BBLC / 8.5",
+     "option1": "BBLC",
+     "option2": "8.5",
+     "option3": null,
+     "available": false,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "BBLC / 9",
+     "option1": "BBLC",
+     "option2": "9",
+     "option3": null,
+     "available": false,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "BBLC / 9.5",
+     "option1": "BBLC",
+     "option2": "9.5",
+     "option3": null,
+     "available": true,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "BBLC / 10",
+     "option1": "BBLC",
+     "option2": "10",
+     "option3": null,
+     "available": true,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "BBLC / 10.5",
+     "option1": "BBLC",
+     "option2": "10.5",
+     "option3": null,
+     "available": false,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "BBLC / 11",
+     "option1": "BBLC",
+     "option2": "11",
+     "option3": null,
+     "available": false,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "BBLC / 11.5",
+     "option1": "BBLC",
+     "option2": "11.5",
+     "option3": null,
+     "available": false,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "BBLC / 12",
+     "option1": "BBLC",
+     "option2": "12",
+     "option3": null,
+     "available": true,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "BBLC / 12.5",
+     "option1": "BBLC",
+     "option2": "12.5",
+     "option3": null,
+     "available": false,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "BBLC / 13",
+     "option1": "BBLC",
+     "option2": "13",
+     "option3": null,
+     "available": false,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "BBLC / 14",
+     "option1": "BBLC",
+     "option2": "14",
+     "option3": null,
+     "available": false,
+     "price": 18500,
+     "compare_at_price": 18500
+    }
+   ]
+  },
+  "https://www.stridesrunning.com/products/hoka-mens-clifton-11-wide-1.js": {
+   "title": "Hoka Men's Clifton 11 Wide",
+   "handle": "hoka-mens-clifton-11-wide-1",
+   "vendor": "Hoka",
+   "type": "Shoes - Men's Shoes",
+   "tags": [
+    "8mm",
+    "clifton",
+    "Footwear",
+    "Hoka",
+    "Men's",
+    "Moderate Cushion",
+    "Neutral",
+    "Road",
+    "Running",
+    "wide"
+   ],
+   "variants": [
+    {
+     "title": "BWHT / 7.5 / 2E",
+     "option1": "BWHT",
+     "option2": "7.5",
+     "option3": "2E",
+     "available": false,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "BWHT / 8 / 2E",
+     "option1": "BWHT",
+     "option2": "8",
+     "option3": "2E",
+     "available": true,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "BWHT / 8.5 / 2E",
+     "option1": "BWHT",
+     "option2": "8.5",
+     "option3": "2E",
+     "available": false,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "BWHT / 9 / 2E",
+     "option1": "BWHT",
+     "option2": "9",
+     "option3": "2E",
+     "available": true,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "BWHT / 9.5 / 2E",
+     "option1": "BWHT",
+     "option2": "9.5",
+     "option3": "2E",
+     "available": true,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "BWHT / 10 / 2E",
+     "option1": "BWHT",
+     "option2": "10",
+     "option3": "2E",
+     "available": false,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "BWHT / 10.5 / 2E",
+     "option1": "BWHT",
+     "option2": "10.5",
+     "option3": "2E",
+     "available": true,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "BWHT / 11 / 2E",
+     "option1": "BWHT",
+     "option2": "11",
+     "option3": "2E",
+     "available": true,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "BWHT / 11.5 / 2E",
+     "option1": "BWHT",
+     "option2": "11.5",
+     "option3": "2E",
+     "available": true,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "BWHT / 12 / 2E",
+     "option1": "BWHT",
+     "option2": "12",
+     "option3": "2E",
+     "available": false,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "BWHT / 12.5 / 2E",
+     "option1": "BWHT",
+     "option2": "12.5",
+     "option3": "2E",
+     "available": false,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "BWHT / 13 / 2E",
+     "option1": "BWHT",
+     "option2": "13",
+     "option3": "2E",
+     "available": true,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "BWHT / 14 / 2E",
+     "option1": "BWHT",
+     "option2": "14",
+     "option3": "2E",
+     "available": false,
+     "price": 18500,
+     "compare_at_price": 18500
+    }
+   ]
+  },
+  "https://www.stridesrunning.com/products/hoka-womens-clifton-10-wide-1.js": {
+   "title": "Hoka Women's Clifton 10 Wide",
+   "handle": "hoka-womens-clifton-10-wide-1",
+   "vendor": "Hoka",
+   "type": "Shoes - Women's Shoes",
+   "tags": [
+    "8mm",
+    "Footwear",
+    "Hoka",
+    "Moderate Cushion",
+    "Neutral",
+    "Road",
+    "Running",
+    "Sale",
+    "wide",
+    "Women's"
+   ],
+   "variants": [
+    {
+     "title": "BWHT / 6 / D",
+     "option1": "BWHT",
+     "option2": "6",
+     "option3": "D",
+     "available": false,
+     "price": 15000,
+     "compare_at_price": 18000
+    },
+    {
+     "title": "BWHT / 6.5 / D",
+     "option1": "BWHT",
+     "option2": "6.5",
+     "option3": "D",
+     "available": false,
+     "price": 15000,
+     "compare_at_price": 18000
+    },
+    {
+     "title": "BWHT / 7 / D",
+     "option1": "BWHT",
+     "option2": "7",
+     "option3": "D",
+     "available": false,
+     "price": 15000,
+     "compare_at_price": 18000
+    },
+    {
+     "title": "BWHT / 7.5 / D",
+     "option1": "BWHT",
+     "option2": "7.5",
+     "option3": "D",
+     "available": false,
+     "price": 15000,
+     "compare_at_price": 18000
+    },
+    {
+     "title": "BWHT / 8 / D",
+     "option1": "BWHT",
+     "option2": "8",
+     "option3": "D",
+     "available": false,
+     "price": 15000,
+     "compare_at_price": 18000
+    },
+    {
+     "title": "BWHT / 8.5 / D",
+     "option1": "BWHT",
+     "option2": "8.5",
+     "option3": "D",
+     "available": false,
+     "price": 15000,
+     "compare_at_price": 18000
+    },
+    {
+     "title": "BWHT / 9 / D",
+     "option1": "BWHT",
+     "option2": "9",
+     "option3": "D",
+     "available": false,
+     "price": 15000,
+     "compare_at_price": 18000
+    },
+    {
+     "title": "BWHT / 9.5 / D",
+     "option1": "BWHT",
+     "option2": "9.5",
+     "option3": "D",
+     "available": false,
+     "price": 15000,
+     "compare_at_price": 18000
+    },
+    {
+     "title": "BWHT / 10 / D",
+     "option1": "BWHT",
+     "option2": "10",
+     "option3": "D",
+     "available": false,
+     "price": 15000,
+     "compare_at_price": 18000
+    },
+    {
+     "title": "BWHT / 10.5 / D",
+     "option1": "BWHT",
+     "option2": "10.5",
+     "option3": "D",
+     "available": false,
+     "price": 15000,
+     "compare_at_price": 18000
+    },
+    {
+     "title": "BWHT / 11 / D",
+     "option1": "BWHT",
+     "option2": "11",
+     "option3": "D",
+     "available": true,
+     "price": 15000,
+     "compare_at_price": 18000
+    }
+   ]
+  },
+  "https://www.stridesrunning.com/products/hoka-womens-clifton-11-wide-3.js": {
+   "title": "Hoka Women's Clifton 11 Wide",
+   "handle": "hoka-womens-clifton-11-wide-3",
+   "vendor": "Hoka",
+   "type": "Shoes - Women's Shoes",
+   "tags": [
+    "8mm",
+    "clifton",
+    "Footwear",
+    "Hoka",
+    "Moderate Cushion",
+    "Neutral",
+    "Road",
+    "Running",
+    "wide",
+    "Women's"
+   ],
+   "variants": [
+    {
+     "title": "NZF / 6 / D",
+     "option1": "NZF",
+     "option2": "6",
+     "option3": "D",
+     "available": false,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "NZF / 6.5 / D",
+     "option1": "NZF",
+     "option2": "6.5",
+     "option3": "D",
+     "available": true,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "NZF / 7 / D",
+     "option1": "NZF",
+     "option2": "7",
+     "option3": "D",
+     "available": false,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "NZF / 7.5 / D",
+     "option1": "NZF",
+     "option2": "7.5",
+     "option3": "D",
+     "available": true,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "NZF / 8 / D",
+     "option1": "NZF",
+     "option2": "8",
+     "option3": "D",
+     "available": true,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "NZF / 8.5 / D",
+     "option1": "NZF",
+     "option2": "8.5",
+     "option3": "D",
+     "available": false,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "NZF / 9 / D",
+     "option1": "NZF",
+     "option2": "9",
+     "option3": "D",
+     "available": false,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "NZF / 9.5 / D",
+     "option1": "NZF",
+     "option2": "9.5",
+     "option3": "D",
+     "available": false,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "NZF / 10 / D",
+     "option1": "NZF",
+     "option2": "10",
+     "option3": "D",
+     "available": false,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "NZF / 10.5 / D",
+     "option1": "NZF",
+     "option2": "10.5",
+     "option3": "D",
+     "available": false,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "NZF / 11 / D",
+     "option1": "NZF",
+     "option2": "11",
+     "option3": "D",
+     "available": false,
+     "price": 18500,
+     "compare_at_price": 18500
+    }
+   ]
+  },
+  "https://www.stridesrunning.com/search/suggest.json?q=hoka%20clifton%20men%20wide&resources[type]=product&resources[limit]=10": {
+   "resources": {
+    "results": {
+     "products": [
+      {
+       "handle": "hoka-mens-clifton-11-wide-1",
+       "title": "Hoka Men's Clifton 11 Wide"
+      },
+      {
+       "handle": "hoka-mens-clifton-pro-wide",
+       "title": "Hoka Men's Clifton Pro Wide"
+      },
+      {
+       "handle": "hoka-mens-clifton-55",
+       "title": "Hoka Men's Clifton 11 Wide"
+      },
+      {
+       "handle": "hoka-mens-clifton-11-wide",
+       "title": "Hoka Men's Clifton 11 Wide"
+      },
+      {
+       "handle": "hoka-mens-clifton-47",
+       "title": "Hoka Men's Clifton 10"
+      },
+      {
+       "handle": "hoka-mens-clifton-43",
+       "title": "Hoka Men's Clifton 10"
+      },
+      {
+       "handle": "hoka-mens-clifton-50",
+       "title": "Hoka Men's Clifton 10"
+      },
+      {
+       "handle": "hoka-mens-clifton-45",
+       "title": "Hoka Men's Clifton 10"
+      },
+      {
+       "handle": "hoka-mens-clifton-51",
+       "title": "Hoka Men's Clifton 11"
+      },
+      {
+       "handle": "hoka-mens-clifton-pro-1",
+       "title": "Hoka Men's Clifton Pro"
+      }
+     ]
+    }
+   }
+  },
+  "https://www.stridesrunning.com/products/hoka-mens-clifton-pro-wide.js": {
+   "title": "Hoka Men's Clifton Pro Wide",
+   "handle": "hoka-mens-clifton-pro-wide",
+   "vendor": "Hoka",
+   "type": "Shoes - Men's Shoes",
+   "tags": [
+    "8mm",
+    "cliftonpro",
+    "Footwear",
+    "Hoka",
+    "Men's",
+    "Moderate Cushion",
+    "Neutral",
+    "Road",
+    "Running",
+    "wide"
+   ],
+   "variants": [
+    {
+     "title": "BKCS / 7.5 / 2E",
+     "option1": "BKCS",
+     "option2": "7.5",
+     "option3": "2E",
+     "available": false,
+     "price": 19500,
+     "compare_at_price": 19500
+    },
+    {
+     "title": "BKCS / 8 / 2E",
+     "option1": "BKCS",
+     "option2": "8",
+     "option3": "2E",
+     "available": false,
+     "price": 19500,
+     "compare_at_price": 19500
+    },
+    {
+     "title": "BKCS / 8.5 / 2E",
+     "option1": "BKCS",
+     "option2": "8.5",
+     "option3": "2E",
+     "available": false,
+     "price": 19500,
+     "compare_at_price": 19500
+    },
+    {
+     "title": "BKCS / 9 / 2E",
+     "option1": "BKCS",
+     "option2": "9",
+     "option3": "2E",
+     "available": false,
+     "price": 19500,
+     "compare_at_price": 19500
+    },
+    {
+     "title": "BKCS / 9.5 / 2E",
+     "option1": "BKCS",
+     "option2": "9.5",
+     "option3": "2E",
+     "available": true,
+     "price": 19500,
+     "compare_at_price": 19500
+    },
+    {
+     "title": "BKCS / 10 / 2E",
+     "option1": "BKCS",
+     "option2": "10",
+     "option3": "2E",
+     "available": false,
+     "price": 19500,
+     "compare_at_price": 19500
+    },
+    {
+     "title": "BKCS / 10.5 / 2E",
+     "option1": "BKCS",
+     "option2": "10.5",
+     "option3": "2E",
+     "available": false,
+     "price": 19500,
+     "compare_at_price": 19500
+    },
+    {
+     "title": "BKCS / 11 / 2E",
+     "option1": "BKCS",
+     "option2": "11",
+     "option3": "2E",
+     "available": false,
+     "price": 19500,
+     "compare_at_price": 19500
+    },
+    {
+     "title": "BKCS / 11.5 / 2E",
+     "option1": "BKCS",
+     "option2": "11.5",
+     "option3": "2E",
+     "available": true,
+     "price": 19500,
+     "compare_at_price": 19500
+    },
+    {
+     "title": "BKCS / 12 / 2E",
+     "option1": "BKCS",
+     "option2": "12",
+     "option3": "2E",
+     "available": false,
+     "price": 19500,
+     "compare_at_price": 19500
+    },
+    {
+     "title": "BKCS / 12.5 / 2E",
+     "option1": "BKCS",
+     "option2": "12.5",
+     "option3": "2E",
+     "available": false,
+     "price": 19500,
+     "compare_at_price": 19500
+    },
+    {
+     "title": "BKCS / 13 / 2E",
+     "option1": "BKCS",
+     "option2": "13",
+     "option3": "2E",
+     "available": false,
+     "price": 19500,
+     "compare_at_price": 19500
+    },
+    {
+     "title": "BKCS / 14 / 2E",
+     "option1": "BKCS",
+     "option2": "14",
+     "option3": "2E",
+     "available": false,
+     "price": 19500,
+     "compare_at_price": 19500
+    }
+   ]
+  },
+  "https://www.stridesrunning.com/products/hoka-mens-clifton-55.js": {
+   "title": "Hoka Men's Clifton 11 Wide",
+   "handle": "hoka-mens-clifton-55",
+   "vendor": "Hoka",
+   "type": "Shoes - Men's Shoes",
+   "tags": [
+    "8mm",
+    "clifton",
+    "Footwear",
+    "Hoka",
+    "Men's",
+    "Moderate Cushion",
+    "Neutral",
+    "Road",
+    "Running",
+    "wide"
+   ],
+   "variants": [
+    {
+     "title": "FLCK / 7.5 / 2E",
+     "option1": "FLCK",
+     "option2": "7.5",
+     "option3": "2E",
+     "available": false,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "FLCK / 8 / 2E",
+     "option1": "FLCK",
+     "option2": "8",
+     "option3": "2E",
+     "available": false,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "FLCK / 8.5 / 2E",
+     "option1": "FLCK",
+     "option2": "8.5",
+     "option3": "2E",
+     "available": false,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "FLCK / 9 / 2E",
+     "option1": "FLCK",
+     "option2": "9",
+     "option3": "2E",
+     "available": true,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "FLCK / 9.5 / 2E",
+     "option1": "FLCK",
+     "option2": "9.5",
+     "option3": "2E",
+     "available": true,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "FLCK / 10 / 2E",
+     "option1": "FLCK",
+     "option2": "10",
+     "option3": "2E",
+     "available": true,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "FLCK / 10.5 / 2E",
+     "option1": "FLCK",
+     "option2": "10.5",
+     "option3": "2E",
+     "available": true,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "FLCK / 11 / 2E",
+     "option1": "FLCK",
+     "option2": "11",
+     "option3": "2E",
+     "available": true,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "FLCK / 11.5 / 2E",
+     "option1": "FLCK",
+     "option2": "11.5",
+     "option3": "2E",
+     "available": false,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "FLCK / 12 / 2E",
+     "option1": "FLCK",
+     "option2": "12",
+     "option3": "2E",
+     "available": false,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "FLCK / 12.5 / 2E",
+     "option1": "FLCK",
+     "option2": "12.5",
+     "option3": "2E",
+     "available": false,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "FLCK / 13 / 2E",
+     "option1": "FLCK",
+     "option2": "13",
+     "option3": "2E",
+     "available": false,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "FLCK / 14 / 2E",
+     "option1": "FLCK",
+     "option2": "14",
+     "option3": "2E",
+     "available": false,
+     "price": 18500,
+     "compare_at_price": 18500
+    }
+   ]
+  },
+  "https://www.stridesrunning.com/products/hoka-mens-clifton-11-wide.js": {
+   "title": "Hoka Men's Clifton 11 Wide",
+   "handle": "hoka-mens-clifton-11-wide",
+   "vendor": "Hoka",
+   "type": "Shoes - Men's Shoes",
+   "tags": [
+    "8mm",
+    "clifton",
+    "Footwear",
+    "Hoka",
+    "Men's",
+    "Moderate Cushion",
+    "Neutral",
+    "Road",
+    "Running",
+    "wide"
+   ],
+   "variants": [
+    {
+     "title": "VSF / 7.5 / 2E",
+     "option1": "VSF",
+     "option2": "7.5",
+     "option3": "2E",
+     "available": false,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "VSF / 8 / 2E",
+     "option1": "VSF",
+     "option2": "8",
+     "option3": "2E",
+     "available": false,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "VSF / 8.5 / 2E",
+     "option1": "VSF",
+     "option2": "8.5",
+     "option3": "2E",
+     "available": false,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "VSF / 9 / 2E",
+     "option1": "VSF",
+     "option2": "9",
+     "option3": "2E",
+     "available": false,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "VSF / 9.5 / 2E",
+     "option1": "VSF",
+     "option2": "9.5",
+     "option3": "2E",
+     "available": true,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "VSF / 10 / 2E",
+     "option1": "VSF",
+     "option2": "10",
+     "option3": "2E",
+     "available": false,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "VSF / 10.5 / 2E",
+     "option1": "VSF",
+     "option2": "10.5",
+     "option3": "2E",
+     "available": true,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "VSF / 11 / 2E",
+     "option1": "VSF",
+     "option2": "11",
+     "option3": "2E",
+     "available": false,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "VSF / 11.5 / 2E",
+     "option1": "VSF",
+     "option2": "11.5",
+     "option3": "2E",
+     "available": false,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "VSF / 12 / 2E",
+     "option1": "VSF",
+     "option2": "12",
+     "option3": "2E",
+     "available": true,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "VSF / 12.5 / 2E",
+     "option1": "VSF",
+     "option2": "12.5",
+     "option3": "2E",
+     "available": false,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "VSF / 13 / 2E",
+     "option1": "VSF",
+     "option2": "13",
+     "option3": "2E",
+     "available": false,
+     "price": 18500,
+     "compare_at_price": 18500
+    },
+    {
+     "title": "VSF / 14 / 2E",
+     "option1": "VSF",
+     "option2": "14",
+     "option3": "2E",
+     "available": false,
+     "price": 18500,
+     "compare_at_price": 18500
+    }
+   ]
+  },
+  "https://www.stridesrunning.com/products/hoka-mens-clifton-43.js": {
+   "title": "Hoka Men's Clifton 10",
+   "handle": "hoka-mens-clifton-43",
+   "vendor": "Hoka",
+   "type": "Shoes - Men's Shoes",
+   "tags": [
+    "8mm",
+    "Footwear",
+    "High Cushion",
+    "Men's",
+    "Moderate Cushion",
+    "Neutral",
+    "Regular",
+    "Road",
+    "Running",
+    "Sale"
+   ],
+   "variants": [
+    {
+     "title": "RNN / 8",
+     "option1": "RNN",
+     "option2": "8",
+     "option3": null,
+     "available": false,
+     "price": 15000,
+     "compare_at_price": 18000
+    },
+    {
+     "title": "RNN / 8.5",
+     "option1": "RNN",
+     "option2": "8.5",
+     "option3": null,
+     "available": false,
+     "price": 15000,
+     "compare_at_price": 18000
+    },
+    {
+     "title": "RNN / 9",
+     "option1": "RNN",
+     "option2": "9",
+     "option3": null,
+     "available": false,
+     "price": 15000,
+     "compare_at_price": 18000
+    },
+    {
+     "title": "RNN / 9.5",
+     "option1": "RNN",
+     "option2": "9.5",
+     "option3": null,
+     "available": false,
+     "price": 15000,
+     "compare_at_price": 18000
+    },
+    {
+     "title": "RNN / 10",
+     "option1": "RNN",
+     "option2": "10",
+     "option3": null,
+     "available": false,
+     "price": 15000,
+     "compare_at_price": 18000
+    },
+    {
+     "title": "RNN / 10.5",
+     "option1": "RNN",
+     "option2": "10.5",
+     "option3": null,
+     "available": false,
+     "price": 15000,
+     "compare_at_price": 18000
+    },
+    {
+     "title": "RNN / 11",
+     "option1": "RNN",
+     "option2": "11",
+     "option3": null,
+     "available": true,
+     "price": 15000,
+     "compare_at_price": 18000
+    },
+    {
+     "title": "RNN / 11.5",
+     "option1": "RNN",
+     "option2": "11.5",
+     "option3": null,
+     "available": true,
+     "price": 15000,
+     "compare_at_price": 18000
+    },
+    {
+     "title": "RNN / 12",
+     "option1": "RNN",
+     "option2": "12",
+     "option3": null,
+     "available": true,
+     "price": 15000,
+     "compare_at_price": 18000
+    },
+    {
+     "title": "RNN / 12.5",
+     "option1": "RNN",
+     "option2": "12.5",
+     "option3": null,
+     "available": true,
+     "price": 15000,
+     "compare_at_price": 18000
+    },
+    {
+     "title": "RNN / 13",
+     "option1": "RNN",
+     "option2": "13",
+     "option3": null,
+     "available": false,
+     "price": 15000,
+     "compare_at_price": 18000
+    },
+    {
+     "title": "RNN / 14",
+     "option1": "RNN",
+     "option2": "14",
+     "option3": null,
+     "available": false,
+     "price": 15000,
+     "compare_at_price": 18000
+    }
+   ]
+  },
+  "https://www.stridesrunning.com/products/hoka-mens-clifton-50.js": {
+   "title": "Hoka Men's Clifton 10",
+   "handle": "hoka-mens-clifton-50",
+   "vendor": "Hoka",
+   "type": "Shoes - Men's Shoes",
+   "tags": [
+    "8mm",
+    "clifton",
+    "Footwear",
+    "Hoka",
+    "Men's",
+    "Moderate Cushion",
+    "Neutral",
+    "Regular",
+    "Road",
+    "Running",
+    "Sale"
+   ],
+   "variants": [
+    {
+     "title": "PTYG / 7.5",
+     "option1": "PTYG",
+     "option2": "7.5",
+     "option3": null,
+     "available": false,
+     "price": 15000,
+     "compare_at_price": 18000
+    },
+    {
+     "title": "PTYG / 8",
+     "option1": "PTYG",
+     "option2": "8",
+     "option3": null,
+     "available": false,
+     "price": 15000,
+     "compare_at_price": 18000
+    },
+    {
+     "title": "PTYG / 8.5",
+     "option1": "PTYG",
+     "option2": "8.5",
+     "option3": null,
+     "available": false,
+     "price": 15000,
+     "compare_at_price": 18000
+    },
+    {
+     "title": "PTYG / 9",
+     "option1": "PTYG",
+     "option2": "9",
+     "option3": null,
+     "available": false,
+     "price": 15000,
+     "compare_at_price": 18000
+    },
+    {
+     "title": "PTYG / 9.5",
+     "option1": "PTYG",
+     "option2": "9.5",
+     "option3": null,
+     "available": false,
+     "price": 15000,
+     "compare_at_price": 18000
+    },
+    {
+     "title": "PTYG / 10",
+     "option1": "PTYG",
+     "option2": "10",
+     "option3": null,
+     "available": false,
+     "price": 15000,
+     "compare_at_price": 18000
+    },
+    {
+     "title": "PTYG / 10.5",
+     "option1": "PTYG",
+     "option2": "10.5",
+     "option3": null,
+     "available": false,
+     "price": 15000,
+     "compare_at_price": 18000
+    },
+    {
+     "title": "PTYG / 11",
+     "option1": "PTYG",
+     "option2": "11",
+     "option3": null,
+     "available": false,
+     "price": 15000,
+     "compare_at_price": 18000
+    },
+    {
+     "title": "PTYG / 11.5",
+     "option1": "PTYG",
+     "option2": "11.5",
+     "option3": null,
+     "available": true,
+     "price": 15000,
+     "compare_at_price": 18000
+    },
+    {
+     "title": "PTYG / 12",
+     "option1": "PTYG",
+     "option2": "12",
+     "option3": null,
+     "available": false,
+     "price": 15000,
+     "compare_at_price": 18000
+    },
+    {
+     "title": "PTYG / 12.5",
+     "option1": "PTYG",
+     "option2": "12.5",
+     "option3": null,
+     "available": false,
+     "price": 15000,
+     "compare_at_price": 18000
+    },
+    {
+     "title": "PTYG / 13",
+     "option1": "PTYG",
+     "option2": "13",
+     "option3": null,
+     "available": false,
+     "price": 15000,
+     "compare_at_price": 18000
+    },
+    {
+     "title": "PTYG / 14",
+     "option1": "PTYG",
+     "option2": "14",
+     "option3": null,
+     "available": false,
+     "price": 15000,
+     "compare_at_price": 18000
+    }
+   ]
+  },
+  "https://www.stridesrunning.com/products/hoka-mens-clifton-45.js": {
+   "title": "Hoka Men's Clifton 10",
+   "handle": "hoka-mens-clifton-45",
+   "vendor": "Hoka",
+   "type": "Shoes - Men's Shoes",
+   "tags": [
+    "8mm",
+    "Footwear",
+    "Hoka",
+    "Men's",
+    "Moderate Cushion",
+    "Neutral",
+    "Regular",
+    "Road",
+    "Running",
+    "Sale"
+   ],
+   "variants": [
+    {
+     "title": "ALF / 7.5",
+     "option1": "ALF",
+     "option2": "7.5",
+     "option3": null,
+     "available": false,
+     "price": 15000,
+     "compare_at_price": 18000
+    },
+    {
+     "title": "ALF / 8",
+     "option1": "ALF",
+     "option2": "8",
+     "option3": null,
+     "available": false,
+     "price": 15000,
+     "compare_at_price": 18000
+    },
+    {
+     "title": "ALF / 8.5",
+     "option1": "ALF",
+     "option2": "8.5",
+     "option3": null,
+     "available": false,
+     "price": 15000,
+     "compare_at_price": 18000
+    },
+    {
+     "title": "ALF / 9",
+     "option1": "ALF",
+     "option2": "9",
+     "option3": null,
+     "available": false,
+     "price": 15000,
+     "compare_at_price": 18000
+    },
+    {
+     "title": "ALF / 9.5",
+     "option1": "ALF",
+     "option2": "9.5",
+     "option3": null,
+     "available": false,
+     "price": 15000,
+     "compare_at_price": 18000
+    },
+    {
+     "title": "ALF / 10",
+     "option1": "ALF",
+     "option2": "10",
+     "option3": null,
+     "available": false,
+     "price": 15000,
+     "compare_at_price": 18000
+    },
+    {
+     "title": "ALF / 10.5",
+     "option1": "ALF",
+     "option2": "10.5",
+     "option3": null,
+     "available": false,
+     "price": 15000,
+     "compare_at_price": 18000
+    },
+    {
+     "title": "ALF / 11",
+     "option1": "ALF",
+     "option2": "11",
+     "option3": null,
+     "available": false,
+     "price": 15000,
+     "compare_at_price": 18000
+    },
+    {
+     "title": "ALF / 11.5",
+     "option1": "ALF",
+     "option2": "11.5",
+     "option3": null,
+     "available": true,
+     "price": 15000,
+     "compare_at_price": 18000
+    },
+    {
+     "title": "ALF / 12",
+     "option1": "ALF",
+     "option2": "12",
+     "option3": null,
+     "available": false,
+     "price": 15000,
+     "compare_at_price": 18000
+    },
+    {
+     "title": "ALF / 12.5",
+     "option1": "ALF",
+     "option2": "12.5",
+     "option3": null,
+     "available": true,
+     "price": 15000,
+     "compare_at_price": 18000
+    },
+    {
+     "title": "ALF / 13",
+     "option1": "ALF",
+     "option2": "13",
+     "option3": null,
+     "available": false,
+     "price": 15000,
+     "compare_at_price": 18000
+    },
+    {
+     "title": "ALF / 14",
+     "option1": "ALF",
+     "option2": "14",
+     "option3": null,
+     "available": false,
+     "price": 15000,
+     "compare_at_price": 18000
+    }
+   ]
+  },
+  "https://tcrunningco.com/search/suggest.json?q=hoka%20clifton&resources[type]=product&resources[limit]=10": {
+   "resources": {
+    "results": {
+     "products": [
+      {
+       "handle": "mens-clifton-10-bwht-black-white",
+       "title": "Men's Clifton 10 (BWHT - Black/White)"
+      },
+      {
+       "handle": "mens-clifton-11-glct-galactic-grey-stardust",
+       "title": "Men's Clifton 11 (GLCT - Galactic Grey/Stardust)"
+      },
+      {
+       "handle": "mens-clifton-pro-glm-mlsp-mineral-blue-sprouted-green",
+       "title": "Men's Clifton Pro GLM (MLSP - Mineral Blue/Sprouted Green)"
+      },
+      {
+       "handle": "mens-clifton-11-nntn-neon-tangerine-frost",
+       "title": "Men's Clifton 11 (NNTN - Neon Tangerine/Frost)"
+      },
+      {
+       "handle": "mens-clifton-11-bwht-black-white",
+       "title": "Men's Clifton 11 (BWHT - Black/White)"
+      },
+      {
+       "handle": "mens-clifton-11-wide-glct-galactic-grey-stardust",
+       "title": "Men's Clifton 11 WIDE (GLCT - Galactic Grey/Stardust)"
+      },
+      {
+       "handle": "mens-clifton-pro-sryg-stellar-grey-galactic-grey",
+       "title": "Men's Clifton Pro (SRYG - Stellar Grey/Galactic Grey)"
+      },
+      {
+       "handle": "womens-clifton-pro-glm-akp-alabaster-pink-opal",
+       "title": "Women's Clifton Pro GLM (AKP - Alabaster/Pink Opal)"
+      },
+      {
+       "handle": "mens-clifton-11-bypb-boulder-grey-pebble-grey",
+       "title": "Men's Clifton 11 (BYPB - Boulder Grey/Pebble Grey)"
+      },
+      {
+       "handle": "mens-clifton-11-sccg-stucco-grout",
+       "title": "Men's Clifton 11 (SCCG - Stucco/Grout)"
+      }
+     ]
+    }
+   }
+  },
+  "https://tcrunningco.com/products/mens-clifton-10-bwht-black-white.js": {
+   "title": "Men's Clifton 10 (BWHT - Black/White)",
+   "handle": "mens-clifton-10-bwht-black-white",
+   "vendor": "Hoka",
+   "type": "Footwear",
+   "tags": [
+    "Closeout",
+    "Mens",
+    "Neutral",
+    "Road"
+   ],
+   "variants": [
+    {
+     "title": "7",
+     "option1": "7",
+     "option2": null,
+     "option3": null,
+     "available": false,
+     "price": 9995,
+     "compare_at_price": 15500
+    },
+    {
+     "title": "7.5",
+     "option1": "7.5",
+     "option2": null,
+     "option3": null,
+     "available": false,
+     "price": 9995,
+     "compare_at_price": 15500
+    },
+    {
+     "title": "8",
+     "option1": "8",
+     "option2": null,
+     "option3": null,
+     "available": false,
+     "price": 9995,
+     "compare_at_price": 15500
+    },
+    {
+     "title": "8.5",
+     "option1": "8.5",
+     "option2": null,
+     "option3": null,
+     "available": false,
+     "price": 9995,
+     "compare_at_price": 15500
+    },
+    {
+     "title": "9",
+     "option1": "9",
+     "option2": null,
+     "option3": null,
+     "available": false,
+     "price": 9995,
+     "compare_at_price": 15500
+    },
+    {
+     "title": "9.5",
+     "option1": "9.5",
+     "option2": null,
+     "option3": null,
+     "available": false,
+     "price": 9995,
+     "compare_at_price": 15500
+    },
+    {
+     "title": "10",
+     "option1": "10",
+     "option2": null,
+     "option3": null,
+     "available": false,
+     "price": 9995,
+     "compare_at_price": 15500
+    },
+    {
+     "title": "10.5",
+     "option1": "10.5",
+     "option2": null,
+     "option3": null,
+     "available": false,
+     "price": 9995,
+     "compare_at_price": 15500
+    },
+    {
+     "title": "11",
+     "option1": "11",
+     "option2": null,
+     "option3": null,
+     "available": false,
+     "price": 9995,
+     "compare_at_price": 15500
+    },
+    {
+     "title": "11.5",
+     "option1": "11.5",
+     "option2": null,
+     "option3": null,
+     "available": true,
+     "price": 9995,
+     "compare_at_price": 15500
+    },
+    {
+     "title": "12",
+     "option1": "12",
+     "option2": null,
+     "option3": null,
+     "available": false,
+     "price": 9995,
+     "compare_at_price": 15500
+    },
+    {
+     "title": "12.5",
+     "option1": "12.5",
+     "option2": null,
+     "option3": null,
+     "available": false,
+     "price": 9995,
+     "compare_at_price": 15500
+    },
+    {
+     "title": "13",
+     "option1": "13",
+     "option2": null,
+     "option3": null,
+     "available": false,
+     "price": 9995,
+     "compare_at_price": 15500
+    },
+    {
+     "title": "14",
+     "option1": "14",
+     "option2": null,
+     "option3": null,
+     "available": false,
+     "price": 9995,
+     "compare_at_price": 15500
+    },
+    {
+     "title": "15",
+     "option1": "15",
+     "option2": null,
+     "option3": null,
+     "available": false,
+     "price": 9995,
+     "compare_at_price": 15500
+    }
+   ]
+  },
+  "https://tcrunningco.com/products/mens-clifton-11-glct-galactic-grey-stardust.js": {
+   "title": "Men's Clifton 11 (GLCT - Galactic Grey/Stardust)",
+   "handle": "mens-clifton-11-glct-galactic-grey-stardust",
+   "vendor": "Hoka",
+   "type": "Footwear",
+   "tags": [
+    "Coach",
+    "coupon",
+    "Employee",
+    "Mens",
+    "Neutral",
+    "Road",
+    "sale"
+   ],
+   "variants": [
+    {
+     "title": "7",
+     "option1": "7",
+     "option2": null,
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "7.5",
+     "option1": "7.5",
+     "option2": null,
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "8",
+     "option1": "8",
+     "option2": null,
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "8.5",
+     "option1": "8.5",
+     "option2": null,
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "9",
+     "option1": "9",
+     "option2": null,
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "9.5",
+     "option1": "9.5",
+     "option2": null,
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "10",
+     "option1": "10",
+     "option2": null,
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "10.5",
+     "option1": "10.5",
+     "option2": null,
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "11",
+     "option1": "11",
+     "option2": null,
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "11.5",
+     "option1": "11.5",
+     "option2": null,
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "12",
+     "option1": "12",
+     "option2": null,
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "12.5",
+     "option1": "12.5",
+     "option2": null,
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "13",
+     "option1": "13",
+     "option2": null,
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "14",
+     "option1": "14",
+     "option2": null,
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "15",
+     "option1": "15",
+     "option2": null,
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    }
+   ]
+  },
+  "https://tcrunningco.com/products/mens-clifton-pro-glm-mlsp-mineral-blue-sprouted-green.js": {
+   "title": "Men's Clifton Pro GLM (MLSP - Mineral Blue/Sprouted Green)",
+   "handle": "mens-clifton-pro-glm-mlsp-mineral-blue-sprouted-green",
+   "vendor": "Hoka",
+   "type": "Footwear",
+   "tags": [
+    "Coach",
+    "coupon",
+    "Employee",
+    "Mens",
+    "Neutral",
+    "Road",
+    "sale"
+   ],
+   "variants": [
+    {
+     "title": "7",
+     "option1": "7",
+     "option2": null,
+     "option3": null,
+     "available": false,
+     "price": 16500,
+     "compare_at_price": null
+    },
+    {
+     "title": "7.5",
+     "option1": "7.5",
+     "option2": null,
+     "option3": null,
+     "available": false,
+     "price": 16500,
+     "compare_at_price": null
+    },
+    {
+     "title": "8",
+     "option1": "8",
+     "option2": null,
+     "option3": null,
+     "available": false,
+     "price": 16500,
+     "compare_at_price": null
+    },
+    {
+     "title": "8.5",
+     "option1": "8.5",
+     "option2": null,
+     "option3": null,
+     "available": false,
+     "price": 16500,
+     "compare_at_price": null
+    },
+    {
+     "title": "9",
+     "option1": "9",
+     "option2": null,
+     "option3": null,
+     "available": true,
+     "price": 16500,
+     "compare_at_price": null
+    },
+    {
+     "title": "9.5",
+     "option1": "9.5",
+     "option2": null,
+     "option3": null,
+     "available": true,
+     "price": 16500,
+     "compare_at_price": null
+    },
+    {
+     "title": "10",
+     "option1": "10",
+     "option2": null,
+     "option3": null,
+     "available": true,
+     "price": 16500,
+     "compare_at_price": null
+    },
+    {
+     "title": "10.5",
+     "option1": "10.5",
+     "option2": null,
+     "option3": null,
+     "available": true,
+     "price": 16500,
+     "compare_at_price": null
+    },
+    {
+     "title": "11",
+     "option1": "11",
+     "option2": null,
+     "option3": null,
+     "available": true,
+     "price": 16500,
+     "compare_at_price": null
+    },
+    {
+     "title": "11.5",
+     "option1": "11.5",
+     "option2": null,
+     "option3": null,
+     "available": true,
+     "price": 16500,
+     "compare_at_price": null
+    },
+    {
+     "title": "12",
+     "option1": "12",
+     "option2": null,
+     "option3": null,
+     "available": true,
+     "price": 16500,
+     "compare_at_price": null
+    },
+    {
+     "title": "12.5",
+     "option1": "12.5",
+     "option2": null,
+     "option3": null,
+     "available": false,
+     "price": 16500,
+     "compare_at_price": null
+    },
+    {
+     "title": "13",
+     "option1": "13",
+     "option2": null,
+     "option3": null,
+     "available": false,
+     "price": 16500,
+     "compare_at_price": null
+    },
+    {
+     "title": "14",
+     "option1": "14",
+     "option2": null,
+     "option3": null,
+     "available": false,
+     "price": 16500,
+     "compare_at_price": null
+    }
+   ]
+  },
+  "https://tcrunningco.com/products/mens-clifton-11-nntn-neon-tangerine-frost.js": {
+   "title": "Men's Clifton 11 (NNTN - Neon Tangerine/Frost)",
+   "handle": "mens-clifton-11-nntn-neon-tangerine-frost",
+   "vendor": "Hoka",
+   "type": "Footwear",
+   "tags": [
+    "Coach",
+    "coupon",
+    "Employee",
+    "Mens",
+    "Neutral",
+    "Road",
+    "sale"
+   ],
+   "variants": [
+    {
+     "title": "7",
+     "option1": "7",
+     "option2": null,
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "7.5",
+     "option1": "7.5",
+     "option2": null,
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "8",
+     "option1": "8",
+     "option2": null,
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "8.5",
+     "option1": "8.5",
+     "option2": null,
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "9",
+     "option1": "9",
+     "option2": null,
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "9.5",
+     "option1": "9.5",
+     "option2": null,
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "10",
+     "option1": "10",
+     "option2": null,
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "10.5",
+     "option1": "10.5",
+     "option2": null,
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "11",
+     "option1": "11",
+     "option2": null,
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "11.5",
+     "option1": "11.5",
+     "option2": null,
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "12",
+     "option1": "12",
+     "option2": null,
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "12.5",
+     "option1": "12.5",
+     "option2": null,
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "13",
+     "option1": "13",
+     "option2": null,
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "14",
+     "option1": "14",
+     "option2": null,
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "15",
+     "option1": "15",
+     "option2": null,
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    }
+   ]
+  },
+  "https://tcrunningco.com/products/mens-clifton-11-bwht-black-white.js": {
+   "title": "Men's Clifton 11 (BWHT - Black/White)",
+   "handle": "mens-clifton-11-bwht-black-white",
+   "vendor": "Hoka",
+   "type": "Footwear",
+   "tags": [
+    "Coach",
+    "coupon",
+    "Employee",
+    "Mens",
+    "Neutral",
+    "Road",
+    "sale"
+   ],
+   "variants": [
+    {
+     "title": "7",
+     "option1": "7",
+     "option2": null,
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "7.5",
+     "option1": "7.5",
+     "option2": null,
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "8",
+     "option1": "8",
+     "option2": null,
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "8.5",
+     "option1": "8.5",
+     "option2": null,
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "9",
+     "option1": "9",
+     "option2": null,
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "9.5",
+     "option1": "9.5",
+     "option2": null,
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "10",
+     "option1": "10",
+     "option2": null,
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "10.5",
+     "option1": "10.5",
+     "option2": null,
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "11",
+     "option1": "11",
+     "option2": null,
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "11.5",
+     "option1": "11.5",
+     "option2": null,
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "12",
+     "option1": "12",
+     "option2": null,
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "12.5",
+     "option1": "12.5",
+     "option2": null,
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "13",
+     "option1": "13",
+     "option2": null,
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "14",
+     "option1": "14",
+     "option2": null,
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "15",
+     "option1": "15",
+     "option2": null,
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    }
+   ]
+  },
+  "https://tcrunningco.com/products/mens-clifton-11-wide-glct-galactic-grey-stardust.js": {
+   "title": "Men's Clifton 11 WIDE (GLCT - Galactic Grey/Stardust)",
+   "handle": "mens-clifton-11-wide-glct-galactic-grey-stardust",
+   "vendor": "Hoka",
+   "type": "Footwear",
+   "tags": [
+    "Coach",
+    "coupon",
+    "Employee",
+    "Mens",
+    "Neutral",
+    "Road",
+    "sale",
+    "wide"
+   ],
+   "variants": [
+    {
+     "title": "7 / 2E",
+     "option1": "7",
+     "option2": "2E",
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "7.5 / 2E",
+     "option1": "7.5",
+     "option2": "2E",
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "8 / 2E",
+     "option1": "8",
+     "option2": "2E",
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "8.5 / 2E",
+     "option1": "8.5",
+     "option2": "2E",
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "9 / 2E",
+     "option1": "9",
+     "option2": "2E",
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "9.5 / 2E",
+     "option1": "9.5",
+     "option2": "2E",
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "10 / 2E",
+     "option1": "10",
+     "option2": "2E",
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "10.5 / 2E",
+     "option1": "10.5",
+     "option2": "2E",
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "11 / 2E",
+     "option1": "11",
+     "option2": "2E",
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "11.5 / 2E",
+     "option1": "11.5",
+     "option2": "2E",
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "12 / 2E",
+     "option1": "12",
+     "option2": "2E",
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "12.5 / 2E",
+     "option1": "12.5",
+     "option2": "2E",
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "13 / 2E",
+     "option1": "13",
+     "option2": "2E",
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "14 / 2E",
+     "option1": "14",
+     "option2": "2E",
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "15 / 2E",
+     "option1": "15",
+     "option2": "2E",
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    }
+   ]
+  },
+  "https://tcrunningco.com/products/mens-clifton-pro-sryg-stellar-grey-galactic-grey.js": {
+   "title": "Men's Clifton Pro (SRYG - Stellar Grey/Galactic Grey)",
+   "handle": "mens-clifton-pro-sryg-stellar-grey-galactic-grey",
+   "vendor": "Hoka",
+   "type": "Footwear",
+   "tags": [
+    "Coach",
+    "coupon",
+    "Employee",
+    "Mens",
+    "Neutral",
+    "Road",
+    "sale"
+   ],
+   "variants": [
+    {
+     "title": "7",
+     "option1": "7",
+     "option2": null,
+     "option3": null,
+     "available": false,
+     "price": 16500,
+     "compare_at_price": null
+    },
+    {
+     "title": "7.5",
+     "option1": "7.5",
+     "option2": null,
+     "option3": null,
+     "available": false,
+     "price": 16500,
+     "compare_at_price": null
+    },
+    {
+     "title": "8",
+     "option1": "8",
+     "option2": null,
+     "option3": null,
+     "available": false,
+     "price": 16500,
+     "compare_at_price": null
+    },
+    {
+     "title": "8.5",
+     "option1": "8.5",
+     "option2": null,
+     "option3": null,
+     "available": false,
+     "price": 16500,
+     "compare_at_price": null
+    },
+    {
+     "title": "9",
+     "option1": "9",
+     "option2": null,
+     "option3": null,
+     "available": true,
+     "price": 16500,
+     "compare_at_price": null
+    },
+    {
+     "title": "9.5",
+     "option1": "9.5",
+     "option2": null,
+     "option3": null,
+     "available": false,
+     "price": 16500,
+     "compare_at_price": null
+    },
+    {
+     "title": "10",
+     "option1": "10",
+     "option2": null,
+     "option3": null,
+     "available": false,
+     "price": 16500,
+     "compare_at_price": null
+    },
+    {
+     "title": "10.5",
+     "option1": "10.5",
+     "option2": null,
+     "option3": null,
+     "available": true,
+     "price": 16500,
+     "compare_at_price": null
+    },
+    {
+     "title": "11",
+     "option1": "11",
+     "option2": null,
+     "option3": null,
+     "available": true,
+     "price": 16500,
+     "compare_at_price": null
+    },
+    {
+     "title": "11.5",
+     "option1": "11.5",
+     "option2": null,
+     "option3": null,
+     "available": false,
+     "price": 16500,
+     "compare_at_price": null
+    },
+    {
+     "title": "12",
+     "option1": "12",
+     "option2": null,
+     "option3": null,
+     "available": false,
+     "price": 16500,
+     "compare_at_price": null
+    },
+    {
+     "title": "12.5",
+     "option1": "12.5",
+     "option2": null,
+     "option3": null,
+     "available": false,
+     "price": 16500,
+     "compare_at_price": null
+    },
+    {
+     "title": "13",
+     "option1": "13",
+     "option2": null,
+     "option3": null,
+     "available": true,
+     "price": 16500,
+     "compare_at_price": null
+    },
+    {
+     "title": "14",
+     "option1": "14",
+     "option2": null,
+     "option3": null,
+     "available": false,
+     "price": 16500,
+     "compare_at_price": null
+    }
+   ]
+  },
+  "https://tcrunningco.com/products/womens-clifton-pro-glm-akp-alabaster-pink-opal.js": {
+   "title": "Women's Clifton Pro GLM (AKP - Alabaster/Pink Opal)",
+   "handle": "womens-clifton-pro-glm-akp-alabaster-pink-opal",
+   "vendor": "Hoka",
+   "type": "Footwear",
+   "tags": [
+    "Coach",
+    "coupon",
+    "Employee",
+    "Neutral",
+    "Road",
+    "sale",
+    "Womens"
+   ],
+   "variants": [
+    {
+     "title": "6",
+     "option1": "6",
+     "option2": null,
+     "option3": null,
+     "available": false,
+     "price": 16500,
+     "compare_at_price": null
+    },
+    {
+     "title": "6.5",
+     "option1": "6.5",
+     "option2": null,
+     "option3": null,
+     "available": false,
+     "price": 16500,
+     "compare_at_price": null
+    },
+    {
+     "title": "7",
+     "option1": "7",
+     "option2": null,
+     "option3": null,
+     "available": true,
+     "price": 16500,
+     "compare_at_price": null
+    },
+    {
+     "title": "7.5",
+     "option1": "7.5",
+     "option2": null,
+     "option3": null,
+     "available": true,
+     "price": 16500,
+     "compare_at_price": null
+    },
+    {
+     "title": "8",
+     "option1": "8",
+     "option2": null,
+     "option3": null,
+     "available": false,
+     "price": 16500,
+     "compare_at_price": null
+    },
+    {
+     "title": "8.5",
+     "option1": "8.5",
+     "option2": null,
+     "option3": null,
+     "available": true,
+     "price": 16500,
+     "compare_at_price": null
+    },
+    {
+     "title": "9",
+     "option1": "9",
+     "option2": null,
+     "option3": null,
+     "available": true,
+     "price": 16500,
+     "compare_at_price": null
+    },
+    {
+     "title": "9.5",
+     "option1": "9.5",
+     "option2": null,
+     "option3": null,
+     "available": true,
+     "price": 16500,
+     "compare_at_price": null
+    },
+    {
+     "title": "10",
+     "option1": "10",
+     "option2": null,
+     "option3": null,
+     "available": true,
+     "price": 16500,
+     "compare_at_price": null
+    },
+    {
+     "title": "10.5",
+     "option1": "10.5",
+     "option2": null,
+     "option3": null,
+     "available": false,
+     "price": 16500,
+     "compare_at_price": null
+    },
+    {
+     "title": "11",
+     "option1": "11",
+     "option2": null,
+     "option3": null,
+     "available": false,
+     "price": 16500,
+     "compare_at_price": null
+    }
+   ]
+  },
+  "https://tcrunningco.com/products/mens-clifton-11-bypb-boulder-grey-pebble-grey.js": {
+   "title": "Men's Clifton 11 (BYPB - Boulder Grey/Pebble Grey)",
+   "handle": "mens-clifton-11-bypb-boulder-grey-pebble-grey",
+   "vendor": "Hoka",
+   "type": "Footwear",
+   "tags": [
+    "Coach",
+    "coupon",
+    "Employee",
+    "Mens",
+    "Neutral",
+    "Road",
+    "sale"
+   ],
+   "variants": [
+    {
+     "title": "7",
+     "option1": "7",
+     "option2": null,
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "7.5",
+     "option1": "7.5",
+     "option2": null,
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "8",
+     "option1": "8",
+     "option2": null,
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "8.5",
+     "option1": "8.5",
+     "option2": null,
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "9",
+     "option1": "9",
+     "option2": null,
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "9.5",
+     "option1": "9.5",
+     "option2": null,
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "10",
+     "option1": "10",
+     "option2": null,
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "10.5",
+     "option1": "10.5",
+     "option2": null,
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "11",
+     "option1": "11",
+     "option2": null,
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "11.5",
+     "option1": "11.5",
+     "option2": null,
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "12",
+     "option1": "12",
+     "option2": null,
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "12.5",
+     "option1": "12.5",
+     "option2": null,
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "13",
+     "option1": "13",
+     "option2": null,
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "14",
+     "option1": "14",
+     "option2": null,
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "15",
+     "option1": "15",
+     "option2": null,
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    }
+   ]
+  },
+  "https://tcrunningco.com/products/mens-clifton-11-sccg-stucco-grout.js": {
+   "title": "Men's Clifton 11 (SCCG - Stucco/Grout)",
+   "handle": "mens-clifton-11-sccg-stucco-grout",
+   "vendor": "Hoka",
+   "type": "Footwear",
+   "tags": [
+    "Coach",
+    "coupon",
+    "Employee",
+    "Mens",
+    "Neutral",
+    "Road",
+    "sale"
+   ],
+   "variants": [
+    {
+     "title": "7",
+     "option1": "7",
+     "option2": null,
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "7.5",
+     "option1": "7.5",
+     "option2": null,
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "8",
+     "option1": "8",
+     "option2": null,
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "8.5",
+     "option1": "8.5",
+     "option2": null,
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "9",
+     "option1": "9",
+     "option2": null,
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "9.5",
+     "option1": "9.5",
+     "option2": null,
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "10",
+     "option1": "10",
+     "option2": null,
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "10.5",
+     "option1": "10.5",
+     "option2": null,
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "11",
+     "option1": "11",
+     "option2": null,
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "11.5",
+     "option1": "11.5",
+     "option2": null,
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "12",
+     "option1": "12",
+     "option2": null,
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "12.5",
+     "option1": "12.5",
+     "option2": null,
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "13",
+     "option1": "13",
+     "option2": null,
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "14",
+     "option1": "14",
+     "option2": null,
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "15",
+     "option1": "15",
+     "option2": null,
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    }
+   ]
+  },
+  "https://tcrunningco.com/search/suggest.json?q=hoka%20clifton%20men%20wide&resources[type]=product&resources[limit]=10": {
+   "resources": {
+    "results": {
+     "products": [
+      {
+       "handle": "mens-clifton-11-wide-glct-galactic-grey-stardust",
+       "title": "Men's Clifton 11 WIDE (GLCT - Galactic Grey/Stardust)"
+      },
+      {
+       "handle": "mens-clifton-pro-wide-fstv-frost-virtual-blue",
+       "title": "Men's Clifton Pro WIDE (FSTV - Frost/Virtual Blue)"
+      },
+      {
+       "handle": "mens-clifton-11-extra-wide-bwht-black-white",
+       "title": "Men's Clifton 11 EXTRA WIDE (BWHT - Black/White)"
+      },
+      {
+       "handle": "mens-clifton-pro-wide-vft-varsity-navy-soft-cobalt",
+       "title": "Men's Clifton Pro WIDE (VFT - Varsity Navy/Soft Cobalt)"
+      },
+      {
+       "handle": "mens-clifton-11-wide-bwht-black-white",
+       "title": "Men's Clifton 11 WIDE (BWHT - Black/White)"
+      },
+      {
+       "handle": "mens-clifton-pro-wide-cmcgr-cosmic-grey-black",
+       "title": "Men's Clifton Pro WIDE (CMCGR - Cosmic Grey/Black)"
+      },
+      {
+       "handle": "mens-clifton-11-wide-flck-frost-black",
+       "title": "Men's Clifton 11 WIDE (FLCK - Frost/Black)"
+      },
+      {
+       "handle": "mens-clifton-11-wide-sccg-stucco-grout",
+       "title": "Men's Clifton 11 WIDE (SCCG - Stucco/Grout)"
+      },
+      {
+       "handle": "mens-clifton-11-wide-avrv-antique-olive-river-rock-grey",
+       "title": "Men's Clifton 11 WIDE (AVRV - Antique Olive/River Rock Grey)"
+      },
+      {
+       "handle": "mens-clifton-10-bwht-black-white",
+       "title": "Men's Clifton 10 (BWHT - Black/White)"
+      }
+     ]
+    }
+   }
+  },
+  "https://tcrunningco.com/products/mens-clifton-pro-wide-fstv-frost-virtual-blue.js": {
+   "title": "Men's Clifton Pro WIDE (FSTV - Frost/Virtual Blue)",
+   "handle": "mens-clifton-pro-wide-fstv-frost-virtual-blue",
+   "vendor": "Hoka",
+   "type": "Footwear",
+   "tags": [
+    "Coach",
+    "coupon",
+    "Employee",
+    "Mens",
+    "Neutral",
+    "Road",
+    "sale",
+    "wide"
+   ],
+   "variants": [
+    {
+     "title": "7 / 2E",
+     "option1": "7",
+     "option2": "2E",
+     "option3": null,
+     "available": false,
+     "price": 16500,
+     "compare_at_price": null
+    },
+    {
+     "title": "7.5 / 2E",
+     "option1": "7.5",
+     "option2": "2E",
+     "option3": null,
+     "available": false,
+     "price": 16500,
+     "compare_at_price": null
+    },
+    {
+     "title": "8 / 2E",
+     "option1": "8",
+     "option2": "2E",
+     "option3": null,
+     "available": false,
+     "price": 16500,
+     "compare_at_price": null
+    },
+    {
+     "title": "8.5 / 2E",
+     "option1": "8.5",
+     "option2": "2E",
+     "option3": null,
+     "available": false,
+     "price": 16500,
+     "compare_at_price": null
+    },
+    {
+     "title": "9 / 2E",
+     "option1": "9",
+     "option2": "2E",
+     "option3": null,
+     "available": false,
+     "price": 16500,
+     "compare_at_price": null
+    },
+    {
+     "title": "9.5 / 2E",
+     "option1": "9.5",
+     "option2": "2E",
+     "option3": null,
+     "available": false,
+     "price": 16500,
+     "compare_at_price": null
+    },
+    {
+     "title": "10 / 2E",
+     "option1": "10",
+     "option2": "2E",
+     "option3": null,
+     "available": true,
+     "price": 16500,
+     "compare_at_price": null
+    },
+    {
+     "title": "10.5 / 2E",
+     "option1": "10.5",
+     "option2": "2E",
+     "option3": null,
+     "available": true,
+     "price": 16500,
+     "compare_at_price": null
+    },
+    {
+     "title": "11 / 2E",
+     "option1": "11",
+     "option2": "2E",
+     "option3": null,
+     "available": true,
+     "price": 16500,
+     "compare_at_price": null
+    },
+    {
+     "title": "11.5 / 2E",
+     "option1": "11.5",
+     "option2": "2E",
+     "option3": null,
+     "available": false,
+     "price": 16500,
+     "compare_at_price": null
+    },
+    {
+     "title": "12 / 2E",
+     "option1": "12",
+     "option2": "2E",
+     "option3": null,
+     "available": true,
+     "price": 16500,
+     "compare_at_price": null
+    },
+    {
+     "title": "12.5 / 2E",
+     "option1": "12.5",
+     "option2": "2E",
+     "option3": null,
+     "available": false,
+     "price": 16500,
+     "compare_at_price": null
+    },
+    {
+     "title": "13 / 2E",
+     "option1": "13",
+     "option2": "2E",
+     "option3": null,
+     "available": false,
+     "price": 16500,
+     "compare_at_price": null
+    },
+    {
+     "title": "14 / 2E",
+     "option1": "14",
+     "option2": "2E",
+     "option3": null,
+     "available": false,
+     "price": 16500,
+     "compare_at_price": null
+    }
+   ]
+  },
+  "https://tcrunningco.com/products/mens-clifton-11-extra-wide-bwht-black-white.js": {
+   "title": "Men's Clifton 11 EXTRA WIDE (BWHT - Black/White)",
+   "handle": "mens-clifton-11-extra-wide-bwht-black-white",
+   "vendor": "Hoka",
+   "type": "Footwear",
+   "tags": [
+    "Coach",
+    "coupon",
+    "Employee",
+    "Extra Wide",
+    "Mens",
+    "Neutral",
+    "Road",
+    "sale"
+   ],
+   "variants": [
+    {
+     "title": "8 / 4E",
+     "option1": "8",
+     "option2": "4E",
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "8.5 / 4E",
+     "option1": "8.5",
+     "option2": "4E",
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "9 / 4E",
+     "option1": "9",
+     "option2": "4E",
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "9.5 / 4E",
+     "option1": "9.5",
+     "option2": "4E",
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "10 / 4E",
+     "option1": "10",
+     "option2": "4E",
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "10.5 / 4E",
+     "option1": "10.5",
+     "option2": "4E",
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "11 / 4E",
+     "option1": "11",
+     "option2": "4E",
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "11.5 / 4E",
+     "option1": "11.5",
+     "option2": "4E",
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "12 / 4E",
+     "option1": "12",
+     "option2": "4E",
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "12.5 / 4E",
+     "option1": "12.5",
+     "option2": "4E",
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "13 / 4E",
+     "option1": "13",
+     "option2": "4E",
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "14 / 4E",
+     "option1": "14",
+     "option2": "4E",
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    }
+   ]
+  },
+  "https://tcrunningco.com/products/mens-clifton-pro-wide-vft-varsity-navy-soft-cobalt.js": {
+   "title": "Men's Clifton Pro WIDE (VFT - Varsity Navy/Soft Cobalt)",
+   "handle": "mens-clifton-pro-wide-vft-varsity-navy-soft-cobalt",
+   "vendor": "Hoka",
+   "type": "Footwear",
+   "tags": [
+    "Coach",
+    "coupon",
+    "Employee",
+    "Mens",
+    "Neutral",
+    "Road",
+    "sale",
+    "wide"
+   ],
+   "variants": [
+    {
+     "title": "7 / 2E",
+     "option1": "7",
+     "option2": "2E",
+     "option3": null,
+     "available": false,
+     "price": 16500,
+     "compare_at_price": null
+    },
+    {
+     "title": "7.5 / 2E",
+     "option1": "7.5",
+     "option2": "2E",
+     "option3": null,
+     "available": false,
+     "price": 16500,
+     "compare_at_price": null
+    },
+    {
+     "title": "8 / 2E",
+     "option1": "8",
+     "option2": "2E",
+     "option3": null,
+     "available": false,
+     "price": 16500,
+     "compare_at_price": null
+    },
+    {
+     "title": "8.5 / 2E",
+     "option1": "8.5",
+     "option2": "2E",
+     "option3": null,
+     "available": false,
+     "price": 16500,
+     "compare_at_price": null
+    },
+    {
+     "title": "9 / 2E",
+     "option1": "9",
+     "option2": "2E",
+     "option3": null,
+     "available": true,
+     "price": 16500,
+     "compare_at_price": null
+    },
+    {
+     "title": "9.5 / 2E",
+     "option1": "9.5",
+     "option2": "2E",
+     "option3": null,
+     "available": true,
+     "price": 16500,
+     "compare_at_price": null
+    },
+    {
+     "title": "10 / 2E",
+     "option1": "10",
+     "option2": "2E",
+     "option3": null,
+     "available": true,
+     "price": 16500,
+     "compare_at_price": null
+    },
+    {
+     "title": "10.5 / 2E",
+     "option1": "10.5",
+     "option2": "2E",
+     "option3": null,
+     "available": false,
+     "price": 16500,
+     "compare_at_price": null
+    },
+    {
+     "title": "11 / 2E",
+     "option1": "11",
+     "option2": "2E",
+     "option3": null,
+     "available": true,
+     "price": 16500,
+     "compare_at_price": null
+    },
+    {
+     "title": "11.5 / 2E",
+     "option1": "11.5",
+     "option2": "2E",
+     "option3": null,
+     "available": true,
+     "price": 16500,
+     "compare_at_price": null
+    },
+    {
+     "title": "12 / 2E",
+     "option1": "12",
+     "option2": "2E",
+     "option3": null,
+     "available": true,
+     "price": 16500,
+     "compare_at_price": null
+    },
+    {
+     "title": "12.5 / 2E",
+     "option1": "12.5",
+     "option2": "2E",
+     "option3": null,
+     "available": true,
+     "price": 16500,
+     "compare_at_price": null
+    },
+    {
+     "title": "13 / 2E",
+     "option1": "13",
+     "option2": "2E",
+     "option3": null,
+     "available": true,
+     "price": 16500,
+     "compare_at_price": null
+    },
+    {
+     "title": "14 / 2E",
+     "option1": "14",
+     "option2": "2E",
+     "option3": null,
+     "available": false,
+     "price": 16500,
+     "compare_at_price": null
+    }
+   ]
+  },
+  "https://tcrunningco.com/products/mens-clifton-11-wide-bwht-black-white.js": {
+   "title": "Men's Clifton 11 WIDE (BWHT - Black/White)",
+   "handle": "mens-clifton-11-wide-bwht-black-white",
+   "vendor": "Hoka",
+   "type": "Footwear",
+   "tags": [
+    "Coach",
+    "coupon",
+    "Employee",
+    "Mens",
+    "Neutral",
+    "Road",
+    "sale",
+    "wide"
+   ],
+   "variants": [
+    {
+     "title": "7 / 2E",
+     "option1": "7",
+     "option2": "2E",
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "7.5 / 2E",
+     "option1": "7.5",
+     "option2": "2E",
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "8 / 2E",
+     "option1": "8",
+     "option2": "2E",
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "8.5 / 2E",
+     "option1": "8.5",
+     "option2": "2E",
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "9 / 2E",
+     "option1": "9",
+     "option2": "2E",
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "9.5 / 2E",
+     "option1": "9.5",
+     "option2": "2E",
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "10 / 2E",
+     "option1": "10",
+     "option2": "2E",
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "10.5 / 2E",
+     "option1": "10.5",
+     "option2": "2E",
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "11 / 2E",
+     "option1": "11",
+     "option2": "2E",
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "11.5 / 2E",
+     "option1": "11.5",
+     "option2": "2E",
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "12 / 2E",
+     "option1": "12",
+     "option2": "2E",
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "12.5 / 2E",
+     "option1": "12.5",
+     "option2": "2E",
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "13 / 2E",
+     "option1": "13",
+     "option2": "2E",
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "14 / 2E",
+     "option1": "14",
+     "option2": "2E",
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "15 / 2E",
+     "option1": "15",
+     "option2": "2E",
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    }
+   ]
+  },
+  "https://tcrunningco.com/products/mens-clifton-pro-wide-cmcgr-cosmic-grey-black.js": {
+   "title": "Men's Clifton Pro WIDE (CMCGR - Cosmic Grey/Black)",
+   "handle": "mens-clifton-pro-wide-cmcgr-cosmic-grey-black",
+   "vendor": "Hoka",
+   "type": "Footwear",
+   "tags": [
+    "Coach",
+    "coupon",
+    "Employee",
+    "Mens",
+    "Neutral",
+    "Road",
+    "sale",
+    "wide"
+   ],
+   "variants": [
+    {
+     "title": "7 / 2E",
+     "option1": "7",
+     "option2": "2E",
+     "option3": null,
+     "available": false,
+     "price": 16500,
+     "compare_at_price": null
+    },
+    {
+     "title": "7.5 / 2E",
+     "option1": "7.5",
+     "option2": "2E",
+     "option3": null,
+     "available": false,
+     "price": 16500,
+     "compare_at_price": null
+    },
+    {
+     "title": "8 / 2E",
+     "option1": "8",
+     "option2": "2E",
+     "option3": null,
+     "available": false,
+     "price": 16500,
+     "compare_at_price": null
+    },
+    {
+     "title": "8.5 / 2E",
+     "option1": "8.5",
+     "option2": "2E",
+     "option3": null,
+     "available": false,
+     "price": 16500,
+     "compare_at_price": null
+    },
+    {
+     "title": "9 / 2E",
+     "option1": "9",
+     "option2": "2E",
+     "option3": null,
+     "available": false,
+     "price": 16500,
+     "compare_at_price": null
+    },
+    {
+     "title": "9.5 / 2E",
+     "option1": "9.5",
+     "option2": "2E",
+     "option3": null,
+     "available": false,
+     "price": 16500,
+     "compare_at_price": null
+    },
+    {
+     "title": "10 / 2E",
+     "option1": "10",
+     "option2": "2E",
+     "option3": null,
+     "available": false,
+     "price": 16500,
+     "compare_at_price": null
+    },
+    {
+     "title": "10.5 / 2E",
+     "option1": "10.5",
+     "option2": "2E",
+     "option3": null,
+     "available": false,
+     "price": 16500,
+     "compare_at_price": null
+    },
+    {
+     "title": "11 / 2E",
+     "option1": "11",
+     "option2": "2E",
+     "option3": null,
+     "available": true,
+     "price": 16500,
+     "compare_at_price": null
+    },
+    {
+     "title": "11.5 / 2E",
+     "option1": "11.5",
+     "option2": "2E",
+     "option3": null,
+     "available": false,
+     "price": 16500,
+     "compare_at_price": null
+    },
+    {
+     "title": "12 / 2E",
+     "option1": "12",
+     "option2": "2E",
+     "option3": null,
+     "available": false,
+     "price": 16500,
+     "compare_at_price": null
+    },
+    {
+     "title": "12.5 / 2E",
+     "option1": "12.5",
+     "option2": "2E",
+     "option3": null,
+     "available": false,
+     "price": 16500,
+     "compare_at_price": null
+    },
+    {
+     "title": "13 / 2E",
+     "option1": "13",
+     "option2": "2E",
+     "option3": null,
+     "available": false,
+     "price": 16500,
+     "compare_at_price": null
+    },
+    {
+     "title": "14 / 2E",
+     "option1": "14",
+     "option2": "2E",
+     "option3": null,
+     "available": false,
+     "price": 16500,
+     "compare_at_price": null
+    }
+   ]
+  },
+  "https://tcrunningco.com/products/mens-clifton-11-wide-flck-frost-black.js": {
+   "title": "Men's Clifton 11 WIDE (FLCK - Frost/Black)",
+   "handle": "mens-clifton-11-wide-flck-frost-black",
+   "vendor": "Hoka",
+   "type": "Footwear",
+   "tags": [
+    "Coach",
+    "coupon",
+    "Employee",
+    "Mens",
+    "Neutral",
+    "Road",
+    "sale",
+    "wide"
+   ],
+   "variants": [
+    {
+     "title": "7 / 2E",
+     "option1": "7",
+     "option2": "2E",
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "7.5 / 2E",
+     "option1": "7.5",
+     "option2": "2E",
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "8 / 2E",
+     "option1": "8",
+     "option2": "2E",
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "8.5 / 2E",
+     "option1": "8.5",
+     "option2": "2E",
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "9 / 2E",
+     "option1": "9",
+     "option2": "2E",
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "9.5 / 2E",
+     "option1": "9.5",
+     "option2": "2E",
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "10 / 2E",
+     "option1": "10",
+     "option2": "2E",
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "10.5 / 2E",
+     "option1": "10.5",
+     "option2": "2E",
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "11 / 2E",
+     "option1": "11",
+     "option2": "2E",
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "11.5 / 2E",
+     "option1": "11.5",
+     "option2": "2E",
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "12 / 2E",
+     "option1": "12",
+     "option2": "2E",
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "12.5 / 2E",
+     "option1": "12.5",
+     "option2": "2E",
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "13 / 2E",
+     "option1": "13",
+     "option2": "2E",
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "14 / 2E",
+     "option1": "14",
+     "option2": "2E",
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "15 / 2E",
+     "option1": "15",
+     "option2": "2E",
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    }
+   ]
+  },
+  "https://tcrunningco.com/products/mens-clifton-11-wide-sccg-stucco-grout.js": {
+   "title": "Men's Clifton 11 WIDE (SCCG - Stucco/Grout)",
+   "handle": "mens-clifton-11-wide-sccg-stucco-grout",
+   "vendor": "Hoka",
+   "type": "Footwear",
+   "tags": [
+    "Coach",
+    "coupon",
+    "Employee",
+    "Mens",
+    "Neutral",
+    "Road",
+    "sale",
+    "wide"
+   ],
+   "variants": [
+    {
+     "title": "7 / 2E",
+     "option1": "7",
+     "option2": "2E",
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "7.5 / 2E",
+     "option1": "7.5",
+     "option2": "2E",
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "8 / 2E",
+     "option1": "8",
+     "option2": "2E",
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "8.5 / 2E",
+     "option1": "8.5",
+     "option2": "2E",
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "9 / 2E",
+     "option1": "9",
+     "option2": "2E",
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "9.5 / 2E",
+     "option1": "9.5",
+     "option2": "2E",
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "10 / 2E",
+     "option1": "10",
+     "option2": "2E",
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "10.5 / 2E",
+     "option1": "10.5",
+     "option2": "2E",
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "11 / 2E",
+     "option1": "11",
+     "option2": "2E",
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "11.5 / 2E",
+     "option1": "11.5",
+     "option2": "2E",
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "12 / 2E",
+     "option1": "12",
+     "option2": "2E",
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "12.5 / 2E",
+     "option1": "12.5",
+     "option2": "2E",
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "13 / 2E",
+     "option1": "13",
+     "option2": "2E",
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "14 / 2E",
+     "option1": "14",
+     "option2": "2E",
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "15 / 2E",
+     "option1": "15",
+     "option2": "2E",
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    }
+   ]
+  },
+  "https://tcrunningco.com/products/mens-clifton-11-wide-avrv-antique-olive-river-rock-grey.js": {
+   "title": "Men's Clifton 11 WIDE (AVRV - Antique Olive/River Rock Grey)",
+   "handle": "mens-clifton-11-wide-avrv-antique-olive-river-rock-grey",
+   "vendor": "Hoka",
+   "type": "Footwear",
+   "tags": [
+    "Coach",
+    "coupon",
+    "Employee",
+    "Mens",
+    "Neutral",
+    "Road",
+    "sale",
+    "wide"
+   ],
+   "variants": [
+    {
+     "title": "7 / 2E",
+     "option1": "7",
+     "option2": "2E",
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "7.5 / 2E",
+     "option1": "7.5",
+     "option2": "2E",
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "8 / 2E",
+     "option1": "8",
+     "option2": "2E",
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "8.5 / 2E",
+     "option1": "8.5",
+     "option2": "2E",
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "9 / 2E",
+     "option1": "9",
+     "option2": "2E",
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "9.5 / 2E",
+     "option1": "9.5",
+     "option2": "2E",
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "10 / 2E",
+     "option1": "10",
+     "option2": "2E",
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "10.5 / 2E",
+     "option1": "10.5",
+     "option2": "2E",
+     "option3": null,
+     "available": true,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "11 / 2E",
+     "option1": "11",
+     "option2": "2E",
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "11.5 / 2E",
+     "option1": "11.5",
+     "option2": "2E",
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "12 / 2E",
+     "option1": "12",
+     "option2": "2E",
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "12.5 / 2E",
+     "option1": "12.5",
+     "option2": "2E",
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "13 / 2E",
+     "option1": "13",
+     "option2": "2E",
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "14 / 2E",
+     "option1": "14",
+     "option2": "2E",
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    },
+    {
+     "title": "15 / 2E",
+     "option1": "15",
+     "option2": "2E",
+     "option3": null,
+     "available": false,
+     "price": 15500,
+     "compare_at_price": null
+    }
+   ]
+  }
+ }
+}

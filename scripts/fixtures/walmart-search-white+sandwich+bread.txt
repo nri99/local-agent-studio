@@ -1,0 +1,81 @@
+URL: https://www.walmart.com/search?q=white+sandwich+bread
+Title: white sandwich bread - Walmart.com
+Position: scrolled 0% (page is 8 screens tall)
+This page also loaded 21 records in the background (products, results, listings...): browser_data shows them as clean fields (names, prices, links).
+Results on this page, in its order (10; names, prices and links as the page shows them):
+1. Overall pick Information, Great Value White Sandwich Bread, 20 oz, Price $1.52 7.6 ¢/oz | $1.52 | 4.5 stars | https://www.walmart.com/ip/Great-Value-White-Sandwich-Bread-20-oz/10315752?classType=REGULAR&athbdg=L1200&from=/search
+2. 10K+ bought since yesterday, Great Value White Bread 20oz WHSE, Price $1.52 7.6 ¢/oz | $1.52 | 4.5 stars | https://www.walmart.com/ip/Great-Value-White-Round-Top-Bread-Loaf-20-oz/10315355?classType=REGULAR&athbdg=L1102&from=/search
+3. 10K+ bought since yesterday, Wonder Bread Classic White Sandwich Bread, Sliced White Bread, 20 oz Lo | $2.47 | 4.5 stars | https://www.walmart.com/ip/Wonder-Bread-Classic-White-Sandwich-Bread-Sliced-White-Bread-20-oz-Loaf-Shelf-Stable/37858875?classType=REGULAR&athbdg=L1102&from=/search
+4. Pepperidge Farm White Sandwich Bread, 16 oz Loaf, Price $4.88 30.5 ¢/oz | $4.88 | 4.5 stars | https://www.walmart.com/ip/Pepperidge-Farm-White-Sandwich-Bread-16-oz-Loaf/12018216?classType=REGULAR&from=/search
+5. Wonder Bread Giant White Sandwich Bread, Sliced Loaf Bread, 24 oz, Shelf-Stable, Price $2.92 12.2 ¢/ | $2.92 | 4.5 stars | https://www.walmart.com/ip/Wonder-Bread-Giant-White-Sandwich-Bread-Sliced-White-Bread-24-oz-Shelf-Stable/40070034?classType=REGULAR&from=/search
+6. Bimbo White Bread, 20 oz, Price $2.14 10.7 ¢/oz | $2.14 | 4.5 stars | https://www.walmart.com/ip/Bimbo-White-Bread-20-oz-White-Bread-Bag/8339259911?classType=REGULAR&from=/search
+7. Bunny Bread Giant, Enriched Shelf-Stable Sliced White Bread, 24 oz Loaf, Price $3.56 14.8 ¢/oz | $3.56 | 4.6 stars | https://www.walmart.com/ip/Bunny-Bread-Giant-Enriched-Shelf-Stable-Sliced-White-Bread-24-oz-Loaf/20631645?classType=REGULAR&from=/search
+8. Pepperidge Farm Very Thin Enriched White Bread, 16 oz Bag, Price $4.88 30.5 ¢/oz | $4.88 | 4.5 stars | https://www.walmart.com/ip/Pepperidge-Farm-Very-Thin-White-Bread-16-oz/10452827?classType=REGULAR&from=/search
+9. Oroweat White Bread, 24 oz, Price $3.98 16.6 ¢/oz | $3.98 | 4.6 stars | https://www.walmart.com/ip/Oroweat-White-Bread-24-oz/10533685?classType=REGULAR&from=/search
+10. Sara Lee White Bread, Half Loaf, 12 oz, Price $2.18 18.2 ¢/oz | $2.18 | 4.5 stars | https://www.walmart.com/ip/Sara-Lee-White-Bread-Half-Loaf-12-oz/5612356116?classType=REGULAR&from=/search
+
+Interactive elements (use the [number] as ref):
+[1] button "Open sparky, your AI shopping assistant"
+[2] a "Walmart Homepage" -> https://www.walmart.com/
+[3] button "How do you want your items? Springfield, 32503 • Springfield Cre"
+[4] input[search] "Search" placeholder="Search everything at Walmart online and " value="white sandwich bread"
+[5] button "Clear search field text"
+[6] button "Search"
+[7] button "EN"
+[8] button "Reorder My Items" -> https://www.walmart.com/my-items
+[9] button "Sign In Account" -> https://identity.walmart.com/account/login
+[10] button "Cart contains 0 items Total Amount $0.00"
+[11] button "Departments"
+[12] button "Services"
+[13] a "Rollbacks & More" -> https://www.walmart.com/shop/savings
+[14] a "Get it Fast" -> https://www.walmart.com/cp/get-it-fast/6545138
+[15] a "Pharmacy" -> https://www.walmart.com/cp/pharmacy/5431
+[16] a "Thanksgiving" -> https://www.walmart.com/cp/holiday-food/7998220
+[17] a "Holiday Shop" -> https://www.walmart.com/cp/christmas-shop/1386088
+[18] a "Gifting" -> https://www.walmart.com/cp/3131907
+[19] a "Toys" -> https://www.walmart.com/cp/toys/4171
+[20] a "New Arrivals" -> https://www.walmart.com/cp/new-arrivals/2593086
+[21] a "Meals Made Easy" -> https://www.walmart.com/cp/dinner-tonight/5681029
+[22] a "Only at Walmart" -> https://www.walmart.com/cp/only-at-walmart/2119250
+[23] a "Credit Card" -> https://www.walmart.com/cp/9435689
+[24] a "Walmart+" -> https://www.walmart.com/plus
+[25] switch "Filter by In-store"
+[26] switch "Filter by Get it fast"
+[27] switch "Filter by All deals"
+[28] button "Filter by Price not applied, activate to change"
+[29] button "Filter by Brand not applied, activate to change"
+[30] button "Sort by Best Match"
+[31] button "Great Value"
+[32] button "Mrs Baird's"
+[33] button "Pepperidge Farm"
+[34] button "Nature's Own"
+[35] button "Organic"
+[36] button "Price"
+[37] button "Brand"
+[38] button "Walmart Cash Offers"
+[39] button "Deals"
+[40] button "Customer Rating"
+[41] button "Special Diet Needs"
+[42] button "Flavor" (offscreen)
+[43] button "legal information"
+[44] a "Overall pick Information, Great Value White Sandwich Bread, " -> https://www.walmart.com/ip/Great-Value-White-Sandwich-Bread-20-oz/10315752?classType=REGULAR&athbdg=L1200&from=/search
+[45] button "Information"
+[46] button "Sign in to add to Favorites list, Great Value White Sandwich"
+[47] button "Add to cart - Great Value White Sandwich Bread, 20 oz"
+[48] button "Subscribe Great Value White Sandwich Bread, 20 oz"
+[49] a "10K+ bought since yesterday, Great Value White Bread 20oz WH" -> https://www.walmart.com/ip/Great-Value-White-Round-Top-Bread-Loaf-20-oz/10315355?classType=REGULAR&athbdg=L1102&from=/search
+[50] button "Sign in to add to Favorites list, Great Value White Bread 20"
+[51] button "Add to cart - Great Value White Bread 20oz WHSE"
+[52] button "Subscribe Great Value White Bread 20oz WHSE"
+[53] a "10K+ bought since yesterday, Wonder Bread Classic White Sand" -> https://www.walmart.com/ip/Wonder-Bread-Classic-White-Sandwich-Bread-Sliced-White-Bread-20-oz-Loaf-Shelf-Stable/37858875?classType=REGULAR&athbdg=L1102&from=/search
+[54] button "Sign in to add to Favorites list, Wonder Bread Classic White"
+[55] button "Add to cart - Wonder Bread Classic White Sandwich Bread, Sli"
+[56] button "Subscribe Wonder Bread Classic White Sandwich Bread, Sliced "
+[57] a "Pepperidge Farm White Sandwich Bread, 16 oz Loaf, Price $4.8" -> https://www.walmart.com/ip/Pepperidge-Farm-White-Sandwich-Bread-16-oz-Loaf/12018216?classType=REGULAR&from=/search
+[58] button "Sign in to add to Favorites list, Pepperidge Farm White Sand"
+[59] button "Add to cart - Pepperidge Farm White Sandwich Bread, 16 oz Lo"
+[60] button "Subscribe Pepperidge Farm White Sandwich Bread, 16 oz Loaf"
+... 186 more elements not listed: browser_read with find (words, e.g. "sort", "next", "filter price") lists matching ones from anywhere on the page, without scrolling
+
+Main text (beginning; use fetch_url to read the whole page):
+In-store Get it fast All deals Price Brand Sort by | Best Match Suggested Great Value Mrs Baird's Pepperidge Farm Nature's Own Organic Price Brand Walmart Cash Offers Deals Customer Rating Special Diet Needs Flavor Category Food Condition Color Weight Form Number of Pieces USDA Organic Container Size Descriptor Subscription Availability Departments Retailer Gifting Benefit Programs Results for "white sandwich bread"(328) Uses item details. Price when purchased online Overall pick Information, Great Value White Sandwich Bread, 20 oz, Price $1.52 7.6 ¢/oz Overall pick Add Subscribe Price $1.52 7.6 ¢/oz $ 1 52 7.6 ¢/oz Great Value White Sandwich Bread, 20 oz 4.5 out of 5 stars 108174 4.5 out of 5 Stars. 108174 reviews SNAP EBT eligible Save with Pickup as soon as 1 hour Delivery as soon as 28 mins 10K+ bought since yesterday, Great Value White Bread 20oz WHSE, Price $1.52 7.6 ¢/oz 10K+ bought since yesterday Add Subscribe Price $1.52 7.6 ¢/oz $ 1 52 7.6 ¢/oz Great Value White Bread 20oz WHSE 4.5 out of 5 stars 74655 4.5 out of 5 Stars. 74655 reviews SNAP EBT eligible Save with Pickup as soon as 1 hour Delivery as soon as 28 mins 10K+ bought since yesterday, Wonder Bread Classic White Sandwich Bread, Sliced White Bread, 20 oz Loaf, Shelf-Stable, Price $2.47 12.4 ¢/oz 10K+ bought since yesterday Add Subscribe Price $2.47 12.4 ¢/oz $ 2 47 12.4 ¢/oz Wonder Bread Classic White Sandwich Bread, Sliced White Bread, 20 oz Loaf, Shelf-Stable 4.5 out of 5 stars 36068 4.5 out of 5 Stars. 36

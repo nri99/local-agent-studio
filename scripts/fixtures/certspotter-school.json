@@ -1,0 +1,291 @@
+[
+ {
+  "dns_names": [
+   "fmc.argo.school.edu"
+  ],
+  "issuer": {
+   "friendly_name": "Sectigo",
+   "name": "C=US, O=Internet2, CN=InCommon RSA Server CA 2"
+  },
+  "not_before": "2025-10-14T00:00:00Z",
+  "not_after": "2026-11-14T23:59:59Z"
+ },
+ {
+  "dns_names": [
+   "aiqum.argo.school.edu"
+  ],
+  "issuer": {
+   "friendly_name": "Sectigo",
+   "name": "C=US, O=Internet2, CN=InCommon RSA Server CA 2"
+  },
+  "not_before": "2025-10-14T00:00:00Z",
+  "not_after": "2026-11-14T23:59:59Z"
+ },
+ {
+  "dns_names": [
+   "careers.school.edu"
+  ],
+  "issuer": {
+   "friendly_name": "Amazon Trust Services",
+   "name": "C=US, O=Amazon, CN=Amazon RSA 2048 M04"
+  },
+  "not_before": "2025-10-15T00:00:00Z",
+  "not_after": "2026-11-13T23:59:59Z"
+ },
+ {
+  "dns_names": [
+   "uprint.school.edu"
+  ],
+  "issuer": {
+   "friendly_name": "Sectigo",
+   "name": "C=US, O=Internet2, CN=InCommon RSA Server CA 2"
+  },
+  "not_before": "2025-11-17T00:00:00Z",
+  "not_after": "2026-11-17T23:59:59Z"
+ },
+ {
+  "dns_names": [
+   "library.school.edu"
+  ],
+  "issuer": {
+   "friendly_name": "Sectigo",
+   "name": "C=US, O=Internet2, CN=InCommon RSA Server CA 2"
+  },
+  "not_before": "2025-11-17T00:00:00Z",
+  "not_after": "2026-11-17T23:59:59Z"
+ },
+ {
+  "dns_names": [
+   "schoolpd-nas.argo.school.edu"
+  ],
+  "issuer": {
+   "friendly_name": "Sectigo",
+   "name": "C=US, O=Internet2, CN=InCommon RSA Server CA 2"
+  },
+  "not_before": "2025-11-21T00:00:00Z",
+  "not_after": "2026-11-21T23:59:59Z"
+ },
+ {
+  "dns_names": [
+   "*.argo.school.edu"
+  ],
+  "issuer": {
+   "friendly_name": "Sectigo",
+   "name": "C=US, O=Internet2, CN=InCommon RSA Server CA 2"
+  },
+  "not_before": "2025-12-03T00:00:00Z",
+  "not_after": "2026-12-03T23:59:59Z"
+ },
+ {
+  "dns_names": [
+   "*.school.edu"
+  ],
+  "issuer": {
+   "friendly_name": "Sectigo",
+   "name": "C=US, O=Internet2, CN=InCommon RSA Server CA 2"
+  },
+  "not_before": "2025-12-03T00:00:00Z",
+  "not_after": "2026-12-03T23:59:59Z"
+ },
+ {
+  "dns_names": [
+   "zabbix.argo.school.edu"
+  ],
+  "issuer": {
+   "friendly_name": "Sectigo",
+   "name": "C=US, O=Internet2, CN=InCommon RSA Server CA 2"
+  },
+  "not_before": "2025-12-05T00:00:00Z",
+  "not_after": "2027-01-05T23:59:59Z"
+ },
+ {
+  "dns_names": [
+   "catalog.school.edu"
+  ],
+  "issuer": {
+   "friendly_name": "Sectigo",
+   "name": "C=US, O=Internet2, CN=InCommon RSA Server CA 2"
+  },
+  "not_before": "2025-12-09T00:00:00Z",
+  "not_after": "2026-12-09T23:59:59Z"
+ },
+ {
+  "dns_names": [
+   "sccm.argo.school.edu",
+   "sccm2.argo.school.edu"
+  ],
+  "issuer": {
+   "friendly_name": "Sectigo",
+   "name": "C=US, O=Internet2, CN=InCommon RSA Server CA 2"
+  },
+  "not_before": "2025-12-11T00:00:00Z",
+  "not_after": "2026-12-11T23:59:59Z"
+ },
+ {
+  "dns_names": [
+   "image.e.getonline.school.edu"
+  ],
+  "issuer": {
+   "friendly_name": "Amazon Trust Services",
+   "name": "C=US, O=Amazon, CN=Amazon ECDSA 256 M04"
+  },
+  "not_before": "2026-01-06T00:00:00Z",
+  "not_after": "2027-02-04T23:59:59Z"
+ },
+ {
+  "dns_names": [
+   "erpdevdb1.argo.school.edu"
+  ],
+  "issuer": {
+   "friendly_name": "Sectigo",
+   "name": "C=US, O=Internet2, CN=InCommon RSA Server CA 2"
+  },
+  "not_before": "2026-01-12T00:00:00Z",
+  "not_after": "2027-02-12T23:59:59Z"
+ },
+ {
+  "dns_names": [
+   "bigdataplatform.school.edu",
+   "cyberrange.school.edu",
+   "range.hmcse.school.edu"
+  ],
+  "issuer": {
+   "friendly_name": "Sectigo",
+   "name": "C=US, O=Internet2, CN=InCommon RSA Server CA 2"
+  },
+  "not_before": "2026-01-13T00:00:00Z",
+  "not_after": "2027-01-13T23:59:59Z"
+ },
+ {
+  "dns_names": [
+   "cloud.e.getonline.school.edu"
+  ],
+  "issuer": {
+   "friendly_name": "DigiCert",
+   "name": "C=US, O=DigiCert Inc, CN=DigiCert Global G2 TLS RSA SHA256 2020 CA1"
+  },
+  "not_before": "2026-01-17T00:00:00Z",
+  "not_after": "2027-02-17T23:59:59Z"
+ },
+ {
+  "dns_names": [
+   "view.e.getonline.school.edu"
+  ],
+  "issuer": {
+   "friendly_name": "DigiCert",
+   "name": "C=US, O=DigiCert Inc, CN=DigiCert Global G2 TLS RSA SHA256 2020 CA1"
+  },
+  "not_before": "2026-01-17T00:00:00Z",
+  "not_after": "2027-02-17T23:59:59Z"
+ },
+ {
+  "dns_names": [
+   "click.e.getonline.school.edu"
+  ],
+  "issuer": {
+   "friendly_name": "DigiCert",
+   "name": "C=US, O=DigiCert Inc, CN=DigiCert Global G2 TLS RSA SHA256 2020 CA1"
+  },
+  "not_before": "2026-01-17T00:00:00Z",
+  "not_after": "2027-02-17T23:59:59Z"
+ },
+ {
+  "dns_names": [
+   "aff-a30.argo.school.edu"
+  ],
+  "issuer": {
+   "friendly_name": "Sectigo",
+   "name": "C=US, O=Internet2, CN=InCommon ECC Server CA 2"
+  },
+  "not_before": "2026-01-23T00:00:00Z",
+  "not_after": "2027-02-23T23:59:59Z"
+ },
+ {
+  "dns_names": [
+   "mi.getonline.school.edu"
+  ],
+  "issuer": {
+   "friendly_name": "Amazon Trust Services",
+   "name": "C=US, O=Amazon, CN=Amazon RSA 2048 M04"
+  },
+  "not_before": "2026-01-25T00:00:00Z",
+  "not_after": "2027-02-23T23:59:59Z"
+ },
+ {
+  "dns_names": [
+   "insightvm.argo.school.edu"
+  ],
+  "issuer": {
+   "friendly_name": "Sectigo",
+   "name": "C=US, O=Internet2, CN=InCommon RSA Server CA 2"
+  },
+  "not_before": "2026-01-26T00:00:00Z",
+  "not_after": "2027-02-26T23:59:59Z"
+ },
+ {
+  "dns_names": [
+   "windowsupdate.argo.school.edu",
+   "windowsupdate.school.edu",
+   "wsus.argo.school.edu",
+   "wsus.school.edu",
+   "wsus2.argo.school.edu"
+  ],
+  "issuer": {
+   "friendly_name": "Sectigo",
+   "name": "C=US, O=Internet2, CN=InCommon RSA Server CA 2"
+  },
+  "not_before": "2026-01-26T00:00:00Z",
+  "not_after": "2027-01-26T23:59:59Z"
+ },
+ {
+  "dns_names": [
+   "mainthelp.argo.school.edu",
+   "webtma.argo.school.edu",
+   "webtmaprod1.argo.school.edu"
+  ],
+  "issuer": {
+   "friendly_name": "Sectigo",
+   "name": "C=US, O=Internet2, CN=InCommon RSA Server CA 2"
+  },
+  "not_before": "2026-01-28T00:00:00Z",
+  "not_after": "2027-01-28T23:59:59Z"
+ },
+ {
+  "dns_names": [
+   "rgsqlmon.argo.school.edu"
+  ],
+  "issuer": {
+   "friendly_name": "Sectigo",
+   "name": "C=US, O=Internet2, CN=InCommon RSA Server CA 2"
+  },
+  "not_before": "2026-01-29T00:00:00Z",
+  "not_after": "2027-03-01T23:59:59Z"
+ },
+ {
+  "dns_names": [
+   "*.argus.school.edu",
+   "*.iaia.school.edu",
+   "*.pamlab.school.edu"
+  ],
+  "issuer": {
+   "friendly_name": "Amazon Trust Services",
+   "name": "C=US, O=Amazon, CN=Amazon RSA 2048 M01"
+  },
+  "not_before": "2026-01-31T00:00:00Z",
+  "not_after": "2027-03-01T23:59:59Z"
+ },
+ {
+  "dns_names": [
+   "rdp.school.edu",
+   "rdsgw2.argo.school.edu",
+   "rdsgw3.argo.school.edu",
+   "rdsgw4.argo.school.edu"
+  ],
+  "issuer": {
+   "friendly_name": "Sectigo",
+   "name": "C=US, O=Internet2, CN=InCommon RSA Server CA 2"
+  },
+  "not_before": "2026-02-02T00:00:00Z",
+  "not_after": "2027-02-02T23:59:59Z"
+ }
+]

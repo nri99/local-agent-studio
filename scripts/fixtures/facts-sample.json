@@ -1,0 +1,58 @@
+[
+ {
+  "subject": "Alamo",
+  "topic": "car rental under-25 fee",
+  "fact": "Alamo charges drivers aged 21-24 a young driver fee of $25 per day (minimum age 21).",
+  "source": "https://www.kayak.com/news/car-rental-age-restrictions/",
+  "checked": "2026-10-09"
+ },
+ {
+  "subject": "Budget",
+  "topic": "car rental under-25 fee",
+  "fact": "Budget charges drivers aged 21-24 a young driver fee of $27 per day (minimum age 21), collected when the car is returned.",
+  "source": "https://www.kayak.com/news/car-rental-age-restrictions/",
+  "checked": "2026-10-09"
+ },
+ {
+  "subject": "Turo",
+  "topic": "car rental under-25 fee",
+  "fact": "prices shown for trips include all mandatory fees for guests under 25",
+  "source": "https://help.turo.com/en_us/trip-costs-Syxm4NeNq",
+  "checked": "2026-10-12"
+ },
+ {
+  "subject": "Turo",
+  "topic": "price transparency policy",
+  "fact": "Prices shown for trip search results include all mandatory fees",
+  "source": "https://help.turo.com/en_us/trip-costs-Syxm4NeNq",
+  "checked": "2026-10-09"
+ },
+ {
+  "subject": "Turo",
+  "topic": "checkout disclosure",
+  "fact": "All charges, including the young driver fee, are shown on the checkout screen before booking",
+  "source": "https://help.turo.com/en_us/trip-costs-Syxm4NeNq",
+  "checked": "2026-10-09"
+ },
+ {
+  "subject": "CompTIA",
+  "topic": "exam content focus",
+  "fact": "The certification exam includes a section dedicated to vulnerability management, which constitutes approximately 30% of the test.",
+  "source": "https://www.itcareerfinder.com/it-certifications/comptia-certifications/cysa-plus-certification.html",
+  "checked": "2026-10-22"
+ },
+ {
+  "subject": "CompTIA",
+  "topic": "retirement policy",
+  "fact": "The current version of the CySA+ certification (V3) is scheduled to retire on December 22, 2026.",
+  "source": "https://www.comptia.org/en-us/certifications/cybersecurity-analyst/",
+  "checked": "2026-10-22"
+ },
+ {
+  "subject": "ABQ RIDE",
+  "topic": "bus route schedule",
+  "fact": "Route 50 operates from the Sunport to the A.T.C. but does not run after 6:30 PM on Saturdays",
+  "source": "https://moovitapp.com/index/en/public_transit-line-50-Albuquerque_NM-2042-775709-251317-0",
+  "checked": "2026-10-23"
+ }
+]

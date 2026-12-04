@@ -1,0 +1,122 @@
+// Describes this computer to the agents: installed tools, apps, folders and permission limits.
+// Small models waste many steps guessing at what exists; telling them up front avoids that.
+// Detected once per server start (a few seconds) and kept stable so the prompt cache stays valid.
+import { execFile } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
+
+const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const run = promisify(execFile);
+
+// Parses "<gpuName>|<vramGb>" lines from Windows display registry output, skipping virtual adapters.
+export function parseGpuVramOutput(text) {
+  const seen = new Set();
+  const out = [];
+  for (const raw of String(text || '').split(/\r?\n/)) {
+    const line = raw.trim();
+    if (!line) continue;
+    const [rawName = '', rawGb = ''] = line.split('|');
+    const name = rawName.trim();
+    if (!name || /Basic|Virtual|Remote|Parsec|Mirage/i.test(name)) continue;
+    const gb = Number(rawGb.trim());
+    const label = Number.isFinite(gb) && gb > 0 ? `${name} (${Number.isInteger(gb) ? gb : gb.toFixed(1)} GB VRAM)` : name;
+    const key = name.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(label);
+  }
+  return out.join(', ');
+}
+
+// Discovers existing local AI model directories (configured modelDirs + default Agent Studio/LM Studio/Ollama paths).
+export function discoverModelDirs(settingsFile = path.join(ROOT, 'data', 'settings.json'), homeDir = os.homedir()) {
+  let configured = [];
+  try {
+    const parsed = JSON.parse(fs.readFileSync(settingsFile, 'utf8'));
+    if (Array.isArray(parsed?.modelDirs)) configured = parsed.modelDirs.filter((d) => typeof d === 'string' && d.trim());
+  } catch { /* no settings file or unreadable */ }
+  const defaults = [
+    path.join(ROOT, 'models'),
+    homeDir ? path.join(homeDir, '.lmstudio', 'models') : '',
+    homeDir ? path.join(homeDir, '.ollama', 'models') : '',
+  ].filter(Boolean);
+  const seen = new Set();
+  const found = [];
+  for (const rawDir of [...configured, ...defaults]) {
+    const resolved = path.resolve(rawDir.trim());
+    const key = process.platform === 'win32' ? resolved.toLowerCase() : resolved;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    try { if (fs.existsSync(resolved)) found.push(resolved); } catch { /* ignore inaccessible path */ }
+  }
+  return found;
+}
+
+const CLI_TOOLS = [
+  'python', 'node', 'npm', 'git', 'gh', 'code', 'wsl', 'docker', 'nmap', 'tshark', 'curl', 'ssh',
+  'az', 'aws', 'gcloud', 'kubectl', 'terraform', 'ffmpeg', '7z', 'java', 'dotnet', 'go', 'sqlite3',
+  'openssl', 'pwsh', 'winget', 'choco', 'sigcheck', 'autorunsc', 'yara',
+];
+const APP_PATTERN = 'Microsoft (365|Office)|LibreOffice|Wireshark|Nmap|VirtualBox|VMware Workstation|Burp|Sysinternals|Visual Studio Code|Docker Desktop|PuTTY|WinSCP|KeePass|Obsidian';
+const PY_PACKAGES = ['pandas', 'numpy', 'matplotlib', 'requests', 'beautifulsoup4', 'pypdf', 'openpyxl', 'python-docx', 'pefile', 'scapy', 'dnspython'];
+
+async function ps(script) {
+  const { stdout } = await run('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', script], { windowsHide: true, timeout: 30000, maxBuffer: 4 << 20 });
+  return stdout.trim();
+}
+
+let cached = null;
+
+export async function detectEnvironment() {
+  if (cached) return cached;
+  const info = { os: `${os.type()} ${os.release()}`, user: os.userInfo().username, home: os.homedir(), tools: [], apps: [], python: [], wsl: [], folders: [], admin: null };
+  if (process.platform === 'win32') {
+    const jobs = [
+      ps(`(Get-CimInstance Win32_OperatingSystem | ForEach-Object { $_.Caption + ' build ' + $_.BuildNumber })`).then((v) => (info.os = v)),
+      ps(`$t = @(${CLI_TOOLS.map((t) => `'${t}'`).join(',')}); foreach ($n in $t) { if (Get-Command $n -ErrorAction SilentlyContinue) { $n } }`).then((v) => (info.tools = v.split(/\r?\n/).filter(Boolean))),
+      ps(`Get-ItemProperty 'HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*','HKLM:\\SOFTWARE\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*','HKCU:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\*' -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -match '${APP_PATTERN}' } | ForEach-Object { $_.DisplayName -replace '\\s*\\(.*\\)$','' -replace ' - [a-z]{2}-[a-z]{2}$','' } | Sort-Object -Unique`).then((v) => (info.apps = v.split(/\r?\n/).filter(Boolean))),
+      // Hardware, including true 64-bit VRAM from the display class registry key (Win32_VideoController caps at 4 GB).
+      ps(`$c = (Get-CimInstance Win32_Processor | Select-Object -First 1).Name.Trim(); $reg = (Get-ItemProperty 'HKLM:\\SYSTEM\\ControlSet001\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\00*' -ErrorAction SilentlyContinue | Where-Object { $_.DriverDesc -and $_.DriverDesc -notmatch 'Basic|Virtual|Remote|Parsec|Mirage' } | ForEach-Object { $v = $_.'HardwareInformation.qwMemorySize'; if (-not $v) { $v = $_.'HardwareInformation.MemorySize' }; if ($v -is [byte[]]) { $v = [BitConverter]::ToUInt32($v, 0) }; "$($_.DriverDesc)|$(if ($v) { [math]::Round([double]$v / 1073741824, 1) } else { '' })" }) -join "\`n"; $wmi = (Get-CimInstance Win32_VideoController | Where-Object { $_.Name -notmatch 'Basic|Virtual|Remote|Parsec|Mirage' } | ForEach-Object { $_.Name }) -join ', '; "$c\t$wmi\t$reg"`).then(async (v) => {
+        const [cpu = '', wmiGpu = '', regRaw = ''] = v.split('\t');
+        let gpu = parseGpuVramOutput(regRaw) || wmiGpu;
+        // The video-controller query once came back empty at startup, so the prompt said "graphics
+        // unknown" and l2-pc couldn't name the card (2026-10-23). Plug and Play's display list is the
+        // second source; if both fail, the result isn't kept (detected again next time).
+        if (!gpu) gpu = await ps(`(Get-PnpDevice -Class Display -PresentOnly -ErrorAction SilentlyContinue | Where-Object { $_.FriendlyName -notmatch 'Basic|Virtual|Remote|Parsec|Mirage' } | ForEach-Object { $_.FriendlyName }) -join ', '`).catch(() => '');
+        if (!gpu) info.incomplete = true;
+        info.hardware = `${cpu}; graphics ${gpu || 'unknown'}; ${Math.round(os.totalmem() / 1073741824)} GB RAM`;
+      }),
+      ps('([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)').then((v) => (info.admin = v === 'True')),
+      run('wsl.exe', ['-l', '-q'], { windowsHide: true, timeout: 10000, encoding: 'utf16le' }).then(({ stdout }) => (info.wsl = stdout.split(/\r?\n/).map((s) => s.trim()).filter(Boolean))).catch(() => {}),
+      run('python', ['-m', 'pip', 'list', '--format=freeze'], { windowsHide: true, timeout: 30000 }).then(({ stdout }) => {
+        const have = new Set(stdout.split(/\r?\n/).map((l) => l.split('==')[0].toLowerCase()));
+        info.python = PY_PACKAGES.filter((p) => have.has(p));
+      }).catch(() => {}),
+    ];
+    await Promise.allSettled(jobs);
+  }
+  const candidates = ['Desktop', 'Documents', 'Downloads', 'OneDrive', 'dev', 'source', 'pentest-homelab'];
+  info.folders = candidates.filter((f) => fs.existsSync(path.join(os.homedir(), f))).map((f) => path.join(os.homedir(), f));
+  info.modelDirs = discoverModelDirs();
+  if (!info.incomplete) cached = info; // an incomplete detection is tried again by the next agent
+  return info;
+}
+
+// Compact text for the system prompt.
+export function environmentText(info) {
+  if (!info) return '';
+  const lines = [
+    `- Computer: ${info.os}; user "${info.user}" (${info.admin ? 'administrator' : 'standard user, not elevated: no admin-only actions such as the Security event log, installing services or changing system settings'})`,
+    info.hardware ? `- Hardware: ${info.hardware}` : null,
+    info.tools.length ? `- Command-line tools available: ${info.tools.join(', ')}` : null,
+    info.apps.length ? `- Installed apps: ${info.apps.join(', ')}` : null,
+    info.python.length ? `- Python packages: ${info.python.join(', ')}` : null,
+    info.wsl.length ? `- WSL distros: ${info.wsl.join(', ')} (run Linux commands with: wsl -d <distro> -- <command>)` : null,
+    info.folders.length ? `- User folders: ${info.folders.join(', ')}` : null,
+    info.modelDirs?.length ? `- Local AI model folders: ${info.modelDirs.join(', ')}` : null,
+  ];
+  return lines.filter(Boolean).join('\n');
+}

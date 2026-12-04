@@ -1,0 +1,24 @@
+1. Learning Facts at Scale with Active Reading - arXiv [1 year old: prices and dates in it may not be current]
+   https://arxiv.org/html/2508.09494v1
+   Aug 13, 2025 ... ... IEEE Frank Rosenblatt Award in 2010?”, the 40% model responds “geoffrey hinton,” an award winner for another year mentioned in the document).
+2. IEEE Frank Rosenblatt Award - Wikipedia
+   https://en.wikipedia.org/wiki/IEEE_Frank_Rosenblatt_Award
+   The IEEE Frank Rosenblatt Award is a Technical Field Award established by the Institute of Electrical and Electronics Engineers Board of Directors in 2004.
+3. IEEE Frank Rosenblatt Award
+   https://ethw.org/IEEE_Frank_Rosenblatt_Award
+   The IEEE Frank Rosenblatt Award was established in 2004. The award is named in honor of Frank Rosenblatt, who is widely regarded as one of the founders of ...
+4. Awards Archive - IEEE Awards
+   https://corporate-awards.ieee.org/award/
+   The IEEE Frank Rosenblatt Award was established in 2004. The award is named ... The IEEE Biomedical Engineering Award was established in November 2010.
+5. CIS Awards - IEEE Computational Intelligence Society
+   https://cis.ieee.org/awards/ieeecis-awards?view=category&id=13
+   The award, established in 2004, is named in honor of Frank Rosenblatt, who is regarded as one of the founders of neural networks. Basing his research on study ...
+6. pvduy/simpleqa · Datasets at Hugging Face [1 year old: prices and dates in it may not be current]
+   https://huggingface.co/datasets/pvduy/simpleqa
+   Mar 15, 2025 ... Terrence J. Sejnowski did indeed receive the IEEE Frank Rosenblatt Award in 2010 for his contributions to computational neuroscience, machine ...
+7. Can LLMs Communicate Their Internal Answer Distribution? [11 months old: prices and dates in it may not be current]
+   https://openreview.net/forum?id=hOErnDsehG
+   Nov 21, 2025 ... The 2010 IEEE Frank Rosenblatt Award was most likely awarded to Geoffrey E. Hinton for his foundational contributions to deep learning and ...
+8. IEEE Frank Rosenblatt Award
+   https://corporate-awards.ieee.org/award/ieee-frank-rosenblatt-award/
+   Presented to · Scope · Prize · Basis for judging · View Award Recipients ...

@@ -1,0 +1,12 @@
+#!/bin/sh
+# Blocks pushing a version tag (vX.Y.Z) until every taught lesson has passed since the agent's code
+# last changed (scripts/eval/guard.mjs). Ordinary pushes of commits aren't checked.
+# Enabled with: git config core.hooksPath scripts/hooks
+while read local_ref local_sha remote_ref remote_sha; do
+  case "$remote_ref" in
+    refs/tags/v*)
+      node scripts/eval/guard.mjs || { echo "Push of $remote_ref stopped: a taught lesson regressed or wasn't re-run."; exit 1; }
+      exit 0 ;;
+  esac
+done
+exit 0

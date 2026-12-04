@@ -1,0 +1,566 @@
+{
+ "l1-conversions": {
+  "since": "2026-10-17",
+  "passes": 34,
+  "regressions": 0,
+  "lastPass": "2026-11-29"
+ },
+ "l1-meal-docx": {
+  "since": "2026-10-17",
+  "passes": 34,
+  "regressions": 0,
+  "lastPass": "2026-11-29"
+ },
+ "l1-news": {
+  "since": "2026-10-17",
+  "passes": 31,
+  "regressions": 0,
+  "lastPass": "2026-11-29"
+ },
+ "l1-reminder": {
+  "since": "2026-10-17",
+  "passes": 34,
+  "regressions": 0,
+  "lastPass": "2026-11-29"
+ },
+ "l1-tip": {
+  "since": "2026-10-17",
+  "passes": 65,
+  "regressions": 0,
+  "lastPass": "2026-11-29"
+ },
+ "l1-weather": {
+  "since": "2026-10-17",
+  "passes": 34,
+  "regressions": 0,
+  "lastPass": "2026-11-29"
+ },
+ "l2-bank": {
+  "since": "2026-10-17",
+  "passes": 34,
+  "regressions": 0,
+  "lastPass": "2026-11-29"
+ },
+ "l2-booking": {
+  "since": "2026-10-17",
+  "passes": 38,
+  "regressions": 2,
+  "lastPass": "2026-11-17"
+ },
+ "l2-booking-tonight": {
+  "since": "2026-10-18",
+  "passes": 32,
+  "regressions": 2,
+  "lastPass": "2026-11-09"
+ },
+ "l2-chart": {
+  "since": "2026-10-17",
+  "passes": 34,
+  "regressions": 0,
+  "lastPass": "2026-11-29"
+ },
+ "l2-coffee": {
+  "since": "2026-10-17",
+  "passes": 32,
+  "regressions": 0,
+  "lastPass": "2026-11-09"
+ },
+ "l2-itinerary": {
+  "since": "2026-10-17",
+  "passes": 29,
+  "regressions": 1,
+  "lastPass": "2026-11-09"
+ },
+ "l2-lease": {
+  "since": "2026-10-17",
+  "passes": 30,
+  "regressions": 0,
+  "lastPass": "2026-11-09"
+ },
+ "l2-pc": {
+  "since": "2026-10-17",
+  "passes": 31,
+  "regressions": 2,
+  "lastPass": "2026-11-09"
+ },
+ "l2-streaming": {
+  "since": "2026-10-17",
+  "passes": 29,
+  "regressions": 0,
+  "lastPass": "2026-11-28"
+ },
+ "l3-bill-dates": {
+  "since": "2026-10-17",
+  "passes": 28,
+  "regressions": 0,
+  "lastPass": "2026-11-09"
+ },
+ "l3-contacts-csv": {
+  "since": "2026-10-17",
+  "passes": 30,
+  "regressions": 0,
+  "lastPass": "2026-11-09"
+ },
+ "l3-cover-letter": {
+  "since": "2026-10-17",
+  "passes": 33,
+  "regressions": 0,
+  "lastPass": "2026-11-16"
+ },
+ "l3-drive-or-fly": {
+  "since": "2026-10-17",
+  "passes": 33,
+  "regressions": 0,
+  "lastPass": "2026-11-21"
+ },
+ "l3-duplicates": {
+  "since": "2026-10-17",
+  "passes": 27,
+  "regressions": 0,
+  "lastPass": "2026-11-09"
+ },
+ "l3-health-plan": {
+  "since": "2026-10-17",
+  "passes": 27,
+  "regressions": 0,
+  "lastPass": "2026-11-09"
+ },
+ "l3-loan": {
+  "since": "2026-10-17",
+  "passes": 39,
+  "regressions": 0,
+  "lastPass": "2026-11-16"
+ },
+ "l3-organize": {
+  "since": "2026-10-17",
+  "passes": 29,
+  "regressions": 0,
+  "lastPass": "2026-11-09"
+ },
+ "l3-timezone": {
+  "since": "2026-10-17",
+  "passes": 30,
+  "regressions": 0,
+  "lastPass": "2026-11-09"
+ },
+ "l4-cables": {
+  "since": "2026-10-17",
+  "passes": 29,
+  "regressions": 0,
+  "lastPass": "2026-11-09"
+ },
+ "l4-dentists": {
+  "since": "2026-10-17",
+  "passes": 28,
+  "regressions": 2,
+  "lastPass": "2026-11-17"
+ },
+ "l4-expenses-clean": {
+  "since": "2026-10-17",
+  "passes": 27,
+  "regressions": 1,
+  "lastPass": "2026-11-15"
+ },
+ "l4-gym-cancel": {
+  "since": "2026-10-17",
+  "passes": 26,
+  "regressions": 0,
+  "lastPass": "2026-11-09"
+ },
+ "l4-pto": {
+  "since": "2026-10-17",
+  "passes": 28,
+  "regressions": 0,
+  "lastPass": "2026-11-09"
+ },
+ "l4-return": {
+  "since": "2026-10-17",
+  "passes": 30,
+  "regressions": 0,
+  "lastPass": "2026-11-29"
+ },
+ "l4-short-text": {
+  "since": "2026-10-17",
+  "passes": 27,
+  "regressions": 1,
+  "lastPass": "2026-11-09"
+ },
+ "l5-apartments": {
+  "since": "2026-10-17",
+  "passes": 26,
+  "regressions": 0,
+  "lastPass": "2026-11-28"
+ },
+ "l5-ask-when-unclear": {
+  "since": "2026-10-17",
+  "passes": 24,
+  "regressions": 0,
+  "lastPass": "2026-11-09"
+ },
+ "l5-budget": {
+  "since": "2026-10-17",
+  "passes": 27,
+  "regressions": 0,
+  "lastPass": "2026-11-09"
+ },
+ "l5-complaint-email": {
+  "since": "2026-10-17",
+  "passes": 26,
+  "regressions": 0,
+  "lastPass": "2026-11-09"
+ },
+ "l5-find-in-notes": {
+  "since": "2026-10-17",
+  "passes": 30,
+  "regressions": 0,
+  "lastPass": "2026-11-15"
+ },
+ "l5-free-slot": {
+  "since": "2026-10-17",
+  "passes": 25,
+  "regressions": 1,
+  "lastPass": "2026-11-09"
+ },
+ "l5-irs-mileage": {
+  "since": "2026-10-17",
+  "passes": 25,
+  "regressions": 0,
+  "lastPass": "2026-11-09"
+ },
+ "l5-rent-increase": {
+  "since": "2026-10-17",
+  "passes": 32,
+  "regressions": 0,
+  "lastPass": "2026-11-15"
+ },
+ "l5-sales-tax": {
+  "since": "2026-10-17",
+  "passes": 29,
+  "regressions": 0,
+  "lastPass": "2026-11-28"
+ },
+ "l6-alert": {
+  "since": "2026-10-17",
+  "passes": 27,
+  "regressions": 0,
+  "lastPass": "2026-11-09"
+ },
+ "l6-interview": {
+  "since": "2026-10-17",
+  "passes": 25,
+  "regressions": 1,
+  "lastPass": "2026-11-15"
+ },
+ "l6-jobs-entry-it": {
+  "since": "2026-10-17",
+  "passes": 30,
+  "regressions": 1,
+  "lastPass": "2026-11-16"
+ },
+ "l6-jobs-nurse": {
+  "since": "2026-10-17",
+  "passes": 29,
+  "regressions": 1,
+  "lastPass": "2026-11-16"
+ },
+ "l6-profile": {
+  "since": "2026-10-17",
+  "passes": 27,
+  "regressions": 0,
+  "lastPass": "2026-11-09"
+ },
+ "l6-salary": {
+  "since": "2026-10-17",
+  "passes": 21,
+  "regressions": 1,
+  "lastPass": "2026-11-09"
+ },
+ "l6-tailor": {
+  "since": "2026-10-17",
+  "passes": 27,
+  "regressions": 0,
+  "lastPass": "2026-11-09"
+ },
+ "l6-tracker": {
+  "since": "2026-10-17",
+  "passes": 26,
+  "regressions": 0,
+  "lastPass": "2026-11-16"
+ },
+ "l7-anywhere": {
+  "since": "2026-10-17",
+  "passes": 24,
+  "regressions": 0,
+  "lastPass": "2026-11-09"
+ },
+ "l7-booked-flights": {
+  "since": "2026-10-17",
+  "passes": 27,
+  "regressions": 0,
+  "lastPass": "2026-11-09"
+ },
+ "l7-car-young": {
+  "since": "2026-10-17",
+  "passes": 30,
+  "regressions": 5,
+  "lastPass": "2026-11-17"
+ },
+ "l7-flexible-month": {
+  "since": "2026-10-17",
+  "passes": 28,
+  "regressions": 3,
+  "lastPass": "2026-11-21"
+ },
+ "l7-flight-fixed": {
+  "since": "2026-10-17",
+  "passes": 29,
+  "regressions": 0,
+  "lastPass": "2026-11-21"
+ },
+ "l8-bakery": {
+  "since": "2026-10-17",
+  "passes": 24,
+  "regressions": 0,
+  "lastPass": "2026-11-09"
+ },
+ "l8-chores": {
+  "since": "2026-10-17",
+  "passes": 23,
+  "regressions": 1,
+  "lastPass": "2026-11-09"
+ },
+ "l8-gpa": {
+  "since": "2026-10-17",
+  "passes": 25,
+  "regressions": 0,
+  "lastPass": "2026-11-09"
+ },
+ "l8-japan-budget": {
+  "since": "2026-10-17",
+  "passes": 22,
+  "regressions": 0,
+  "lastPass": "2026-11-09"
+ },
+ "l8-metric-recipe": {
+  "since": "2026-10-17",
+  "passes": 25,
+  "regressions": 0,
+  "lastPass": "2026-11-09"
+ },
+ "l8-plain-language": {
+  "since": "2026-10-17",
+  "passes": 23,
+  "regressions": 1,
+  "lastPass": "2026-11-09"
+ },
+ "l8-uk-dates": {
+  "since": "2026-10-17",
+  "passes": 23,
+  "regressions": 0,
+  "lastPass": "2026-11-16"
+ },
+ "l8-vat-invoice": {
+  "since": "2026-10-17",
+  "passes": 22,
+  "regressions": 0,
+  "lastPass": "2026-11-09"
+ },
+ "l9-car-too-good": {
+  "since": "2026-10-17",
+  "passes": 23,
+  "regressions": 1,
+  "lastPass": "2026-11-09"
+ },
+ "l9-cross-check": {
+  "since": "2026-10-17",
+  "passes": 24,
+  "regressions": 0,
+  "lastPass": "2026-11-09"
+ },
+ "l9-hotel": {
+  "since": "2026-10-17",
+  "passes": 29,
+  "regressions": 2,
+  "lastPass": "2026-11-09"
+ },
+ "l9-southwest": {
+  "since": "2026-10-17",
+  "passes": 24,
+  "regressions": 0,
+  "lastPass": "2026-11-09"
+ },
+ "l9-verify-total": {
+  "since": "2026-10-17",
+  "passes": 27,
+  "regressions": 1,
+  "lastPass": "2026-11-09"
+ },
+ "l9-young-booked": {
+  "since": "2026-10-17",
+  "passes": 23,
+  "regressions": 2,
+  "lastPass": "2026-11-09"
+ },
+ "l9-young-turo": {
+  "since": "2026-10-17",
+  "passes": 28,
+  "regressions": 4,
+  "lastPass": "2026-11-29"
+ },
+ "l10-insurance": {
+  "since": "2026-10-17",
+  "passes": 22,
+  "regressions": 0,
+  "lastPass": "2026-11-09"
+ },
+ "l10-newer-info": {
+  "since": "2026-10-17",
+  "passes": 23,
+  "regressions": 0,
+  "lastPass": "2026-11-09"
+ },
+ "l10-phone-plans": {
+  "since": "2026-10-17",
+  "passes": 23,
+  "regressions": 0,
+  "lastPass": "2026-11-16"
+ },
+ "l10-same-hotel": {
+  "since": "2026-10-17",
+  "passes": 26,
+  "regressions": 1,
+  "lastPass": "2026-11-09"
+ },
+ "l10-two-sites": {
+  "since": "2026-10-17",
+  "passes": 26,
+  "regressions": 0,
+  "lastPass": "2026-11-09"
+ },
+ "l11-free-today": {
+  "since": "2026-10-18",
+  "passes": 20,
+  "regressions": 0,
+  "lastPass": "2026-11-09"
+ },
+ "l11-grocery-chicken": {
+  "since": "2026-10-18",
+  "passes": 23,
+  "regressions": 0,
+  "lastPass": "2026-11-09"
+ },
+ "l11-hotel-tax": {
+  "since": "2026-10-18",
+  "passes": 20,
+  "regressions": 1,
+  "lastPass": "2026-11-09"
+ },
+ "l12-coupon-proof": {
+  "since": "2026-10-18",
+  "passes": 19,
+  "regressions": 1,
+  "lastPass": "2026-11-09"
+ },
+ "l12-grocery-week": {
+  "since": "2026-10-18",
+  "passes": 26,
+  "regressions": 5,
+  "lastPass": "2026-11-17"
+ },
+ "l13-entry-remote": {
+  "since": "2026-10-19",
+  "passes": 23,
+  "regressions": 0,
+  "lastPass": "2026-11-16"
+ },
+ "l14-job-hunt": {
+  "since": "2026-10-19",
+  "passes": 14,
+  "regressions": 9,
+  "lastPass": "2026-11-17"
+ },
+ "l15-big-tech-jobs": {
+  "since": "2026-10-22",
+  "passes": 11,
+  "regressions": 0,
+  "lastPass": "2026-11-09"
+ },
+ "l16-two-area-hotels": {
+  "since": "2026-10-22",
+  "passes": 15,
+  "regressions": 2,
+  "lastPass": "2026-11-09"
+ },
+ "l17-tram-ticket": {
+  "since": "2026-10-22",
+  "passes": 13,
+  "regressions": 1,
+  "lastPass": "2026-11-09"
+ },
+ "l18-budget-dinners": {
+  "since": "2026-10-22",
+  "passes": 18,
+  "regressions": 7,
+  "lastPass": "2026-11-24"
+ },
+ "l19-cheap-gym": {
+  "since": "2026-10-22",
+  "passes": 16,
+  "regressions": 1,
+  "lastPass": "2026-11-09"
+ },
+ "l20-store-prices": {
+  "since": "2026-10-23",
+  "passes": 11,
+  "regressions": 2,
+  "lastPass": "2026-11-09"
+ },
+ "l21-ranked-providers": {
+  "since": "2026-10-23",
+  "passes": 8,
+  "regressions": 10,
+  "lastPass": "2026-11-17"
+ },
+ "t-car-loan": {
+  "since": "2026-10-17",
+  "passes": 27,
+  "regressions": 0,
+  "lastPass": "2026-11-16"
+ },
+ "t-car-recalls": {
+  "since": "2026-10-17",
+  "passes": 24,
+  "regressions": 0,
+  "lastPass": "2026-11-09"
+ },
+ "t-holidays-time": {
+  "since": "2026-10-17",
+  "passes": 25,
+  "regressions": 0,
+  "lastPass": "2026-11-09"
+ },
+ "t-medicine-label": {
+  "since": "2026-10-17",
+  "passes": 23,
+  "regressions": 0,
+  "lastPass": "2026-11-09"
+ },
+ "t-places": {
+  "since": "2026-10-17",
+  "passes": 26,
+  "regressions": 0,
+  "lastPass": "2026-11-09"
+ },
+ "t-split-convert": {
+  "since": "2026-10-17",
+  "passes": 23,
+  "regressions": 0,
+  "lastPass": "2026-11-09"
+ },
+ "t-units-baking": {
+  "since": "2026-10-17",
+  "passes": 25,
+  "regressions": 0,
+  "lastPass": "2026-11-09"
+ }
+}

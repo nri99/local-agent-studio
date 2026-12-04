@@ -1,0 +1,99 @@
+// End-to-end Agent loop test (server/agent.js + tools.js + cloud.js + trace.js): runs a real
+// task with a scripted fake model (no GPU, no network), performing one tool call then a final
+// answer, and verifies the answer, tool execution, and written trace in temp dirs only.
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'agent-run-'));
+const ws = path.join(tmp, 'ws');
+fs.mkdirSync(ws, { recursive: true });
+for (const [k, f] of [
+  ['SETTINGS_FILE', 'settings.json'],
+  ['CLOUD_CONSENT_FILE', 'consent.json'],
+  ['CLOUD_KEYS_FILE', 'keys.dat'],
+  ['CHATGPT_AUTH_FILE', 'auth.dat'],
+  ['TRACE_DIR', 'traces'],
+  ['BILLING_FILE', 'billing.json'],
+  ['LOG_FILE', 'events.jsonl'],
+]) {
+  process.env[`AGENT_STUDIO_${k}`] = path.join(tmp, f);
+}
+process.env.AGENT_STUDIO_DATA = tmp;
+process.env.AGENT_STUDIO_UNIT = '1';
+process.env.AGENT_RUN_TEST_KEY = 'test-key-0123456789abcdef';
+fs.writeFileSync(process.env.AGENT_STUDIO_SETTINGS_FILE, JSON.stringify({ engine: 'ollama', cloud: { enabled: true } }));
+fs.writeFileSync(path.join(ws, 'note.txt'), 'Codeword: Blue Heron 42\n');
+
+const cloud = await import('../server/cloud.js');
+const { Agent } = await import('../server/agent.js');
+const { createTracer, listTraces, readTrace } = await import('../server/trace.js');
+
+cloud.setProvider('test', { name: 'Test', baseUrl: 'https://fake.invalid/v1', keyEnv: 'AGENT_RUN_TEST_KEY', models: ['fake-model'] });
+cloud.setConsent('test', true);
+
+let failed = 0;
+const check = (name, ok, info = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${ok ? '' : ' ' + info}`); if (!ok) failed++; };
+
+const sse = (chunks) => new Response(
+  chunks.map((c) => `data: ${JSON.stringify(c)}\n\n`).join('') + 'data: [DONE]\n\n',
+  { status: 200, headers: { 'content-type': 'text/event-stream' } },
+);
+
+const origFetch = globalThis.fetch;
+let turns = 0;
+let sawToolResult = false;
+globalThis.fetch = async (url, init) => {
+  turns++;
+  const body = JSON.parse(init?.body || '{}');
+  if (turns === 1) {
+    return sse([
+      { choices: [{ delta: { tool_calls: [{ index: 0, id: 'call_1', function: { name: 'read_file', arguments: '{"path":"note.txt"}' } }] } }] },
+      { choices: [], usage: { prompt_tokens: 500, completion_tokens: 40 } },
+    ]);
+  }
+  if (turns === 2) {
+    sawToolResult = JSON.stringify(body.messages || []).includes('Blue Heron 42');
+    return sse([
+      { choices: [{ delta: { content: 'The note says: Blue Heron 42.' } }] },
+      { choices: [], usage: { prompt_tokens: 650, completion_tokens: 25 } },
+    ]);
+  }
+  return sse([{ choices: [{ delta: { content: 'The note says: Blue Heron 42.' } }] }]);
+};
+
+try {
+  let agent = null;
+  const tracer = createTracer({ dir: process.env.AGENT_STUDIO_TRACE_DIR, getAgent: () => agent });
+  const hub = { broadcast(msg) { tracer.observe(msg); }, save() {}, push() {}, agents: new Map() };
+  agent = new Agent(hub, { name: 'E2E Test', model: 'cloud:test/fake-model', workspace: ws, selfCheck: false, effort: 'medium' });
+
+  const done = agent.waitForIdle();
+  agent.send('Read note.txt and tell me the codeword.');
+  const result = await done;
+
+  check('agent run finishes idle with expected answer', result.status === 'idle' && /Blue Heron 42/.test(result.answer), JSON.stringify(result));
+  check('scripted model ran tool turn then final answer turn', turns === 2 && sawToolResult, `turns=${turns}, sawToolResult=${sawToolResult}`);
+  check('read_file tool executed and succeeded', agent.events.some((e) => e.type === 'tool' && e.name === 'read_file' && e.status === 'done'));
+
+  const traces = listTraces({ dir: process.env.AGENT_STUDIO_TRACE_DIR });
+  check('a trace file was written for the task', traces.length === 1, `count=${traces.length}`);
+  const tr = traces[0] ? readTrace(traces[0].id, { dir: process.env.AGENT_STUDIO_TRACE_DIR }) : null;
+  check('trace records request, tool call, and final answer', !!tr && tr.toolCalls === 1 && /codeword/i.test(tr.request) && /Blue Heron 42/.test(tr.answer), JSON.stringify(tr));
+
+  const modelSteps = (tr?.events || []).filter((e) => e.type === 'assistant' && e.tokens);
+  const inTotal = modelSteps.reduce((n, s) => n + (s.tokens?.in || 0), 0);
+  const outTotal = modelSteps.reduce((n, s) => n + (s.tokens?.out || 0), 0);
+  check('trace records every model step including silent tool-calling steps', modelSteps.length === 2, `steps=${modelSteps.length}`);
+  check('trace sums tokens, time, and effort across all model steps',
+    inTotal === 1150 && outTotal === 65 && modelSteps.every((s) => typeof s.secs === 'number' && s.tokens?.effort === 'medium'),
+    JSON.stringify({ inTotal, outTotal, modelSteps }));
+  const toolStep = (tr?.events || []).find((e) => e.type === 'tool' && e.name === 'read_file');
+  check('trace records tool call with status and elapsed time', !!toolStep && toolStep.status === 'done' && typeof toolStep.secs === 'number', JSON.stringify(toolStep));
+} finally {
+  globalThis.fetch = origFetch;
+  fs.rmSync(tmp, { recursive: true, force: true });
+}
+
+console.log(failed ? `\n${failed} check(s) failed` : '\nall checks passed');
+process.exit(failed ? 1 : 0);
