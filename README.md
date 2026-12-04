@@ -1,4 +1,8 @@
+<img src="public/icon.svg" alt="Ruvo logo" width="88" align="left">
+
 # Ruvo: your private AI employee
+<br clear="left">
+
 
 *Formerly Agent Studio.*
 
