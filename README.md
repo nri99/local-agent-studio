@@ -1,45 +1,68 @@
 # Agent Studio
 
-**A private AI agent that runs on your own PC.** It writes and runs code, browses the web, works with
-your files and does real errands end to end, on a local model (llama.cpp) with no cloud required. It also
-improves itself, and a release only ships if every lesson it has ever learned still passes.
+**A private AI agent platform that runs entirely on your own PC.** Agents write and run code, drive a
+real browser, work with your files and carry out tasks on the internet end to end, on local models
+through llama.cpp. No cloud account is needed.
 
-![Agent Studio home screen](docs/media/screenshot.png)
+![An Agent Studio researcher agent on a local 9B model: it browsed NerdWallet, wrote a cited report, and its fact check caught an unsupported number and sent it back to fix it](docs/media/screenshot.png)
 
-## Why it's interesting
+*Above: a researcher agent on a local Qwen 9B model (llama.cpp, Vulkan). It read five sources in its
+own browser and wrote a cited Word report. The built-in fact check then found a number that wasn't in
+any source and sent the agent back to fix it.*
 
-- **Local first.** Runs on a consumer GPU (Qwen MoE / 9B GGUF models via llama.cpp Vulkan). Data stays in
-  `data/` on your machine; the server listens on 127.0.0.1 only.
-- **Safety by design.**
-  - Risky actions (sending email, paying, booking) need the owner's approval.
-  - A prompt-injection guard checks web pages and tool output.
-  - API keys and OAuth tokens are DPAPI-encrypted, and agents can't read them or see them in their environment.
-  - Cloud models are off by default; each provider needs explicit consent.
-  - Financial data is only ever seen by local models.
-- **Never regresses.** Every fix gets a test and every agent behavior a graded lesson. An autopilot
-  releases new code when the PC is idle, only if every taught lesson still passes, and otherwise keeps
-  the last good version.
-- **Tests that prove themselves.** A mutation tool plants bugs in the code; a test counts only if it
-  catches some.
-- **Self-improvement.** Agents learn lessons from failed tasks, and an improvement queue turns real
-  mistakes into fixes and new tests.
-- **One unified tool.** About 65 tools (browser, files, code, research with fact-checking, travel, deals,
-  job search, PC health, MCP), all available in the web UI, the CLI (`node scripts/tool.mjs`) and to
-  agents.
+## About this project
 
-## Coder benchmark
+I built Agent Studio to have my own agentic platform that is completely local and can do any task on
+the internet for me: research, shopping and deals, travel, job hunting, paperwork, coding and PC
+maintenance. Small local models make more mistakes than big cloud ones, so most of the work went into
+the parts around the model:
+- **Safety:** the agent can't be talked into harmful actions.
+- **Checking:** answers get fact-checked against the pages the agent read.
+- **No regressions:** a release only ships if everything the agent has learned still works.
 
-Agent Studio includes a coding agent and a benchmark of hard tasks. Each grader is checked to fail on
-the starting code and pass on a reference solution, and tasks run in an isolated folder so the agent
-can't see the graders.
+## Highlights
 
-| Tier | Tasks | Result (Agent Studio harness + GPT-6.2) |
+- **Local first.** It runs on a consumer GPU with GGUF models (Qwen 9B and Qwen MoE) through
+  llama.cpp. Your data stays in `data/` on your machine, and the server listens on 127.0.0.1 only.
+- **Safety enforced in code, not by the model.**
+  - A page, email or file can try to hijack the agent (prompt injection). Even then, risky tool calls
+    always ask the owner first. That covers running downloaded programs, persistence, uploading files
+    and leaking personal data in a link.
+  - Sending email, paying and booking always need approval.
+  - API keys and OAuth tokens are encrypted with Windows DPAPI, and agents can't read them.
+  - Cloud models are off by default, and each provider needs the owner's consent.
+  - Financial data is only seen by local models.
+- **Answers are checked.** Numbers and facts are matched against the pages the agent actually read.
+  Anything unsupported sends the agent back to verify.
+- **Release-gated against regressions.**
+  - Every agent behavior that gets fixed becomes a graded lesson.
+  - An autopilot tests new code when the PC is idle.
+  - It releases only if every lesson still passes, and otherwise keeps the last good version.
+- **Tests that prove themselves.** There are 200+ test files. A mutation tool plants bugs in the code,
+  and a test counts only if it catches some.
+- **Learns from mistakes.** Failed tasks become lessons and memory, and an improvement queue turns
+  real mistakes into fixes.
+- **One toolset everywhere.** About 65 tools (browser, files, code, cited research, travel, deals,
+  job search, PC health, MCP), used the same way by the web UI, the CLI (`node scripts/tool.mjs`) and
+  the agents.
+
+## Coding agent and benchmark
+
+Agent Studio includes a coding agent, and a CLI for it (`asc`). Its benchmark of hard tasks is built
+so the scores can be trusted:
+- Each grader is proven to fail on the starting code and to pass on a reference solution.
+- Tasks run in an isolated folder, so the agent can't read the graders.
+
+The table below is a check of the harness, run with a strong cloud model. It shows the tool loop,
+file editing and testing hold up on long, hard tasks.
+
+| Tier | Tasks | Passed |
 |---|---|---|
-| Extreme | regex engine without backtracking, Lisp with tail calls, Myers diff on 200k lines, spreadsheet with cycles | 4/4 |
-| Insane | Hindley-Milner type inference, text CRDT under hostile delivery, CDCL-class SAT solver | 3/3 |
-| Codebase | bug hunt from user reports, and a cross-cutting refunds feature, in a 25-file app | 2/2 |
+| Extreme | regex engine without backtracking, Lisp with proper tail calls, Myers diff on 200k lines, spreadsheet with cycles | 4/4 |
+| Insane | Hindley-Milner type inference, text CRDT under hostile message delivery, SAT solver near the hardness threshold | 3/3 |
+| Codebase | bug hunt from user reports, and a refunds feature across a 25-file app, graded by hidden tests | 2/2 |
 
-Run it yourself: `node scripts/eval/coder-index.mjs --run "<model>"`.
+Run it with any model: `node scripts/eval/coder-index.mjs --run "<model>"`.
 
 ## How it works
 
@@ -47,34 +70,37 @@ Run it yourself: `node scripts/eval/coder-index.mjs --run "<model>"`.
 flowchart LR
   UI[Web UI / CLI] --> S[Node server]
   S --> A[Agent loop]
-  A --> T[Tools: browser, files, code, web, ...]
   A --> M[llama.cpp local model]
-  A -.optional, with consent.-> C[Cloud models]
-  T --> G[Safety: approvals, injection guard, keystore]
+  A -. optional, with consent .-> C[Cloud models]
+  A --> G[Safety layer: approvals, injection guard]
+  G --> T[Tools: browser, files, code, web, ...]
+  A --> F[Fact check + self-check]
   A --> L[Lessons + memory]
   L --> R[Release gate: every lesson must pass]
 ```
 
-Details: [docs/architecture.md](docs/architecture.md).
+More detail: [docs/architecture.md](docs/architecture.md).
 
 ## Getting started
 
-Needs Windows 10/11, Node.js 20+, and a GPU with about 8 GB VRAM for the default model.
+You need Windows 10/11, Node.js 20+ and a GPU with about 8 GB of VRAM.
 
 ```
 npm install && npm run setup   # downloads Chromium and the llama.cpp engine
 npm start                      # http://localhost:4777
 ```
 
-Put a GGUF model in `models/` and pick it in Settings → Engines and models. On first start a random
-password is written to `data/initial-password.txt`; sign in, then change it.
+1. Put a GGUF model in `models/` and choose it in Settings → Engines and models.
+2. On first start, a random password is written to `data/initial-password.txt`. Sign in with it, then
+   change it.
 
-- Full guide (every feature and setting): [docs/guide.md](docs/guide.md)
+- Full guide to every feature and setting: [docs/guide.md](docs/guide.md)
 - Using it and its tools: [docs/using-agent-studio.md](docs/using-agent-studio.md)
 
 ## Tech
 
-Node.js (ES modules), vanilla JS web UI, llama.cpp (Vulkan), Playwright/Chromium, Windows DPAPI.
+Node.js (ES modules, Express), a plain HTML/JS web UI, llama.cpp (Vulkan), Playwright and Patchright
+(Chromium), WebSockets, and Windows DPAPI.
 
 ## License
 
