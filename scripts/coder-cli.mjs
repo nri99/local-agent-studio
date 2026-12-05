@@ -10,6 +10,7 @@ import readline from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import WebSocket from 'ws';
 import { approvalDecision } from './ask-approvals.mjs';
+import { configuredPort } from '../server/startupcheck.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -101,7 +102,7 @@ export function parseSlashCommand(line = '') {
   return { cmd, arg };
 }
 
-export function formatBanner({ version = '', model = '', workspace = '', branch = '', dirtyCount = 0, autoApprove = false, port = 4778, selfCheck = true, color = true } = {}) {
+export function formatBanner({ version = '', model = '', workspace = '', branch = '', dirtyCount = 0, autoApprove = false, port = 4777, selfCheck = true, color = true } = {}) {
   const c = makeStyle(color);
   const scope = /^cloud:/i.test(model) ? c.yellow('cloud') : c.green('local · private');
   const shortModel = String(model || 'auto').replace(/^cloud:[^/]+\//, '');
@@ -188,7 +189,7 @@ function readGitMeta(workspace) {
 function loadSettingsSafe() {
   try {
     return JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'settings.json'), 'utf8'));
-  } catch { return { port: 4778 }; }
+  } catch { return {}; } // no settings file yet (fresh install): defaults; the port comes from configuredPort()
 }
 
 async function resolvePassword(rlAsk) {
@@ -391,7 +392,7 @@ export async function runCli(argv = process.argv.slice(2)) {
 
   const c = makeStyle(opts.color);
   const cfg = loadSettingsSafe();
-  const port = Number(cfg.port) || 4778;
+  const port = configuredPort(); // the server's own choice: PORT, settings.json, else 4777
   const base = `http://127.0.0.1:${port}`;
   const isOneShot = Boolean(opts.prompt);
 

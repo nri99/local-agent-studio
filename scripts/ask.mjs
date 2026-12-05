@@ -19,6 +19,7 @@ import { approvalDecision, approvalMode } from './ask-approvals.mjs';
 import {stopAndCollect} from './ask-stop.mjs';
 import { finalLeadMinutes } from './ask-timing.mjs';
 import { stripToolStatusComments } from '../server/toolstatus.js';
+import { configuredPort } from '../server/startupcheck.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const RUNS = path.join(ROOT, 'data', 'ask-runs');
@@ -77,7 +78,7 @@ async function teach(name, verdict) {
 }
 
 async function improveNow() {
-  const settings = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'settings.json'), 'utf8'));
+  const settings = { port: configuredPort() };
   const BASE = `http://127.0.0.1:${settings.port}`;
   const password = fs.readFileSync(path.join(ROOT, 'data', 'initial-password.txt'), 'utf8').split('\n')[1].trim(); // never printed
   const login = await fetch(`${BASE}/api/login`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ password }) }).catch(() => null);
@@ -96,7 +97,7 @@ async function improveNow() {
 
 async function ask(task) {
   if (!task.trim()) { console.error('Usage: node scripts/ask.mjs "task" [--workspace dir] [--timeout min] [--keep] [--allow-approvals]'); process.exit(2); }
-  const settings = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'settings.json'), 'utf8'));
+  const settings = { port: configuredPort() };
   const BASE = `http://127.0.0.1:${settings.port}`;
   // The login password is read here and never printed.
   const password = fs.readFileSync(path.join(ROOT, 'data', 'initial-password.txt'), 'utf8').split('\n')[1].trim();

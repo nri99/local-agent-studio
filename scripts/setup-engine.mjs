@@ -72,3 +72,9 @@ if (process.platform === 'linux') {
   const todo = hints.filter(Boolean);
   console.log(todo.length ? `\n${todo.join('\n\n')}` : 'System libraries for the engine and the browser: all present.');
 }
+
+// A fresh clone has no models/ folder (it's git-ignored), and `curl -o models/x.gguf` fails without it (found
+// following the README as a new user on Debian). Make it and say what goes there.
+const MODELS = path.join(ROOT, 'models');
+fs.mkdirSync(MODELS, { recursive: true });
+if (!fs.readdirSync(MODELS).some((f) => f.endsWith('.gguf'))) console.log(`\nNext: put a GGUF model in ${MODELS} (the README names one), then start Ruvo.`);

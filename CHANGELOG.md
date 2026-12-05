@@ -70,6 +70,15 @@ release is tagged in git (`git tag -l`); the running version shows at the bottom
   - "Request exceeds the available context" from the engine now reads as advice with the numbers: agents need
     about 16K of context. An agent's fixed prompt is about 8K tokens, so a 4 GB machine squeezed to 8K can't hold a
     task.
+  - `npm run setup` makes the `models/` folder. It's git-ignored, so a fresh clone had none and the README's
+    `curl -o models/...` failed (found by a new Linux user following the README from GitHub).
+  - Linux no longer reports "Role IT / Security lists tools that don't exist" at start and in Settings → Health:
+    the startup check skips the Windows-only desktop tools there. The key fields' tooltips no longer say "Windows".
+  - `ask.mjs` and `review.mjs` crashed on a fresh install (no `data/settings.json` until a setting changes), and
+    the coder CLI fell back to port 4778 while the server uses 4777. All three now find the port the way the server
+    does (`configuredPort`).
+  - With no `xdg-open` (a minimal Linux), start prints "Open http://localhost:4777 in your browser" instead of
+    "spawn xdg-open ENOENT".
   - Live agent tasks (shell, Python, files, web) ran on Windows (local Qwen 9B and a cloud model, every step) and on
     Debian 13 and Fedora 45 (Qwen3 1.7B on the CPU of a 4 GB VM: every tool ran, but at 8K the context is tight).
 

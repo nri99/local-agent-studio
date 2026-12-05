@@ -124,6 +124,31 @@ check('lspci: graphics cards, revision dropped, other devices ignored', () => {
       assert.ok(/22\.19/.test(t), `${f} checks the Node version`);
     }
   });
+  check('setup makes the git-ignored models/ folder the README downloads into', () => {
+    const t = fs.readFileSync(new URL('../scripts/setup-engine.mjs', import.meta.url), 'utf8');
+    assert.ok(/mkdirSync\(MODELS/.test(t) && /const MODELS = path\.join\(ROOT, 'models'\)/.test(t), 'setup-engine creates models/');
+    const ignore = fs.readFileSync(new URL('../.gitignore', import.meta.url), 'utf8');
+    assert.ok(/^models\/$/m.test(ignore), 'models/ is git-ignored, so a fresh clone lacks it');
+  });
+  const { configuredPort } = await import('../server/startupcheck.js');
+  check('helper scripts find the server port the way the server does, with no settings file yet', () => {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'port-'));
+    const file = path.join(tmp, 'settings.json');
+    assert.equal(configuredPort({ env: {}, file }), 4777, 'fresh install: no settings.json');
+    fs.writeFileSync(file, JSON.stringify({ port: 4802 }));
+    assert.equal(configuredPort({ env: {}, file }), 4802, 'settings.json port');
+    assert.equal(configuredPort({ env: { PORT: '5000' }, file }), 5000, 'PORT wins, as in index.js');
+    fs.writeFileSync(file, '{broken');
+    assert.equal(configuredPort({ env: {}, file }), 4777, 'unreadable settings: default');
+    fs.rmSync(tmp, { recursive: true, force: true });
+    for (const f of ['ask.mjs', 'review.mjs', 'coder-cli.mjs']) {
+      const t = fs.readFileSync(new URL(`../scripts/${f}`, import.meta.url), 'utf8');
+      assert.ok(/configuredPort\(\)/.test(t) && !/\|\| 4778/.test(t), `${f} uses configuredPort`);
+    }
+  });
+  check('no xdg-open: the server says which address to open instead of a spawn error', () => {
+    assert.ok(/\.on\('error', \(\) => console\.log\(`  Open http:\/\/localhost:\$\{PORT\} in your browser\.`\)\)/.test(src));
+  });
   check('server start checks the port before it ends leftover engines', () => {
     const at = src.indexOf('await portFree(PORT)'), kill = src.indexOf('await killOrphanedServers()');
     assert.ok(at > 0 && kill > at, `portFree at ${at}, killOrphanedServers at ${kill}`);

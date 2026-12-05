@@ -1272,7 +1272,9 @@ server.listen(PORT, '127.0.0.1', () => {
   // launchers used to open a fixed port after a fixed wait: the owner's 4778 in start.bat, while new installs use 4777).
   if (process.env.AGENT_STUDIO_OPEN_BROWSER === '1') {
     const [cmd, args] = browserOpenCommand(`http://localhost:${PORT}`);
-    import('node:child_process').then(({ spawn }) => spawn(cmd, args, { detached: true, stdio: 'ignore', windowsHide: true }).on('error', failed('open-browser')).unref()).catch(failed('open-browser'));
+    import('node:child_process').then(({ spawn }) => spawn(cmd, args, { detached: true, stdio: 'ignore', windowsHide: true })
+      // No xdg-open (a server or minimal Linux, seen on a fresh Debian): say where to go instead of "spawn xdg-open ENOENT".
+      .on('error', () => console.log(`  Open http://localhost:${PORT} in your browser.`)).unref()).catch(failed('open-browser'));
   }
   // Tasks a crash, restart or reboot interrupted pick up where they left off, except runs whose runner
   // script is gone (lessons, scripts/ask.mjs): see resume.js.

@@ -12,6 +12,16 @@ import { fileURLToPath } from 'node:url';
 
 const RESULT_FILE = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'data', 'startup-check.json');
 
+/**
+ * The port the server listens on, the same way index.js picks it: PORT, then settings.json, then 4777. The helper
+ * scripts (ask, review, coder) use it; a fresh install has no settings.json until a setting changes.
+ */
+export function configuredPort({ env = process.env, file = path.join(path.dirname(RESULT_FILE), 'settings.json') } = {}) {
+  let settings = {};
+  try { settings = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { /* no settings file yet (fresh install): defaults */ }
+  return Number(env.PORT) || Number(settings.port) || 4777;
+}
+
 /** Whether nothing listens on 127.0.0.1:port yet (a second Ruvo start checks this before anything else). */
 export function portFree(port) {
   return new Promise((resolve) => {
