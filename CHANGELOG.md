@@ -23,6 +23,9 @@ release is tagged in git (`git tag -l`); the running version shows at the bottom
     in use. Settings are written whole or not at all (temp file, then rename).
   - A test run on its own (`node scripts/x-test.mjs`) wrote its fake network failures into the real event log (570
     "fetch failed (offline test)" warnings in Health); any `*-test.mjs` process now logs to a scratch file.
+  - The malformed-message check is now a test (`scripts/ws-fuzz-test.mjs`, about 1,000 messages to every handler of
+    a freshly started server), so these crashes can't come back unnoticed. It also fails when an error only reached
+    the new safety net. It runs on CI only (a throwaway checkout), because the handlers change real data.
 - Coder benchmark: three harder tiers (extreme: regex engine, Lisp with tail calls, Myers diff, spreadsheet; insane:
   Hindley-Milner inference, text CRDT, CDCL-grade SAT; codebase: bug hunt and refunds feature in the 25-file shopcore
   fixture), graded by oracles in their own process, each proven by a reference solution in coder-tasks-test.
