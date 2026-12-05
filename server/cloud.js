@@ -14,6 +14,7 @@ import { status as chatgptSavedStatus } from './chatgpt.js';
 import { storedKey } from './keystore.js';
 import { monthlyCap, monthSpend } from './cost.js';
 import { billingFor, loadEvidence, recordObserved } from './billing.js';
+import { readJsonForUpdate, updateJsonFile, writeFileAtomic } from './savefile.js';
 
 const DATA = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'data');
 const SETTINGS_FILE = () => process.env.AGENT_STUDIO_SETTINGS_FILE || path.join(DATA, 'settings.json');
@@ -38,11 +39,9 @@ export function setConsent(provider, granted, now = new Date()) {
   return all[provider];
 }
 
+// Settings changes go through updateJsonFile (savefile.js): an unreadable settings.json is refused, not replaced.
 export function setCloudEnabled(enabled) {
-  const f = SETTINGS_FILE();
-  const s = readJson(f, {});
-  s.cloud = { ...(s.cloud || {}), enabled: enabled === true };
-  fs.writeFileSync(f, JSON.stringify(s, null, 2));
+  const s = updateJsonFile(SETTINGS_FILE(), (d) => { d.cloud = { ...(d.cloud || {}), enabled: enabled === true }; });
   return s.cloud.enabled;
 }
 
@@ -52,7 +51,7 @@ export function setProvider(id, { name, baseUrl, keyEnv, models, remove = false,
   if (!/^[a-z0-9][a-z0-9_-]{0,40}$/i.test(String(id))) throw new Error('Provider id: letters, digits, - or _.');
   if (String(id).toLowerCase() === 'chatgpt') throw new Error('"chatgpt" is the built-in ChatGPT sign-in: use Continue with ChatGPT instead.');
   const f = SETTINGS_FILE();
-  const s = readJson(f, {});
+  const s = readJsonForUpdate(f);
   const cloud = { enabled: false, providers: {}, ...(s.cloud || {}) };
   cloud.providers = { ...(cloud.providers || {}) };
   if (remove) delete cloud.providers[id];
@@ -69,7 +68,7 @@ export function setProvider(id, { name, baseUrl, keyEnv, models, remove = false,
     cloud.providers[id] = { name: String(name || id).slice(0, 60), baseUrl: url.href.replace(/\/+$/, ''), keyEnv: String(keyEnv || ''), models: [...new Set(list)].slice(0, 40), ...(zdrOnly === true || (zdrOnly === undefined && cloud.providers[id]?.zdrOnly) ? { zdrOnly: true } : {}) };
   }
   s.cloud = cloud;
-  fs.writeFileSync(f, JSON.stringify(s, null, 2));
+  writeFileAtomic(f, JSON.stringify(s, null, 2));
   return cloud.providers[id] || null;
 }
 

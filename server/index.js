@@ -53,6 +53,7 @@ import { readRoute } from './experts.js';
 import { roleList, ROLES } from './roles.js';
 import { failed, log } from './log.js';
 import { createTracer } from './trace.js';
+import { renameRetry, renameRetrySync, saveErrorMessage } from './savefile.js';
 import {
   checkPassword, createSession, endAllSessions, endSession, ensurePassword, INITIAL_PASSWORD_FILE,
   loginBlockedFor, recordFailure, sessionCookie, setPassword, tokenFromCookie, validSession,
@@ -107,6 +108,13 @@ async function recordFeedback(a, eventId, kind, note, extra = null) {
   return addFeedback({ kind, note, agentId: a.id, agentName: a.name, model: a.model, eventId, request, answer: ev?.content || '', trace, extra });
 }
 process.on('uncaughtExceptionMonitor', (e, origin) => log.error('crash', `${origin}: ${e?.stack || e}`));
+// A promise nobody waited on that failed is logged, and the server keeps running: by default Node ends the process,
+// which stops every agent's task, and started with start.sh or start.bat nothing brings it back (one Stop during an
+// expert plan did this, 2026-12-02).
+process.on('unhandledRejection', (e) => {
+  log.error('unhandled', String(e?.stack || e));
+  console.error(`Unhandled error (Ruvo kept running): ${e?.message || e}`);
+});
 // Compare on another model: comparison agent id -> { aId, aEventId, bId, request, startedAt } (see compare_run).
 const compares = new Map();
 async function finishCompare(bId) {
@@ -151,7 +159,7 @@ function reportSaveError(e) {
   console.error(`Could not save agents: ${e.message}`);
   if (Date.now() - saveWarned > 10 * 60 * 1000) {
     saveWarned = Date.now();
-    hub.broadcast({ type: 'toast', level: 'error', message: `Ruvo couldn't save its data (${e.code === 'ENOSPC' ? 'the disk is full' : e.message}). Free up disk space so recent work isn't lost.` });
+    hub.broadcast({ type: 'toast', level: 'error', message: saveErrorMessage(e) });
   }
 }
 async function saveAsync() {
@@ -170,7 +178,7 @@ async function saveAsync() {
           await fs.promises.rm(`${DATA_FILE}.tmp`, { force: true }).catch(() => { /* cleanup only */ });
           break;
         }
-        await fs.promises.rename(`${DATA_FILE}.tmp`, DATA_FILE);
+        await renameRetry(`${DATA_FILE}.tmp`, DATA_FILE);
       } catch (e) {
         // A full disk (C: had under 2% free) used to throw here and crash the server on every save. The
         // last good file stays in place; keep running, retry on the next change, and tell the user.
@@ -188,26 +196,25 @@ function saveNowSync() {
   const data = JSON.stringify([...agents.values()].map((a) => a.serialize()));
   try {
     fs.writeFileSync(`${DATA_FILE}.shutdown.tmp`, data);
-    fs.renameSync(`${DATA_FILE}.shutdown.tmp`, DATA_FILE);
+    renameRetrySync(`${DATA_FILE}.shutdown.tmp`, DATA_FILE);
   } catch (e) {
     try { fs.rmSync(`${DATA_FILE}.shutdown.tmp`, { force: true }); } catch { /* nothing to clean up */ }
     reportSaveError(e);
   }
 }
 
-try {
+{
   // Old lesson, practice and ask.mjs agents move to data/agents-archive.jsonl first (archive.js): kept, out of the
   // file the server rewrites on every change. The archive is written before agents.json shrinks, so nothing is lost.
-  const { splitForArchive, appendArchive } = await import('./archive.js');
-  const { keep, archive } = splitForArchive(JSON.parse(fs.readFileSync(DATA_FILE, 'utf8')));
-  if (archive.length) {
-    appendArchive(archive, path.join(DATA_DIR, 'agents-archive.jsonl'));
-    console.log(`  Archived ${archive.length} old test-run agents to data/agents-archive.jsonl.`);
+  // A file that couldn't be fully loaded is copied aside before the next save can overwrite it (loadAgents).
+  const { loadAgents } = await import('./archive.js');
+  const loaded = loadAgents(DATA_FILE, (d) => new Agent(hub, d), { archiveFile: path.join(DATA_DIR, 'agents-archive.jsonl') });
+  for (const a of loaded.agents) agents.set(a.id, a);
+  if (loaded.archived) {
+    console.log(`  Archived ${loaded.archived} old test-run agents to data/agents-archive.jsonl.`);
+    setTimeout(() => hub.save(), 0); // rewrite agents.json without them
   }
-  for (const d of keep) agents.set(d.id, new Agent(hub, d));
-  if (archive.length) setTimeout(() => hub.save(), 0); // rewrite agents.json without them
-} catch (e) {
-  if (e.code !== 'ENOENT') console.error('Could not load saved agents:', e.message);
+  if (loaded.problem) log.error('startup:agents', `Saved agents: ${loaded.problem}.${loaded.copy ? ` The file was copied to ${loaded.copy}, so nothing in it is lost.` : ''}`);
 }
 
 function slug(s) {
@@ -1090,8 +1097,10 @@ wss.on('connection', async (ws, req) => {
   ws.on('message', async (raw) => {
     let msg;
     try { msg = JSON.parse(raw); } catch { return; }
+    // "null" parses too, and msg.type then threw outside the try below; only the handlers' own names count, not
+    // inherited ones ("constructor", "toString").
+    if (!msg || typeof msg !== 'object' || typeof msg.type !== 'string' || !Object.hasOwn(handlers, msg.type)) return;
     const h = handlers[msg.type];
-    if (!h) return;
     ws.lastRequest = msg.type;
     try {
       await h(ws, msg);

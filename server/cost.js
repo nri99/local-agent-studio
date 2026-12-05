@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { listTraces, readTrace, TRACE_DIR } from './trace.js';
+import { readJsonForUpdate, updateJsonFile, writeFileAtomic } from './savefile.js';
 
 const DATA = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'data');
 const SETTINGS_FILE = () => process.env.AGENT_STUDIO_SETTINGS_FILE || path.join(DATA, 'settings.json');
@@ -19,7 +20,7 @@ export const monthlyCap = () => Number(readJson(SETTINGS_FILE(), {}).cloud?.mont
 export function setPrice(model, price) {
   if (!/^cloud:[a-z0-9][a-z0-9_-]{0,40}\/.+$/i.test(String(model))) throw new Error('Prices are for cloud models.');
   const f = SETTINGS_FILE();
-  const s = readJson(f, {});
+  const s = readJsonForUpdate(f); // an unreadable settings.json is refused, not replaced (savefile.js)
   s.cloud = { ...(s.cloud || {}) };
   s.cloud.prices = { ...(s.cloud.prices || {}) };
   if (price == null) delete s.cloud.prices[model];
@@ -27,16 +28,13 @@ export function setPrice(model, price) {
     const n = (v) => { const x = Number(v); if (!Number.isFinite(x) || x < 0 || x > 1000) throw new Error('Prices are dollars per million tokens, between 0 and 1000.'); return x; };
     s.cloud.prices[model] = { in: n(price.in), out: n(price.out) };
   }
-  fs.writeFileSync(f, JSON.stringify(s, null, 2));
+  writeFileAtomic(f, JSON.stringify(s, null, 2));
   return s.cloud.prices[model] || null;
 }
 export function setMonthlyCap(usd) {
   const x = Number(usd) || 0;
   if (x < 0 || x > 100000) throw new Error('The cap is a dollar amount per month (0 for none).');
-  const f = SETTINGS_FILE();
-  const s = readJson(f, {});
-  s.cloud = { ...(s.cloud || {}), monthlyCapUsd: x };
-  fs.writeFileSync(f, JSON.stringify(s, null, 2));
+  updateJsonFile(SETTINGS_FILE(), (s) => { s.cloud = { ...(s.cloud || {}), monthlyCapUsd: x }; });
   return x;
 }
 

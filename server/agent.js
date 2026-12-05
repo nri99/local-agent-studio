@@ -1407,9 +1407,25 @@ export class Agent {
     const abort = (this.abort = new AbortController());
     this.setStatus('running');
     // Refresh model capabilities before loadTaskContext builds the tool shortlist so vision/thinking availability is known.
-    await this.refreshCaps();
-    await this.loadTaskContext();
-    await this.expertPlan(abort.signal);
+    try {
+      await this.refreshCaps();
+      await this.loadTaskContext();
+      await this.expertPlan(abort.signal);
+    } catch (err) {
+      // Stopped (or failed) before the first step. This used to escape run(), which its callers start without
+      // waiting, and the unhandled rejection ended the whole server (2026-12-02: Stop during an expert plan).
+      this.abort = null;
+      this.setActivity(null);
+      if (err.name === 'AbortError' || abort.signal.aborted) {
+        if (!this.hub.shuttingDown) this.addEvent({ type: 'notice', content: 'Stopped.' });
+        this.setStatus('idle');
+      } else {
+        this.addEvent({ type: 'error', content: err.message });
+        this.setStatus('error');
+      }
+      for (const resolve of this.idleWaiters.splice(0)) resolve({ status: this.status, answer: '(no answer)' });
+      return;
+    }
     this.taskMemo = null; // repeated searches/page reads are tracked per task
     // Everything tools return during this run, for the fact check (kept apart from the history, which
     // compaction trims). Results from earlier requests in this chat stay too (2026-11-23: the fact check only reads

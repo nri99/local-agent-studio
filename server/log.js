@@ -9,9 +9,13 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 // Test runs write to a scratch log, never the owner's (2026-11-23: tests that stub the network logged 850 fake
-// "jobs:weworkremotely: 404" warnings in two days into the real log, and Health showed them as errors).
+// "jobs:weworkremotely: 404" warnings in two days into the real log, and Health showed them as errors). A test run on
+// its own (node scripts/x-test.mjs, as mutate.mjs and fix sessions run them) counts too: only the unit runner set the
+// marker, and 570 more "fetch failed (offline test)" warnings reached the real log by 2026-12-02.
+export const isTestRun = ({ env = process.env, script = process.argv[1] } = {}) =>
+  !!(env.AGENT_STUDIO_UNIT || env.AGENT_STUDIO_SETTINGS_FILE || /-test\.m?js$/i.test(String(script || '')));
 export const LOG_FILE = process.env.AGENT_STUDIO_LOG_FILE
-  || (process.env.AGENT_STUDIO_UNIT || process.env.AGENT_STUDIO_SETTINGS_FILE ? path.join(os.tmpdir(), `agent-studio-test-events-${process.pid}.jsonl`) : null)
+  || (isTestRun() ? path.join(os.tmpdir(), `agent-studio-test-events-${process.pid}.jsonl`) : null)
   || path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'data', 'logs', 'events.jsonl');
 const DEFAULT_FILE = LOG_FILE;
 const SECRET_PARAM = /([?&#\s"']|^)(code|state|token|access_token|refresh_token|id_token|password|passwd|pwd|secret|client_secret|api[_-]?key|key|auth|session|sig|signature)=([^&#\s"']+)/gi;

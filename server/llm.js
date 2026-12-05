@@ -5,6 +5,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { biggerThanRam, chatStreamLlama, findServerBinary, listLlamaModels, llamaServer } from './llamacpp.js';
 import { chatStream as chatStreamOllama, listModels as listOllamaModels, modelInfo, OLLAMA_URL } from './ollama.js';
+import { log } from './log.js';
+import { updateJsonFile } from './savefile.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SETTINGS_FILE = process.env.AGENT_STUDIO_SETTINGS_FILE || path.join(ROOT, 'data', 'settings.json');
@@ -18,7 +20,11 @@ function sleep(ms, signal) {
 }
 
 function loadSettings() {
-  try { return JSON.parse(fs.readFileSync(SETTINGS_FILE, 'utf8')); } catch { return {}; }
+  try { return JSON.parse(fs.readFileSync(SETTINGS_FILE, 'utf8')); } catch (e) {
+    // Said, not silent: the defaults are used meanwhile, and changes are refused until it's fixed (persist).
+    if (e.code !== 'ENOENT') log.error('startup:settings', `data/settings.json can't be read (${String(e.message).split('\n')[0]}), so the defaults are used. Fix the file, or delete it to start over.`);
+    return {};
+  }
 }
 
 export const settings = {
@@ -164,11 +170,9 @@ export function fastModelFor(model, role = 'general') {
 
 // Saves only these keys into the settings file, read fresh (2026-11-20): writing the whole in-memory copy, loaded at
 // startup, overwrote what other code had saved since (cloud providers, API-key settings, prices, the monthly cap).
+// An unreadable file is refused, not replaced (savefile.js).
 function persist(...keys) {
-  const disk = loadSettings();
-  for (const k of keys) disk[k] = settings[k];
-  fs.mkdirSync(path.dirname(SETTINGS_FILE), { recursive: true });
-  fs.writeFileSync(SETTINGS_FILE, JSON.stringify(disk, null, 2));
+  updateJsonFile(SETTINGS_FILE, (disk) => { for (const k of keys) disk[k] = settings[k]; });
 }
 
 export function setEngine(engine) {

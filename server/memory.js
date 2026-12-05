@@ -7,6 +7,7 @@
 // Folder: data/settings.json "memoryDir" (Settings → Memory folder), else data/memory.
 import fs from 'node:fs';
 import {rejectedAnswers,rejectedText} from './provenance.js';
+import { updateJsonFile } from './savefile.js';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -91,10 +92,7 @@ export function setMemoryDir(dir) {
   fs.mkdirSync(target, { recursive: true });
   const from = memoryDir();
   const old = listNotes();
-  let s = {};
-  try { s = JSON.parse(fs.readFileSync(SETTINGS, 'utf8')); } catch { /* new */ }
-  s.memoryDir = target;
-  fs.writeFileSync(SETTINGS, JSON.stringify(s, null, 2));
+  updateJsonFile(SETTINGS, (s) => { s.memoryDir = target; }); // an unreadable settings.json is refused, not replaced
   let copied = 0;
   if (path.resolve(from) !== target) {
     for (const n of old) {

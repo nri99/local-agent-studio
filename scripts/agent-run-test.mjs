@@ -90,6 +90,35 @@ try {
     JSON.stringify({ inTotal, outTotal, modelSteps }));
   const toolStep = (tr?.events || []).find((e) => e.type === 'tool' && e.name === 'read_file');
   check('trace records tool call with status and elapsed time', !!toolStep && toolStep.status === 'done' && typeof toolStep.secs === 'number', JSON.stringify(toolStep));
+
+  // Stop pressed while the expert plans the approach (before the first step): run() rejected, nothing waited on it,
+  // and the unhandled rejection ended the whole server (2026-12-02).
+  const unhandled = [];
+  const onUnhandled = (e) => unhandled.push(e);
+  process.on('unhandledRejection', onUnhandled);
+  const planned = new Agent(hub, { name: 'Stop While Planning', model: 'cloud:test/fake-model', workspace: ws, selfCheck: false });
+  planned.expertPlan = async (signal) => {
+    planned.stop();
+    if (signal.aborted) throw Object.assign(new Error('Stopped'), { name: 'AbortError' });
+  };
+  const stopped = planned.waitForIdle();
+  planned.send('Plan my week of meals within a $90 budget and compare two stores.');
+  const r2 = await Promise.race([stopped, new Promise((r) => { setTimeout(() => r('timeout'), 5000); })]);
+  await new Promise((r) => { setImmediate(r); });
+  process.off('unhandledRejection', onUnhandled);
+  check('Stop during the expert plan: no unhandled rejection (it ended the server)', unhandled.length === 0, String(unhandled[0]?.stack || ''));
+  check('...the agent ends idle with "Stopped." and wakes anyone waiting on it', r2 !== 'timeout' && r2.status === 'idle' && planned.events.some((e) => e.type === 'notice' && e.content === 'Stopped.'), JSON.stringify(r2));
+  check('...and can take the next task (not stuck as running)', planned.abort === null && planned.status === 'idle');
+  // A failure there (not a stop) shows as the task's error, also without an unhandled rejection.
+  process.on('unhandledRejection', onUnhandled);
+  const failing = new Agent(hub, { name: 'Plan Fails', model: 'cloud:test/fake-model', workspace: ws, selfCheck: false });
+  failing.loadTaskContext = async () => { throw new Error('task context broke'); };
+  const failed2 = failing.waitForIdle();
+  failing.send('Read note.txt.');
+  const r3 = await Promise.race([failed2, new Promise((r) => { setTimeout(() => r('timeout'), 5000); })]);
+  await new Promise((r) => { setImmediate(r); });
+  process.off('unhandledRejection', onUnhandled);
+  check('a failure before the first step is the task\'s error, not a crash', unhandled.length === 0 && r3?.status === 'error' && failing.events.some((e) => e.type === 'error' && /task context broke/.test(e.content)), JSON.stringify(r3));
 } finally {
   globalThis.fetch = origFetch;
   fs.rmSync(tmp, { recursive: true, force: true });

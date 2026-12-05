@@ -107,6 +107,20 @@ fs.rmSync(tmp, { recursive: true, force: true });
   check('a test run (the unit runner\'s marker) logs to a scratch file, not data/logs', !real.test(fileFor({ AGENT_STUDIO_UNIT: '1' })), fileFor({ AGENT_STUDIO_UNIT: '1' }));
   check('a test with its own settings file does too', !real.test(fileFor({ AGENT_STUDIO_SETTINGS_FILE: path.join(os.tmpdir(), 'x.json') })));
   check('Ruvo itself still logs to data/logs/events.jsonl', real.test(fileFor({})), fileFor({}));
+  // Run on its own, a test has no marker: 570 fake warnings reached the real log that way (2026-11-20 to 12-02).
+  const scriptDir = fs.mkdtempSync(path.join(os.tmpdir(), 'log-script-'));
+  const runScript = (name) => {
+    const f = path.join(scriptDir, name);
+    fs.writeFileSync(f, `const l = await import(${JSON.stringify(logUrl)}); console.log(l.LOG_FILE);\n`);
+    const env = { ...process.env };
+    for (const k of ['AGENT_STUDIO_UNIT', 'AGENT_STUDIO_SETTINGS_FILE', 'AGENT_STUDIO_LOG_FILE']) delete env[k];
+    return execFileSync(process.execPath, [f], { env, encoding: 'utf8' }).trim();
+  };
+  check('a test file run on its own (node scripts/x-test.mjs) logs to a scratch file too', !real.test(runScript('jobs-offline-test.mjs')), runScript('jobs-offline-test.mjs'));
+  check('...but any other script (ask.mjs, tool.mjs) logs to data/logs', real.test(runScript('ask.mjs')), runScript('ask.mjs'));
+  const { isTestRun } = await import('../server/log.js');
+  check('isTestRun: marker, own settings file, or a -test script name; the server is not one', isTestRun({ env: { AGENT_STUDIO_UNIT: '1' }, script: 'server/index.js' }) && isTestRun({ env: {}, script: 'C:\\x\\scripts\\finance-test.mjs' }) && !isTestRun({ env: {}, script: '/home/u/ruvo/server/index.js' }) && !isTestRun({ env: {}, script: '' }));
+  fs.rmSync(scriptDir, { recursive: true, force: true });
 }
 console.log(failed ? `\n${failed} check(s) failed` : '\nall checks passed');
 process.exitCode = failed ? 1 : 0;

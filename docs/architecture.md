@@ -30,7 +30,8 @@ fails when a server file is missing from this page, so keep it current.
 `modeltext.js` (cleaning model output), `tools.js` (tool registry and guards), `tools/*.js` (tool definitions by
 area: `browser`, `commands`, `control`, `desktop`, `everyday`, `files`, `jobs`, `personal`, `travel`, `web`),
 `toolpicker.js`, `argaliases.js` (near-miss argument names), `roles.js`, `environment.js`, `codehash.js`,
-`resume.js` (restarting interrupted tasks), `startupcheck.js`, `log.js`, `trace.js`, `timesplit.js`.
+`resume.js` (restarting interrupted tasks), `startupcheck.js`, `log.js`, `trace.js`, `timesplit.js`, `savefile.js`
+(replacing a data file when another program briefly has it open; changing settings.json without wiping it).
 
 **Models:** `llm.js` (engine-neutral), `llamacpp.js`, `ollama.js`, `gguf.js`, `gpumem.js`, `gaming.js`,
 `experts.js`, `expertimatrix.js`, `cloud.js`, `chatgpt.js`, `anthropic.js`, `keystore.js` (encrypted keys),

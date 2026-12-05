@@ -4,6 +4,25 @@ Versions follow `MAJOR.MINOR.PATCH`: a new minor version for new abilities, a pa
 release is tagged in git (`git tag -l`); the running version shows at the bottom of the sidebar.
 
 ## Unreleased
+- **Crash fixes** (found in the event log and by sending malformed messages to every WebSocket handler):
+  - Pressing Stop while the expert planned a task (on for Coder tasks) ended the whole server: the rejection escaped
+    the agent's run, which nothing waited on. The agent now stops cleanly, and any other stray rejection is logged
+    instead of ending the server.
+  - A WebSocket message that was `null` ended the server; inherited names (`__proto__`, `hasOwnProperty`) reached the
+    handler table. Both are ignored.
+  - Each start of the Agent browser left a process exit listener behind (11 after a day: Node's leak warning), each
+    keeping an old browser alive.
+  - Saving `agents.json` on Windows failed with EPERM while antivirus or the indexer had the file open; the rename is
+    retried for about 2 s (`savefile.js`), and the message only mentions disk space when the disk is full.
+  - An `agents.json` that couldn't be read, or one saved agent that failed to load, started the server with fewer
+    agents, and the next save overwrote the file: every other chat was lost. The file is now copied aside first
+    (`agents.json.unreadable-<time>`, named in the event log), and one bad agent no longer drops the rest.
+  - A `data/settings.json` with a mistake in it (one stray comma in a hand edit) was read as empty, and the next
+    settings change saved only that change: port, cloud providers, prices, the backup folder and tiers were wiped.
+    Such a change is now refused with the reason, the file is left as it was, and startup logs that the defaults are
+    in use. Settings are written whole or not at all (temp file, then rename).
+  - A test run on its own (`node scripts/x-test.mjs`) wrote its fake network failures into the real event log (570
+    "fetch failed (offline test)" warnings in Health); any `*-test.mjs` process now logs to a scratch file.
 - Coder benchmark: three harder tiers (extreme: regex engine, Lisp with tail calls, Myers diff, spreadsheet; insane:
   Hindley-Milner inference, text CRDT, CDCL-grade SAT; codebase: bug hunt and refunds feature in the 25-file shopcore
   fixture), graded by oracles in their own process, each proven by a reference solution in coder-tasks-test.

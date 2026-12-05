@@ -128,8 +128,10 @@ try {
     /process\.env\.CHROME_LOG_FILE\s*\|\|=/.test(browserSrc)
     && /cwd:\s*dir[\s\S]{0,120}CHROME_LOG_FILE:\s*path\.join\(dir,\s*'chrome-debug\.log'\)/.test(browserSrc));
   let ctx;
+  const exitListeners = process.listenerCount('exit');
   try {
     ctx = await startRealBrowser(chromium.executablePath(), dir, ['--window-position=-2400,-2400', '--window-size=1280,880', '--no-first-run', '--no-default-browser-check']);
+    check('a running browser is ended with the server (one exit listener)', process.listenerCount('exit') === exitListeners + 1);
     const page = await ctx.newPage();
     await page.goto(`${base}/`);
     check('started for real: navigator.webdriver is off in the browser itself (no stealth script added)', (await page.evaluate(() => navigator.webdriver)) === false);
@@ -140,6 +142,7 @@ try {
     const port = Number(fs.readFileSync(path.join(dir, 'DevToolsActivePort'), 'utf8').split('\n')[0]);
     await ctx.close();
     ctx = null;
+    check('closing it removes its exit listener (they piled up, one per start)', process.listenerCount('exit') === exitListeners);
     await new Promise((r) => setTimeout(r, 1500));
     check('closing it ends the browser', !(await fetch(`http://127.0.0.1:${port}/json/version`).then(() => true, () => false)));
     check('browser tests do not create debug.log in process.cwd()', hadCwdLog || !fs.existsSync(cwdLog));

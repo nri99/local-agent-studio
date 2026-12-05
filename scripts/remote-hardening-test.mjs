@@ -117,8 +117,18 @@ try {
     && /saveInFlight/.test(indexSrc)
     && /savePending/.test(indexSrc)
     && /await fs\.promises\.writeFile\(`\$\{DATA_FILE\}\.tmp`, data\)/.test(indexSrc)
-    && /await fs\.promises\.rename\(`\$\{DATA_FILE\}\.tmp`, DATA_FILE\)/.test(indexSrc)
+    && /await renameRetry\(`\$\{DATA_FILE\}\.tmp`, DATA_FILE\)/.test(indexSrc)
+    && /renameRetrySync\(`\$\{DATA_FILE\}\.shutdown\.tmp`, DATA_FILE\)/.test(indexSrc)
     && /async function shutdown\(\)[\s\S]{0,300}hub\.shuttingDown = true;[\s\S]{0,60}saveNowSync\(\);/.test(indexSrc));
+
+  // 5b. Malformed WebSocket messages and stray rejections don't end the server (2026-12-05 fuzz of every handler on a
+  // fresh Linux install: the message "null" ended it; 2026-12-02 a Stop during an expert plan did).
+  check('a WebSocket message that is null, not an object or an inherited name ("__proto__") is ignored before any property read',
+    /msg = JSON\.parse\(raw\); \} catch \{ return; \}\s*(?:\/\/[^\n]*\n\s*)*if \(!msg \|\| typeof msg !== 'object' \|\| typeof msg\.type !== 'string' \|\| !Object\.hasOwn\(handlers, msg\.type\)\) return;/.test(indexSrc));
+  check('saved agents load through loadAgents, which copies an unreadable agents.json aside before a save can overwrite it',
+    /loadAgents\(DATA_FILE, \(d\) => new Agent\(hub, d\)/.test(indexSrc) && !/splitForArchive\(JSON\.parse\(fs\.readFileSync\(DATA_FILE/.test(indexSrc));
+  check('an unhandled rejection is logged and the server keeps running',
+    /process\.on\('unhandledRejection', \(e\) => \{\s*log\.error\(/.test(indexSrc));
 
   // 6. Low-RAM watchdog unloads idle llamaServer before warning.
   check('memory watchdog unloads idle llamaServer when free RAM < 1.5 GB and no local agent is active',

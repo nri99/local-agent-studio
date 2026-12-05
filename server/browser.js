@@ -457,7 +457,9 @@ export async function startRealBrowser(exe, dir, args, timeoutMs = 45000, lib = 
   }
   if (!browser) { proc.kill(); throw new Error('The Agent profile browser did not start'); }
   const ctx = browser.contexts()[0];
-  const end = () => { try { proc.kill(); } catch { /* gone */ } };
+  // Removed again when the browser ends: it closes when idle and starts again later, and one listener per start
+  // piled up ("MaxListenersExceededWarning: 11 exit listeners", 2026-12-02), each keeping an old browser alive.
+  const end = () => { process.off('exit', end); try { proc.kill(); } catch { /* gone */ } };
   process.once('exit', end);
   browser.on('disconnected', () => { ctx.emit('close', ctx); end(); });
   ctx.close = async () => { await browser.close().catch(() => {}); end(); };
