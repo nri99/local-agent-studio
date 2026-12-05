@@ -28,7 +28,8 @@ export function browserOpenCommand(url, platform = process.platform) {
   return ['xdg-open', [url]];
 }
 
-export function startupProblems({ tools = {}, roles = {}, models = [], agents = [], chatgpt = null, cloudOn = false }) {
+// skip: tools a role may list that this OS leaves out on purpose (the desktop tools exist only on Windows).
+export function startupProblems({ tools = {}, roles = {}, models = [], agents = [], chatgpt = null, cloudOn = false, skip = new Set() }) {
   const problems = [];
   const names = new Set(Object.keys(tools));
   for (const [name, t] of Object.entries(tools)) {
@@ -39,7 +40,7 @@ export function startupProblems({ tools = {}, roles = {}, models = [], agents = 
     if (typeof t.run !== 'function') problems.push({ area: 'tools', message: `Tool ${name} has no run function.` });
   }
   for (const [id, r] of Object.entries(roles)) {
-    const missing = (r.tools || []).filter((n) => !names.has(n));
+    const missing = (r.tools || []).filter((n) => !names.has(n) && !skip.has(n));
     if (missing.length) problems.push({ area: 'tools', message: `Role ${r.name || id} lists tools that don't exist: ${missing.join(', ')}.` });
   }
   const modelNames = new Set(models.map((m) => m.name));
@@ -59,12 +60,12 @@ export async function runStartupCheck({ agents, log, file = RESULT_FILE }) {
   const started = Date.now();
   let problems = [];
   try {
-    const [{ createTools }, { ROLES }, { listModels }, { cloudConfig }, { status }] = await Promise.all([
+    const [{ createTools, WINDOWS_ONLY_TOOLS }, { ROLES },{ listModels }, { cloudConfig }, { status }] = await Promise.all([
       import('./tools.js'), import('./roles.js'), import('./llm.js'), import('./cloud.js'), import('./chatgpt.js'),
     ]);
     const stub = { id: 'startup-check', name: 'startup-check', role: 'general', workspace: '', browser: null, messages: [], extraTools: [], currentRequest: () => '', recordFileChange: () => {}, setActivity: () => {}, askUser: async () => '', hub: { broadcast: () => {} } };
     const models = await listModels().catch((e) => { problems.push({ area: 'models', message: `Couldn't list models: ${e.message}` }); return []; });
-    problems.push(...startupProblems({ tools: createTools(stub), roles: ROLES, models, agents: [...agents].filter((a) => !a.parentId).map((a) => ({ id: a.id, name: a.name, model: a.model })), chatgpt: status(), cloudOn: !!cloudConfig().enabled }));
+    problems.push(...startupProblems({ tools: createTools(stub), roles: ROLES, models, agents: [...agents].filter((a) => !a.parentId).map((a) => ({ id: a.id, name: a.name, model: a.model })), chatgpt: status(), cloudOn: !!cloudConfig().enabled, skip: process.platform === 'win32' ? new Set() : WINDOWS_ONLY_TOOLS }));
   } catch (e) {
     problems.push({ area: 'startup', message: `The startup check itself failed: ${e.message}` });
   }

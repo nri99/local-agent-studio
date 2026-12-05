@@ -1387,7 +1387,7 @@ function renderCloud(msg) {
   $('#cloud-note').textContent = msg.enabled
     ? 'On: cloud models are listed. A provider receives your data only after you allow it below, and only in tasks that use one of its models.'
     : 'Off: Ruvo uses only the models on this PC, and nothing you do leaves it.';
-  // One-click providers (Google AI Studio): only the address and the key variable's name; the key stays in Windows.
+  // One-click providers (Google AI Studio): only the address and the key variable's name; the key stays in the environment.
   $('#cloud-presets').innerHTML = msg.presets?.length ? `<div class="small muted">Add a provider in one click:</div><div class="preset-grid">${msg.presets.map((p) => `<button class="btn ghost small cloud-preset" type="button" data-preset="${esc(p.id)}">+ ${esc(p.name)}</button>`).join('')}</div><div class="set-inline" id="preset-account" hidden><input id="preset-account-id" type="text" spellcheck="false" autocomplete="off" placeholder="Cloudflare account ID (Workers AI page of the dashboard)"><button id="preset-account-add" class="btn primary small" type="button">Add</button></div>` : '';
   // A preset whose address needs the owner's account ID (Cloudflare) asks for it first.
   for (const b of document.querySelectorAll('.cloud-preset')) b.addEventListener('click', () => {

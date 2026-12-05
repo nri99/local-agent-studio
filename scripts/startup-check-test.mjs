@@ -13,6 +13,10 @@ const healthy = startupProblems({ tools, roles, models, agents, chatgpt: { signe
 check('a healthy setup has no problems', healthy.length === 0, JSON.stringify(healthy));
 const p1 = startupProblems({ tools: { read_file: tools.read_file }, roles, models, agents });
 check('a role listing a tool that is gone is reported by name', p1.some((p) => /Researcher lists tools that don't exist: web_search/.test(p.message)), JSON.stringify(p1));
+// Linux leaves the Windows-only desktop tools out; a role listing them is not a problem there (seen on Debian).
+const desk = { it: { name: 'IT', tools: ['read_file', 'desktop_read'] } };
+check('a tool this OS leaves out on purpose is not reported', !startupProblems({ tools: { read_file: tools.read_file }, roles: desk, skip: new Set(['desktop_read']) }).some((p) => p.area === 'tools'));
+check('...but without the skip it still is', startupProblems({ tools: { read_file: tools.read_file }, roles: desk }).some((p) => /IT lists tools that don't exist: desktop_read/.test(p.message)));
 const p2 = startupProblems({ tools: { web_search: tool('websearch'), deal_search: tool('deal_search', '') }, roles: {}, models, agents });
 check('a schema named differently from its tool is reported', p2.some((p) => /web_search's schema is named "websearch"/.test(p.message)));
 check('a tool without a description is reported', p2.some((p) => /deal_search has no description/.test(p.message)));
