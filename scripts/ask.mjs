@@ -20,6 +20,7 @@ import {stopAndCollect} from './ask-stop.mjs';
 import { finalLeadMinutes } from './ask-timing.mjs';
 import { stripToolStatusComments } from '../server/toolstatus.js';
 import { configuredPort } from '../server/startupcheck.js';
+import { preferredLocalModel } from '../server/modelpick.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const RUNS = path.join(ROOT, 'data', 'ask-runs');
@@ -167,8 +168,9 @@ async function ask(task) {
   ws.on('message', (raw) => {
     const m = JSON.parse(raw);
     if (m.type === 'init' && !id) {
-      // The model the lessons are graded on, unless another is asked for.
-      run.model = String(opt('model', 'Qwen3.5-9B-IQ4_XS'));
+      // The model the lessons are graded on, unless another is asked for; on a PC without it, the local model the
+      // New agent form would pick (a fresh install has some other model).
+      run.model = String(opt('model', '')) || preferredLocalModel(m.models || [], 'Qwen3.5-9B-IQ4_XS') || 'Qwen3.5-9B-IQ4_XS';
       ws.send(JSON.stringify({ type: 'create_agent', role: String(opt('role', 'general')), name, model: run.model, workspace, think: 'auto', autoApprove: false, task, ...(flagged('vision') ? { vision: true } : flagged('no-vision') ? { vision: false } : {}), ...(opt('effort', '') ? { effort: String(opt('effort', '')) } : {}) }));
     }
     if (m.type === 'agent_created' && !id) id = m.id;

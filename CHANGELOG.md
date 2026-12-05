@@ -77,6 +77,9 @@ release is tagged in git (`git tag -l`); the running version shows at the bottom
   - `ask.mjs` and `review.mjs` crashed on a fresh install (no `data/settings.json` until a setting changes), and
     the coder CLI fell back to port 4778 while the server uses 4777. All three now find the port the way the server
     does (`configuredPort`).
+  - `ask.mjs` and the improver fell back to the owner's model (Qwen3.5 9B), so a fresh install's first task failed
+    with "model not found". With no model named they now take the local model the New agent form would pick
+    (`modelpick.js`), never a cloud one.
   - With no `xdg-open` (a minimal Linux), start prints "Open http://localhost:4777 in your browser" instead of
     "spawn xdg-open ENOENT".
   - Live agent tasks (shell, Python, files, web) ran on Windows (local Qwen 9B and a cloud model, every step) and on

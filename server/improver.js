@@ -16,7 +16,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { chat } from './llm.js';
+import { chat, listModels } from './llm.js';
+import { preferredLocalModel } from './modelpick.js';
 import { addLessons, deleteLesson, setLessonStatus } from './lessons.js';
 import { loadTaught } from '../scripts/eval/taught.mjs';
 import { listPlaybooks, PERSONAL_PLAYBOOK_DIR, PLAYBOOK_DIR, playbookPath } from './knowledge.js';
@@ -350,7 +351,8 @@ export async function improveOnce({ hub, agents, onEvent = () => {} }) {
   const made = [];
   try {
     // Graded lessons that failed the weekly self-test come first: they have an exact check.
-    const model = [...agents.values()].map((a) => a.model).filter(Boolean)[0] || 'Qwen3.5-9B-IQ4_XS';
+    const model = [...agents.values()].map((a) => a.model).filter(Boolean)[0]
+      || preferredLocalModel(await listModels().catch(failed('improver:models', [])), 'Qwen3.5-9B-IQ4_XS') || 'Qwen3.5-9B-IQ4_XS';
     const teacher = teacherModel(model);
     if (teacher !== model) await triageLessons(teacher, onEvent).catch((e) => onEvent(`Lesson review skipped: ${e.message.slice(0, 120)}`));
     const cases = [...await suiteCases(processed, model).catch(failed('improver:suite-cases', [])), ...findCases(agents, processed), ...reviewCases(processed, model)].slice(0, MAX_CASES);
