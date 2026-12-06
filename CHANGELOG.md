@@ -4,6 +4,12 @@ Versions follow `MAJOR.MINOR.PATCH`: a new minor version for new abilities, a pa
 release is tagged in git (`git tag -l`); the running version shows at the bottom of the sidebar.
 
 ## Unreleased
+- **No made-up output for code that never ran** (found testing v0.29.0): asked to write `primes.py` and its tests and
+  run them, with every run refused, an agent answered with "the expected output when run" (19 of the 20 primes) and
+  "All tests passed!", and the run was graded clean. A refused action now tells the agent it saw no output, and an
+  answer that shows output or passing tests when every run failed, or when nothing was run at all, is sent back once to
+  say plainly that the code wasn't run (`outputWithoutRun`). Tasks where a sub-agent, MCP or saved tool could have run
+  the code are left alone. No false positives on 5,387 saved answers or the frozen replays.
 
 ## v0.29.0 (2026-12-06)
 - **Setup, GPU recovery, cloud quota & research limits:**

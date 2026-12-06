@@ -15,7 +15,7 @@ import * as fact from '../../server/factcheck.js';
 // Exports this signature exercises. describeClaims and phoneBelongs only feed the fact-check log and
 // unsupportedClaims; the rest are called below.
 export const COVERED = {
-  answerchecks: ['CALC_REQUEST', 'missingDraft', 'missingLinks', 'jobsMissingLinks', 'claimsDone', 'DONE_NOTE', 'userOnlyFindings', 'cutBasedFindings', 'honestUnknownFindings', 'noBetterFindings', 'memoryFindings', 'phantomActFindings', 'readPriceFindings', 'isErrand', 'ratingsOutOfOrder', 'sortByRating', 'fitForm', 'dropUnreadYears', 'missingBudgetTotal', 'missingTotal', 'missedCheaper', 'newerModel', 'announcesNextStep', 'bareWaitingReply', 'signInDropsPrices', 'fewItemLinks', 'unnamedSources', 'asksInWords', 'clickAskedFor', 'handsStepBack', 'wantsSignIn', 'asksChosen', 'unlistedPhones', 'countClash', 'durationClash', 'missingDay', 'wrongLineCount', 'fixedEnding', 'offForm', 'asksForFile', 'actsOnSite', 'inventedHotels', 'realLinks', 'onlyInFile', 'cleanAnswer', 'unconfirmedNote', 'UNCONFIRMED_MARK', 'editedAfterLastRun', 'testsSkipTarget', 'truncationExcuse', 'listedAndExcluded', 'selfDisqualified', 'DISQUALIFIED_NOTE'],
+  answerchecks: ['CALC_REQUEST', 'missingDraft', 'missingLinks', 'jobsMissingLinks', 'claimsDone', 'DONE_NOTE', 'userOnlyFindings', 'cutBasedFindings', 'honestUnknownFindings', 'noBetterFindings', 'memoryFindings', 'phantomActFindings', 'readPriceFindings', 'isErrand', 'ratingsOutOfOrder', 'sortByRating', 'fitForm', 'dropUnreadYears', 'missingBudgetTotal', 'missingTotal', 'missedCheaper', 'newerModel', 'announcesNextStep', 'bareWaitingReply', 'signInDropsPrices', 'fewItemLinks', 'unnamedSources', 'asksInWords', 'clickAskedFor', 'handsStepBack', 'wantsSignIn', 'asksChosen', 'unlistedPhones', 'countClash', 'durationClash', 'missingDay', 'wrongLineCount', 'fixedEnding', 'offForm', 'asksForFile', 'actsOnSite', 'inventedHotels', 'realLinks', 'onlyInFile', 'cleanAnswer', 'unconfirmedNote', 'UNCONFIRMED_MARK', 'editedAfterLastRun', 'outputWithoutRun', 'testsSkipTarget', 'truncationExcuse', 'listedAndExcluded', 'selfDisqualified', 'DISQUALIFIED_NOTE'],
   factcheck: ['unsupportedClaims', 'worthChecking', 'workedOutValues', 'creditsAdded', 'unsourcedInputs', 'describeClaims', 'phoneBelongs', 'wrongDateSpans', 'backwardsVerdicts', 'totalsMismatch', 'scheduleOutOfOrder', 'couponProof', 'wrongWeekdays', 'hoursContradiction', 'computerContradictions', 'endsTodayClaims'],
 };
 
@@ -85,11 +85,16 @@ export function checkSignature(run, now = new Date()) {
         const msgs = seen.map((c) => ({ role: 'assistant', tool_calls: [{ function: { name: c.name, arguments: c.args || {} } }] }));
         const files = Object.fromEntries(seen.filter((c) => ['write_file', 'edit_file'].includes(c.name) && c.args?.path && /test|spec/i.test(c.args.path)).map((c) => [c.args.path, String(c.args.content ?? c.args.new_text ?? '')]));
         const rerun = safe(() => checks.editedAfterLastRun(msgs));
+        // Output shown for code that never ran (see outputWithoutRun): needs the run results, so the tool messages too.
+        const unran = safe(() => checks.outputWithoutRun(text, seen.flatMap((c) => [
+          { role: 'assistant', tool_calls: [{ function: { name: c.name, arguments: c.args || {} } }] },
+          { role: 'tool', tool_name: c.name, content: c.status === 'denied' && !/^the user denied/i.test(String(c.result || '')) ? `The user denied this action. ${c.result || ''}` : String(c.result ?? '') },
+        ])));
         const skip = safe(() => checks.testsSkipTarget(request, files));
         const cut = safe(() => checks.truncationExcuse(text, seen));
         const both = safe(() => checks.listedAndExcluded(text));
         const unfit = safe(() => checks.selfDisqualified(request, text));
-        return { ...(typeof rerun === 'string' ? { rerun } : {}), ...(skip && typeof skip === 'object' ? { testsSkip: skip.target } : {}), ...(Array.isArray(cut) && cut.length ? { cutExcuse: cut.length } : {}), ...(Array.isArray(both) && both.length ? { listedAndExcluded: both } : {}), ...(Array.isArray(unfit) && unfit.length ? { unfit: unfit.map((x) => x.phrase), unfitNote: checks.DISQUALIFIED_NOTE(unfit).length } : {}) };
+        return { ...(typeof rerun === 'string' ? { rerun } : {}), ...(typeof unran === 'string' ? { unran } : {}), ...(skip && typeof skip === 'object' ? { testsSkip: skip.target } : {}), ...(Array.isArray(cut) && cut.length ? { cutExcuse: cut.length } : {}), ...(Array.isArray(both) && both.length ? { listedAndExcluded: both } : {}), ...(Array.isArray(unfit) && unfit.length ? { unfit: unfit.map((x) => x.phrase), unfitNote: checks.DISQUALIFIED_NOTE(unfit).length } : {}) };
       })(),
       ...(safe(() => checks.fixedEnding(request)) ? { ending: true } : {}),
       ...(safe(() => checks.asksChosen(request, text)) ? { chosen: true } : {}),

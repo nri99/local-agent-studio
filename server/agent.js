@@ -28,7 +28,7 @@ import { importFile, readStatement, recurring, summary as spendingSummary } from
 import { creditsAdded, describeClaims, unsourcedInputs, unsupportedClaims, workedOutValues, worthChecking } from './factcheck.js';
 import { SEARCH_NUDGE } from './search.js';
 import { slowGpuNote } from './gpumem.js';
-import { editedAfterLastRun, testsSkipTarget, truncationExcuse, listedAndExcluded, selfDisqualified, DISQUALIFIED_NOTE } from './answerchecks.js';
+import { editedAfterLastRun, outputWithoutRun, testsSkipTarget, truncationExcuse, listedAndExcluded, selfDisqualified, DISQUALIFIED_NOTE } from './answerchecks.js';
 import { UNCONFIRMED_MARK, unconfirmedNote, CALC_REQUEST, bareWaitingReply, signInDropsPrices, fewItemLinks, unnamedSources, missingDraft, missingLinks, jobsMissingLinks, claimsDone, DONE_NOTE, userOnlyFindings, cutBasedFindings, honestUnknownFindings, noBetterFindings, memoryFindings, phantomActFindings, readPriceFindings, isErrand, ratingsOutOfOrder, sortByRating, fitForm, dropUnreadYears, missingBudgetTotal, missingTotal, missedCheaper, newerModel, announcesNextStep, asksInWords, clickAskedFor, handsStepBack, wantsSignIn, asksChosen, unlistedPhones, countClash, durationClash, missingDay, wrongLineCount, fixedEnding, offForm, asksForFile, actsOnSite, inventedHotels, realLinks, onlyInFile, cleanAnswer } from './answerchecks.js';
 export { offForm, missingDraft, missingLinks, claimsDone, userOnlyFindings, cutBasedFindings, honestUnknownFindings, isErrand, ratingsOutOfOrder, missingBudgetTotal, missedCheaper, announcesNextStep, inventedHotels, onlyInFile, cleanAnswer } from './answerchecks.js';
 import { isOnline, outageKind, waitOnline } from './netcheck.js';
@@ -1468,6 +1468,7 @@ export class Agent {
     let cutNudged = false; // asked once to read the rest of a page instead of blaming truncation (truncationExcuse)
     let testsNudged = false; // asked once to make tests load the code they test (testsSkipTarget)
     let rerunNudged = false; // asked once to run the code again after changing it (editedAfterLastRun)
+    let unranNudged = false; // asked once to drop output it never saw (outputWithoutRun)
     let coderVerifyReminded = false; // verify-before-finish gate for coder turns (syntax + post-edit test run)
     let budgetNudged = false; // asked once to add up the total against the user's budget (missingBudgetTotal)
     let newerNudged = false; // sent back over a newer model on a page it read (newerModel)
@@ -2309,6 +2310,15 @@ export class Agent {
             this.addEvent({ type: 'notice', content: `${changedSinceRun} changed after the last run; asked the agent to run it again before finishing.` });
             continue;
           }
+          // Output or "tests passed" shown although nothing ran (see outputWithoutRun): rewrite, no more tools.
+          const unranClaim = !unranNudged && content.trim() && !abort.signal.aborted && !questionOpen() ? outputWithoutRun(content, this.messages.slice(turnStart())) : null;
+          if (unranClaim) {
+            unranNudged = true;
+            allowFixes(step);
+            this.messages.push({ role: 'user', content: `[Ruvo] Your answer shows "${unranClaim}", but nothing was run successfully in this task (every run was denied or failed), so no output or test result was seen. Either run it now (if running wasn't denied), or write the answer again without any output or results you didn't see: say plainly that the code wasn't run, and give the command the user can run to check it.` });
+            this.addEvent({ type: 'notice', content: `The answer showed "${unranClaim}" but nothing ran; asked the agent to say so instead.` });
+            continue;
+          }
           // A budget for the whole thing needs the answer's total (see missingBudgetTotal).
           if (!budgetNudged && content.trim() && !abort.signal.aborted && !questionOpen() && missingBudgetTotal(this.currentRequest(), content)) {
             budgetNudged = true;
@@ -3066,7 +3076,9 @@ export class Agent {
       this.setStatus('running');
       if (decision === 'deny') {
         this.updateEvent(ev, { status: 'denied', note });
-        return { text: `The user denied this action.${note ? ` Their note: ${note}` : ''} Do not retry it; adjust your approach or ask the user.`, failed: true };
+        // "you saw no output" (2026-12-06): with every run of its tests denied, an agent wrote "the expected output when
+      // run" itself, wrong by one prime, and "All tests passed!".
+      return { text: `The user denied this action.${note ? ` Their note: ${note}` : ''} Do not retry it; adjust your approach or ask the user. It did not run, so you saw no output or result from it: never write one as if it ran, and say plainly in your answer what wasn't run or checked.`, failed: true };
       }
       if (decision === 'always' && !critical) {
         this.autoApprove = true;

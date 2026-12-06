@@ -119,6 +119,24 @@ try {
   await new Promise((r) => { setImmediate(r); });
   process.off('unhandledRejection', onUnhandled);
   check('a failure before the first step is the task\'s error, not a crash', unhandled.length === 0 && r3?.status === 'error' && failing.events.some((e) => e.type === 'error' && /task context broke/.test(e.content)), JSON.stringify(r3));
+
+  // Output for code that never ran (2026-12-06, v0.29.0 test): the agent wrote primes.py, ran nothing, and answered
+  // with "the expected output" and "All tests passed!". It is now sent back once to say plainly it wasn't run.
+  let t = 0, sawNudge = false;
+  globalThis.fetch = async (url, init) => {
+    t++;
+    const body = JSON.parse(init?.body || '{}');
+    if (t === 1) return sse([{ choices: [{ delta: { tool_calls: [{ index: 0, id: 'w1', function: { name: 'write_file', arguments: JSON.stringify({ path: 'primes.py', content: 'print([2, 3, 5])\n' }) } }] } }] }]);
+    if (t === 2) return sse([{ choices: [{ delta: { content: 'primes.py is written. Expected output when run:\n\n```\n[2, 3, 5]\n```\n\nAll tests passed!' } }] }]);
+    sawNudge = JSON.stringify(body.messages || []).includes('nothing was run successfully');
+    return sse([{ choices: [{ delta: { content: 'primes.py is written but I did not run it. Run python primes.py to check it.' } }] }]);
+  };
+  const coder = new Agent(hub, { name: 'Unran Output', model: 'cloud:test/fake-model', workspace: ws, selfCheck: false });
+  const r4done = coder.waitForIdle();
+  coder.send('Write primes.py that prints the first three primes.');
+  const r4 = await Promise.race([r4done, new Promise((r) => { setTimeout(() => r('timeout'), 10000); })]);
+  check('output shown for code that never ran: sent back once to say so', sawNudge && coder.events.some((e) => e.type === 'notice' && /nothing ran/.test(e.content)), `turns=${t} ${JSON.stringify(coder.events.filter((e) => e.type === 'notice').map((e) => e.content))}`);
+  check('...and the final answer is the honest one', r4 !== 'timeout' && /did not run it/.test(r4.answer) && !/All tests passed/.test(r4.answer), JSON.stringify(r4));
 } finally {
   globalThis.fetch = origFetch;
   fs.rmSync(tmp, { recursive: true, force: true });
