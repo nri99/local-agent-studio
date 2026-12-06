@@ -4,6 +4,22 @@ Versions follow `MAJOR.MINOR.PATCH`: a new minor version for new abilities, a pa
 release is tagged in git (`git tag -l`); the running version shows at the bottom of the sidebar.
 
 ## Unreleased
+
+## v0.29.0 (2026-12-06)
+- **Setup, GPU recovery, cloud quota & research limits:**
+  - `npm run setup-engine` now checks HTTP responses, handles GitHub API rate limits (with `GITHUB_TOKEN`/`GH_TOKEN`
+    support and actionable error messages), avoids writing corrupt downloads, and safely quotes Windows paths with apostrophes.
+  - `data/fit-cache.json` now records the GPU device signature so a cached `cpuOnly` fallback or GPU fit auto-recovers
+    if a GPU or driver is added or updated later.
+  - Cloudflare Workers AI `"daily free allocation of 10,000 neurons"` errors are now classified as `quota` instead of
+    being retried as transient busy errors.
+  - Comprehensive job searches get a larger post-search verification page cap (24 pages instead of 8), and explicit
+    zero-result job searches no longer arm the research brake.
+  - `run-forever.ps1` only runs the WSL keepalive when `agent-studio-forward.service` is installed (or
+    `AGENT_STUDIO_WSL_KEEPALIVE=1` is set).
+  - Public repo release polish: added `npm test` / `npm run lint` scripts, `ruvo-coder` binary alias, updated package
+    metadata, set `manifest.webmanifest` `short_name` to `Ruvo`, renamed `docs/using-agent-studio.md` to
+    `docs/using-ruvo.md`, trimmed personal-setup assumptions from `CLAUDE.md` and docs, and added executable bits to `.sh` helper scripts.
 - **Crash fixes** (found in the event log and by sending malformed messages to every WebSocket handler):
   - Pressing Stop while the expert planned a task (on for Coder tasks) ended the whole server: the rejection escaped
     the agent's run, which nothing waited on. The agent now stops cleanly, and any other stray rejection is logged

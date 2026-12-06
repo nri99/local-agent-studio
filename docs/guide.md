@@ -6,7 +6,7 @@ A local, multi-agent workspace. Tell agents what to do; they write and run code,
 search the web, and drive a real (headless) Chromium browser. Optionally, they can look at
 screenshots too. Everything runs on your machine.
 
-**How to use it and every tool, with or without the AI:** [docs/using-agent-studio.md](using-agent-studio.md).
+**How to use it and every tool, with or without the AI:** [docs/using-ruvo.md](using-ruvo.md).
 
 ## Run
 
@@ -166,7 +166,7 @@ for Windows or Linux from its GitHub releases), started with `--host 127.0.0.1` 
 it. On this PC a Windows Firewall rule also blocks all outbound traffic from
 `engine\llama.cpp\llama-server.exe` (added 2026-10-12; agents still work, since loopback traffic
 isn't filtered). On a new PC, in an administrator PowerShell:
-`New-NetFirewallRule -DisplayName "Block llama.cpp internet (Ruvo)" -Direction Outbound -Action Block -Program "<agent-studio folder>\engine\llama.cpp\llama-server.exe"`.
+`New-NetFirewallRule -DisplayName "Block llama.cpp internet (Ruvo)" -Direction Outbound -Action Block -Program "<ruvo folder>\engine\llama.cpp\llama-server.exe"`.
 The internet access agents do have (web search, browsing, email) goes through Ruvo's own
 tools, which treat page and email content as untrusted.
 
@@ -265,7 +265,7 @@ Cloudflare (Access login) → AWS VPS (Caddy) → WireGuard → WSL `10.8.0.2:47
   For each connection it starts `scripts/wsl-relay.sh`, which runs a small Windows Node process
   (`scripts/wsl-relay.js`) through WSL interop; that process connects to the app over Windows'
   own loopback. No Windows firewall rule or admin rights are needed. Install or update it in WSL with
-  `sudo cp /mnt/c/Users/you/dev/agent-studio/scripts/agent-studio-forward.service /etc/systemd/system/ && sudo systemctl daemon-reload && sudo systemctl restart agent-studio-forward`.
+  `sudo cp /path/to/ruvo/scripts/agent-studio-forward.service /etc/systemd/system/ && sudo systemctl daemon-reload && sudo systemctl restart agent-studio-forward`.
 - `publicHosts` in `data/settings.json` (`["example.org"]`) lets requests addressed to that domain
   through (Host header and `https://example.org` WebSocket origin). All other hosts are rejected.
 - VPS side: the WireGuard peer for this PC must have public key
@@ -283,7 +283,7 @@ Cloudflare (Access login) → AWS VPS (Caddy) → WireGuard → WSL `10.8.0.2:47
 - Tunnel watchdog: `wg-watchdog.timer` in WSL runs `scripts/wg-watchdog.sh` every minute; if
   `10.8.0.1` stops answering it restarts `wg-quick@wg0` (at most every 5 minutes; the relay keeps
   working through a restart). Log: `journalctl -u wg-watchdog`. Install with
-  `sudo install -m 755 /mnt/c/Users/you/dev/agent-studio/scripts/wg-watchdog.sh /usr/local/bin/` plus
+  `sudo install -m 755 /path/to/ruvo/scripts/wg-watchdog.sh /usr/local/bin/` plus
   the `wg-watchdog.service`/`.timer` units, then `sudo systemctl enable --now wg-watchdog.timer`.
 
 ## Autonomy features
@@ -941,8 +941,8 @@ the company's own site with one from elsewhere. Listed and deletable under Memor
 
 Memory is a **folder of Markdown notes, one per topic** ("About me", "Learned", "My environment",
 "Car", "Alex"...), and works as an **Obsidian vault**: open the folder in Obsidian (desktop or phone)
-to read, edit and link notes. **Settings → Memory folder** sets where it lives (here: Google Drive,
-`My Drive\Ruvo Memory`, so it syncs to the phone; that means the notes are stored by Google,
+to read, edit and link notes. **Settings → Memory folder** sets where it lives (for example in a synced folder such as
+`My Drive\Ruvo Memory` if you want it on your phone; note that synced folders are stored by that sync provider,
 unlike the rest of Ruvo's data). Changing it copies the notes over and leaves the old folder
 as it was. Default on a new PC: `data/memory`. The old single `data/memory.md` is split into notes on
 first use (kept as `memory.md.migrated`).

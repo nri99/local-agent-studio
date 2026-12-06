@@ -268,6 +268,23 @@ try {
     await crashEng.stop().catch(() => {});
     gpuCrash = false;
   }
+  // Device signatures ignore volatile free VRAM and invalidate stale cpuOnly/GPU fit-cache plans when hardware or driver changes.
+  {
+    const { deviceSignature, fitCacheValid } = await import('../server/llamacpp.js?fitcache');
+    const rxSig = deviceSignature('Available devices:\n  Vulkan0: AMD Radeon RX 6650 XT (8176 MiB, 7400 MiB free)\n');
+    const rxLessFree = deviceSignature('Available devices:\n  Vulkan0: AMD Radeon RX 6650 XT (8176 MiB, 5100 MiB free)\n');
+    const dozenSig = deviceSignature('Available devices:\n  Vulkan0: Microsoft Direct3D12 (Dozen) (4096 MiB, 4096 MiB free)\n');
+    const noneSig = deviceSignature('Available devices:\n  (none)\n');
+    check('deviceSignature: strips volatile free VRAM and maps empty/none to "none"',
+      rxSig === 'Vulkan0: AMD Radeon RX 6650 XT (8176 MiB)' && rxSig === rxLessFree && noneSig === 'none' && deviceSignature('') === 'none', rxSig);
+    check('fitCacheValid: keeps valid GPU/legacy entries and auto-recovers cpuOnly when GPU or driver changes',
+      fitCacheValid({ ctx: 24576, gpuVision: false }, { device: rxSig })
+      && fitCacheValid({ ctx: 16384, gpuVision: false, cpuOnly: true }, { device: 'none' })
+      && !fitCacheValid({ ctx: 16384, gpuVision: false, cpuOnly: true }, { device: rxSig })
+      && fitCacheValid({ ctx: 16384, gpuVision: false, cpuOnly: true, device: dozenSig }, { device: dozenSig })
+      && !fitCacheValid({ ctx: 16384, gpuVision: false, cpuOnly: true, device: dozenSig }, { device: rxSig })
+      && !fitCacheValid({ ctx: 24576, gpuVision: false, device: rxSig }, { device: 'none' }));
+  }
 } finally {
   cp.spawn = realSpawn;
   syncBuiltinESMExports();

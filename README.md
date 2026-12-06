@@ -140,7 +140,7 @@ http://localhost:4777 once the server is up.
 it, change it, then choose your model in Settings → Engines and models.
 
 - Full guide to every feature and setting: [docs/guide.md](docs/guide.md)
-- Using it and its tools: [docs/using-agent-studio.md](docs/using-agent-studio.md)
+- Using it and its tools: [docs/using-ruvo.md](docs/using-ruvo.md)
 
 ## What leaves your machine
 
@@ -165,7 +165,7 @@ Nothing, unless a task or a setting you turned on needs it. There is no telemetr
 | Linux: "missing system libraries" | Run `npm run setup-engine`. It prints the exact `apt`, `dnf`, `pacman` or `zypper` command. |
 | No models to choose from | Put a `.gguf` file in `models/` (step 2), then reopen Settings → Engines and models. |
 | Answers are slow; a notice says the model is "in system RAM" | Other programs hold video memory. Close the ones the notice names, or pick a smaller model. |
-| No GPU, or the GPU driver fails | Ruvo falls back to the CPU on its own. A smaller model (1.7B to 4B) keeps it usable. |
+| No GPU, or the GPU driver fails | Ruvo falls back to the CPU on its own and re-checks automatically if the GPU/driver changes (delete `data/fit-cache.json` to force a re-test). A smaller model (1.7B to 4B) keeps it usable. |
 | "The task no longer fits the model's context" | Agents need about 16K of context. Free memory (8 GB of RAM or a GPU), or pick a smaller model. |
 
 **Does it need the internet?** Only for web tasks and the first setup. The model runs offline. **Does it need a

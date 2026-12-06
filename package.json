@@ -1,18 +1,30 @@
 {
   "name": "ruvo",
-  "version": "0.28.0",
+  "version": "0.29.0",
   "private": true,
   "type": "module",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/nri99/local-agent-studio.git"
+  },
+  "bugs": {
+    "url": "https://github.com/nri99/local-agent-studio/issues"
+  },
+  "homepage": "https://github.com/nri99/local-agent-studio#readme",
   "engines": {
     "node": ">=22.19.0"
   },
   "bin": {
     "agent-studio-coder": "./scripts/coder-cli.mjs",
+    "ruvo-coder": "./scripts/coder-cli.mjs",
     "asc": "./scripts/coder-cli.mjs"
   },
   "description": "Private AI agents that run on your own PC (llama.cpp): code, browser, files and errands, with safety gates and regression-gated self-improvement.",
   "scripts": {
     "start": "node server/index.js",
+    "test": "node scripts/eval/unit.mjs",
+    "lint": "node scripts/lint-test.mjs",
     "coder": "node scripts/coder-cli.mjs",
     "setup": "npx playwright install chromium && node scripts/setup-engine.mjs",
     "setup-engine": "node scripts/setup-engine.mjs",

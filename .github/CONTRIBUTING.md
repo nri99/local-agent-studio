@@ -19,7 +19,7 @@ Security problems go through [SECURITY.md](SECURITY.md), not public issues.
 3. Keep changes focused. New abilities become tools in `server/tools.js`, with their logic in a
    `server/*.js` module, rather than standalone scripts.
 4. Every fix gets a quick test in `scripts/*-test.mjs`.
-5. Run the unit suite: `node scripts/eval/unit.mjs`. It must pass.
+5. Run the unit suite (`npm test` or `node scripts/eval/unit.mjs`) and linter (`npm run lint`). Both must pass.
 6. Don't weaken the safety checks:
    - approvals
    - the prompt-injection guard

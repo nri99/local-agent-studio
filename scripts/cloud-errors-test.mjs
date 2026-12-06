@@ -36,6 +36,8 @@ check('kind: usage_limit_reached and plan-limit phrasing are quota, not busy',
 // A bare "Not Found" was a wrong base URL (https://openrouter.ai/api/v1/responses), not a dropped model (2026-11-20).
 check('kind: a bare 404 "Not Found" is a wrong address; one that names the model or its endpoints is gone', c.cloudErrorKind(404, '{"error":{"message":"Not Found","code":404}}') === 'address' && c.cloudErrorKind(404, '{"error":{"message":"No endpoints found for x/y."}}') === 'gone');
 check('kind: Cloudflare 520 in front of OpenRouter is busy (retried)', c.cloudErrorKind(520, 'error code: 520') === 'busy');
+const CF_NEURONS = '{"errors":[{"code":4006,"message":"You have used up your daily free allocation of 10,000 neurons, please upgrade to Cloudflare Workers Paid plan to keep using this service."}]}';
+check('kind: Cloudflare daily free allocation of 10,000 neurons is quota', c.cloudErrorKind(429, CF_NEURONS) === 'quota' && c.cloudErrorKind(400, CF_NEURONS) === 'quota');
 check('kind: 401 is a bad key; a plain 429 rate limit is busy', c.cloudErrorKind(401, 'API key not valid') === 'auth' && c.cloudErrorKind(429, 'Rate limit exceeded, slow down') === 'busy');
 // Behavior.
 let r = await run([{ status: 503, body: GOOGLE_503 }, { status: 200, body: OK }]);
@@ -45,6 +47,8 @@ r = await run([{ status: 503, body: GOOGLE_503 }]);
 check('busy every time: 1 try + 3 retries, then a message saying to try later or switch', r.calls === 4 && /overloaded right now and still failed after retrying/.test(r.err) && /high demand/.test(r.err), JSON.stringify(r));
 r = await run([{ status: 429, body: GOOGLE_429 }]);
 check('quota: no retry, says what happened and what to do', r.calls === 1 && /usage limit or quota/.test(r.err) && /Switch this agent to another model/.test(r.err) && /exceeded your current quota/.test(r.err), r.err);
+r = await run([{ status: 429, body: CF_NEURONS }]);
+check('quota: Cloudflare 10,000 neurons fails without retrying and shows Cloudflare text', r.calls === 1 && /usage limit or quota/.test(r.err) && /10,000 neurons/.test(r.err), r.err);
 r = await run([{ status: 404, body: '{"error":{"message":"No endpoints found for gemini-4-hydrogen.","code":404}}' }]);
 check('gone: no retry, says to refresh the models and pick another', r.calls === 1 && /doesn't offer this model any more/.test(r.err), r.err);
 r = await run([{ status: 404, body: '{"error":{"message":"Not Found","code":404}}' }]);

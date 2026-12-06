@@ -9,7 +9,17 @@ New-Item -ItemType Directory -Force $logDir | Out-Null
 # the agent-studio-forward relay and SearXNG (example.org and web search). A hidden, idle session
 # keeps it running. It is restarted if it ends (e.g. after "wsl --shutdown").
 $script:lastWslHeal = [DateTime]::MinValue
+$script:hasWslForwarder = $null
 function Ensure-WslKeepalive {
+    if ($null -eq $script:hasWslForwarder) {
+        if ($env:AGENT_STUDIO_WSL_KEEPALIVE -eq '1') {
+            $script:hasWslForwarder = $true
+        } else {
+            $wsl = Get-Command wsl.exe -ErrorAction SilentlyContinue
+            $script:hasWslForwarder = [bool]($wsl -and (& wsl.exe -d Ubuntu -- systemctl list-unit-files agent-studio-forward.service 2>$null | Select-String 'agent-studio-forward'))
+        }
+    }
+    if (-not $script:hasWslForwarder) { return }
     $alive = Get-CimInstance Win32_Process -Filter "Name='wsl.exe'" | Where-Object { $_.CommandLine -match 'AGENT_STUDIO_KEEPALIVE' }
     if (-not $alive) {
         Start-Process -FilePath "wsl.exe" -ArgumentList "-d Ubuntu --exec /usr/bin/env AGENT_STUDIO_KEEPALIVE=1 sleep infinity" -WindowStyle Hidden | Out-Null

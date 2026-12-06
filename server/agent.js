@@ -3273,7 +3273,8 @@ export class Agent {
   // researchBrake: apply-8's sysadmin task was refused the one Greenhouse posting it had found after
   // eight searches for one (2026-11-01).
   researchLimited(name) {
-    if (!this.dealAnswered || !(this.pagesAfterDeal >= 8) || !['fetch_url', 'web_search', 'research', 'browser_open'].includes(name)) return false;
+    const limit = researchPageCap(this.currentRequest(), this.dealAnswered);
+    if (!this.dealAnswered || !(this.pagesAfterDeal >= limit) || !['fetch_url', 'web_search', 'research', 'browser_open'].includes(name)) return false;
     return !(name === 'browser_open' && actsOnSite(this.currentRequest()));
   }
   researchBrake(name, resultText = '', args = {}) {
@@ -3281,17 +3282,28 @@ export class Agent {
     // run's research at 8 pages before it read one chain's deals page (2026-11-12).
     if (name === 'deal_search' && !dealFitsRequest(args?.kind, this.currentRequest())) return '\n\n[Ruvo] These are grocery stores\' weekly ads: they don\'t cover restaurant or fast-food deals. For those, read each chain\'s own deals or rewards page (for example https://www.mcdonalds.com/us/en-us/deals.html, https://www.tacobell.com/rewards, https://www.wendys.com/offers-coupons, https://www.bk.com/offers) and local restaurants\' specials pages, and give each deal\'s price and conditions from those pages.';
     if (name === 'deal_search' && !/\$\s?\d/.test(resultText)) return '';
+    if (['job_search', 'job_hunt'].includes(name) && resultText && /\b(?:no (?:matching )?(?:jobs|postings|results)|0 (?:jobs|postings|results)|found 0)\b/i.test(resultText) && !/https?:\/\//i.test(resultText)) return '';
     if (['deal_search', 'travel_agent', 'job_search', 'job_hunt'].includes(name)) { this.dealAnswered = name; return ''; }
     if (!this.dealAnswered || !['fetch_url', 'web_search', 'research', 'browser_open'].includes(name)) return '';
     // Filling in an application or booking, opening the form pages is the task, not research: apply-4
     // was stopped at 8 pages after job_search while trying postings it was told to try (2026-10-31).
     if (name === 'browser_open' && actsOnSite(this.currentRequest())) return '';
     this.pagesAfterDeal = (this.pagesAfterDeal || 0) + 1;
-    // The note alone was ignored (a car task went on for 29 steps); past 8, runTool refuses more.
-    if (this.pagesAfterDeal !== 5 && this.pagesAfterDeal !== 8) return '';
+    const limit = researchPageCap(this.currentRequest(), this.dealAnswered);
+    const warn = limit > 8 ? Math.floor((limit * 2) / 3) : 5;
+    // The note alone was ignored (a car task went on for 29 steps); past limit, runTool refuses more.
+    if (this.pagesAfterDeal !== warn && this.pagesAfterDeal !== limit) return '';
     const what = ['job_search', 'job_hunt'].includes(this.dealAnswered) ? 'job_search results (they are live postings)' : 'deal results';
     return `\n\n[Ruvo] You have tried ${this.pagesAfterDeal} more pages after ${this.dealAnswered}. That is enough: answer now from the ${what} and what you verified, saying plainly what you could not confirm. No more searching.`;
   }
+}
+
+export function researchPageCap(request = '', source = '') {
+  if (['job_search', 'job_hunt'].includes(source)
+    && /\b(comprehensive|exhaustive|deep[- ]?dive|thorough|as many .* as possible|wide net|every\s+(?:open|matching|available|niche)|all\s+(?:open|matching|available|niche))\b|\b(?:1[5-9]|[2-9]\d)\+?\s+(?:jobs|roles|positions|postings|listings|openings)\b/i.test(String(request))) {
+    return 24;
+  }
+  return 8;
 }
 
 // The settings the page may change on an agent, each checked (moved out of index.js 2026-11-23 so it can be tested: the

@@ -635,6 +635,21 @@ check('computer: a Windows 10 fact in another task isn\'t checked', computerCont
   const sysadmin = 'Find one current remote junior system administrator job posting with an application form on Greenhouse, Lever or Ashby, and fill in its application with my saved answers (application-profile.json, résumé resume.txt in your workspace) up to the Submit button. Don\'t submit: ask me first, and tell me the job and its link.';
   check('research limit: past 8 pages, an application task can still open a form', !limited(sysadmin, 'browser_open') && limited(sysadmin, 'web_search'));
   check('research limit: a research task can\'t open more pages', limited('Find remote junior sysadmin jobs and list the best 5', 'browser_open'));
+  // Comprehensive job searches get a higher verification budget (24 pages) and zero-result job searches don't arm the brake.
+  {
+    const a = Object.create(Agent.prototype); a.messages = [];
+    a.currentRequest = () => 'Find niche cybersecurity jobs — be comprehensive and verify 20+ postings';
+    a.researchBrake('job_search', '1. Security Analyst https://jobs.example/1');
+    const notes = [];
+    for (let i = 1; i <= 24; i++) notes.push([i, a.researchBrake('fetch_url'), a.researchLimited('fetch_url')]);
+    check('research limit: comprehensive job search allows >8 pages, warns at 16 and 24, stops at 24',
+      !notes[7][2] && !notes[14][2] && /16 more pages/.test(notes[15][1]) && !notes[15][2] && /24 more pages/.test(notes[23][1]) && notes[23][2]);
+    const empty = Object.create(Agent.prototype); empty.messages = [];
+    empty.currentRequest = () => 'Find remote junior sysadmin jobs';
+    empty.researchBrake('job_search', 'No matching jobs found.');
+    for (let i = 0; i < 10; i++) empty.researchBrake('web_search');
+    check('brake: a job_search with no matching jobs leaves pages free', !empty.researchLimited('web_search'));
+  }
 }
 
 // "Ask me before it's sent" answered with a draft (act-5's real request): the note points to send, which asks.

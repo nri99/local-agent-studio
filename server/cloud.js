@@ -341,7 +341,7 @@ export function cloudModels({ env = process.env } = {}) {
 // model it had dropped, ChatGPT's plan usage limit). busy: worth retrying in a few seconds; quota, gone, auth: not.
 export function cloudErrorKind(status, text = '') {
   const t = String(text);
-  if (/quota|billing|insufficient[_ ]?(funds|credits|balance)|usage[_ ]?limit|subscription[_ ]?sharing|(?<!rate )limit (has been )?reached|(?:plan|usage|daily|weekly|monthly|spending|credit)\s+limit\b[^.\n]{0,30}\b(?:reached|hit|exceeded)|(?:reached|hit|exceeded)\b[^.\n]{0,30}\b(?:plan|usage|daily|weekly|monthly|spending|credit)\s+limit\b|credit balance|payment required/i.test(t) || status === 402) return 'quota';
+  if (/quota|billing|insufficient[_ ]?(funds|credits|balance)|usage[_ ]?limit|subscription[_ ]?sharing|(?<!rate )limit (has been )?reached|(?:plan|usage|daily|weekly|monthly|spending|credit)\s+limit\b[^.\n]{0,30}\b(?:reached|hit|exceeded)|(?:reached|hit|exceeded)\b[^.\n]{0,30}\b(?:plan|usage|daily|weekly|monthly|spending|credit)\s+limit\b|(?:daily|monthly|free)\s+(?:free\s+)?(?:allocation|allowance)\b|\b\d[\d,]*\s+neurons\b|credit balance|payment required/i.test(t) || status === 402) return 'quota';
   if (status === 401 || status === 403 || /invalid (api )?key|api key not valid|unauthori[sz]ed|permission denied/i.test(t)) return 'auth';
   // A 404 that names the model is a model that's gone; a bare "Not Found" is a wrong address (base URL).
   if (/model[^.]{0,40}(not found|does not exist|no longer (available|supported))|no endpoints found|not a valid model/i.test(t)) return 'gone';

@@ -1,8 +1,8 @@
 # Ruvo — instructions for AI coding agents
 
-Read this before changing anything. Ruvo is the owner's local AI agent app (Node server in
-`server/`, web UI in `public/`, llama.cpp + a local Qwen 9B model). Its goal: handle any task alone, keep
-getting smarter, and never regress. This repo is for and about Ruvo only: don't let it drift.
+Read this before changing anything. Ruvo is a local-first AI agent app (Node server in
+`server/`, web UI in `public/`, llama.cpp + local GGUF models). Its goal: handle tasks locally, keep
+getting smarter, and never regress. Keep contributions focused on Ruvo.
 
 ## Hard rules
 - **One unified tool.** Every file must be used by Ruvo. New abilities become tools (in
@@ -34,9 +34,9 @@ getting smarter, and never regress. This repo is for and about Ruvo only: don't 
   intended change to the checks, rerun it with `--update`. Don't edit `server/` while mutate runs.
   Tests never depend on today's date (pass a fixed `now`). Judge a test run by its exit code or its
   "all checks passed" line, never through `| tail` (a pipe hides the failure; it let one commit through).
-- **Release steps** (the autopilot does these; by hand only if it's off): bump version + CHANGELOG,
-  tag `vX.Y.Z`, `node scripts/release.mjs install vX.Y.Z` then `use vX.Y.Z`, push with the tag, back
-  up (Settings → Back up now, or the backup tool) to the personal Google Drive only.
+- **Release steps** (when releasing by hand instead of autopilot): bump version + CHANGELOG,
+  tag `vX.Y.Z`, `node scripts/release.mjs install vX.Y.Z` then `use vX.Y.Z`, push with the tag, and back
+  up to your configured backup folder (`settings.backupDir`).
 - **Track intelligence** (user, 2026-10-24): every release adds a measured snapshot to
   `INTELLIGENCE.md` (the autopilot runs `node scripts/eval/intelligence.mjs`); run it by hand at least
   weekly if no release happened. A "Worse" verdict comes before any new work. New real tasks
@@ -59,15 +59,14 @@ getting smarter, and never regress. This repo is for and about Ruvo only: don't 
 - Keep data local by default. Cloud models (owner, 2026-11-17) go only through `server/cloud.js`: off unless the owner
   turns them on, and a provider receives data only after the owner allows it in Settings → Cloud models
   (`data/cloud-consent.json`). Never let agents, scripts or defaults grant or widen that permission, and never make a cloud
-  model a default. API keys (owner, 2026-11-20: "just paste ... and it stores the key for me securely"): only as the owner
-  pastes them in Settings → Cloud models, kept DPAPI-encrypted in `data/cloud-keys.dat` (`server/keystore.js`), which no agent
-  tool can read, is never backed up and is never sent back to a page; agents' code runs without any key variables
+  model a default. API keys (stored via `server/keystore.js` — encrypted with Windows DPAPI on Windows, or AES-256-GCM
+  with a keyring/owner-only key on Linux — into `data/cloud-keys.dat`) are pasted in Settings → Cloud models; no agent
+  tool can read them, they are never backed up and never sent back to a page; agents' code runs without any key variables
   (`agentEnv`) and reading keys another way asks first (`injectionguard.js`). Never let agents or scripts write or read keys. No GPU overclocking or driver changes.
-  Sign in with ChatGPT (owner, 2026-11-19; `server/chatgpt.js`, OpenAI's official open-source flow) is the one
-  credential kept: the owner signs in in their own browser, and the OAuth tokens are stored DPAPI-encrypted in
-  `data/chatgpt-auth.dat`, which no agent tool can read. It is still a cloud provider ("chatgpt"): off with cloud off,
-  usable only with the owner's permission, revoked by unticking it or by "Sign out and revoke" (revokes at OpenAI and
-  deletes the tokens). Never sign in, consent or call it on the owner's behalf; never weaken `chatgpt-signin-test`.
+  Sign in with ChatGPT (`server/chatgpt.js`, OpenAI's official open-source flow) stores its OAuth tokens encrypted in
+  `data/chatgpt-auth.dat` (`server/keystore.js`), which no agent tool can read. It is still a cloud provider ("chatgpt"): off with cloud off,
+  usable only with explicit consent, revoked by unticking it or by "Sign out and revoke" (revokes at OpenAI and
+  deletes the tokens). Never sign in, consent or call it on the user's behalf; never weaken `chatgpt-signin-test`.
 - Finances (owner, 2026-11-21; `server/finance.js`): transactions are seen only by local models (the tools.js guard refuses
   cloud and Best available on every call; `transactions.json`/`finance.json` are off-limits to agents' file tools and
   backups). Plaid only with the owner's keys and permission from Settings → Finances; keys and bank links live in the
@@ -77,9 +76,8 @@ getting smarter, and never regress. This repo is for and about Ruvo only: don't 
   tools on `EXPOSABLE` (public lookups): never add personal, file, command, browser, desktop or acting tools to it.
   As a client, servers start unallowed, each call asks unless the owner chose otherwise, and server programs get a
   minimal environment. Don't weaken these rules or the tests in `scripts/mcp-test.mjs`.
-- Tests and asks never send email, book or pay (ask.mjs denies those approvals). Ask the owner before
-  creating scheduled tasks. Backups only to the personal Drive folder in settings `backupDir`, never a
-  school Drive.
+- Tests and asks never send email, book or pay (ask.mjs denies those approvals). Ask before
+  creating scheduled tasks. Backups go only to the explicit folder configured in `settings.backupDir`.
 - Don't delete or rewrite history (`git reset --hard`, force-push) or remove data files without the owner's OK.
   Never commit personal documents (résumés etc.).
 

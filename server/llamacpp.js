@@ -309,22 +309,42 @@ async function spilledNow() {
 }
 // The GPU's memory from `llama-server --list-devices` ("... (12281 MiB, 11234 MiB free)"), or null.
 export const deviceMiB = (out) => Number(String(out).match(/\((\d+) MiB,/)?.[1]) || null;
+export const deviceSignature = (out) => {
+  const lines = String(out || '')
+    .split(/\r?\n/)
+    .filter((l) => /^\s*\S+:\s+.+\(\d+\s*MiB/i.test(l))
+    .map((l) => l.replace(/\s*,\s*\d+\s*MiB free\b/gi, '').trim());
+  return lines.length ? lines.join(' | ') : 'none';
+};
+export function fitCacheValid(plan, { big = false, device = null } = {}) {
+  if (!plan) return false;
+  if (big && !plan.big) return false;
+  // Auto-recover from a cached CPU-only fallback if a GPU is later installed or its driver changes, while keeping
+  // legacy cpuOnly cache entries valid when still running with no GPU.
+  if (plan.cpuOnly && device) return plan.device ? plan.device === device : device === 'none';
+  if (!plan.cpuOnly && plan.device && device && plan.device !== device) return false;
+  return true;
+}
 // Whether a loaded model leaves the margin free; unknown readings count as fitting.
 export const fitsVram = (used, total) => used == null || total == null || used <= total - VRAM_MARGIN_MIB;
-let totalMiB;
+let deviceSnapshot;
 
-async function deviceTotalMiB() {
-  if (totalMiB !== undefined) return totalMiB;
+async function deviceInfo() {
+  if (deviceSnapshot !== undefined) return deviceSnapshot;
   const bin = findServerBinary();
-  totalMiB = await new Promise((resolve) => {
+  deviceSnapshot = await new Promise((resolve) => {
     const p = spawn(bin, ['--list-devices'], { stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
     let out = '';
     p.stdout.on('data', (d) => (out += d));
     p.stderr.on('data', (d) => (out += d));
-    p.on('close', () => resolve(deviceMiB(out)));
-    p.on('error', () => resolve(null));
+    p.on('close', () => resolve({ totalMiB: deviceMiB(out), signature: deviceSignature(out) }));
+    p.on('error', () => resolve({ totalMiB: null, signature: 'none' }));
   });
-  return totalMiB;
+  return deviceSnapshot;
+}
+
+async function deviceTotalMiB() {
+  return (await deviceInfo()).totalMiB;
 }
 
 // Linux: AMD cards report VRAM in use in sysfs (bytes); NVIDIA through nvidia-smi (MiB). The busiest card counts.
@@ -635,8 +655,9 @@ class LlamaServer {
     const fit = loadFitCache();
     const cacheKey = `${model.path}|${vision ? 1 : 0}|np${this.slots}`;
     const big = biggerThanRam(model);
+    const dev = await deviceInfo();
     let plan = fit[cacheKey];
-    if (big && !plan?.big) plan = null; // fitted before the bigger-than-RAM rules
+    if (!fitCacheValid(plan, { big, device: dev.signature })) plan = null;
     if (plan && !plan.cpuMoe && plan.ctx > MAX_AUTO_CTX * this.slots) plan = { ...plan, ctx: MAX_AUTO_CTX * this.slots };
     if (plan) {
       this.ctx = await this.spawn(model, { ctx: plan.ctx, vision, gpuVision: plan.gpuVision, cpuMoe: plan.cpuMoe, noDraft: !!plan.noDraft, cpuOnly: !!plan.cpuOnly, noDevices: !!plan.cpuOnly });
@@ -656,7 +677,7 @@ class LlamaServer {
     } else {
       plan = big ? await this.fitBig(model) : await this.fit(model, vision);
       this.ctx = plan.perSlot;
-      fit[cacheKey] = { ctx: plan.ctx, gpuVision: plan.gpuVision, ...(plan.cpuMoe ? { cpuMoe: plan.cpuMoe } : {}), ...(big ? { big: true } : {}), ...(plan.noDraft ? { noDraft: true } : {}), ...(plan.cpuOnly ? { cpuOnly: true } : {}) };
+      fit[cacheKey] = { ctx: plan.ctx, gpuVision: plan.gpuVision, device: dev.signature, ...(plan.cpuMoe ? { cpuMoe: plan.cpuMoe } : {}), ...(big ? { big: true } : {}), ...(plan.noDraft ? { noDraft: true } : {}), ...(plan.cpuOnly ? { cpuOnly: true } : {}) };
       saveFitCache(fit);
     }
     this.gpuVision = !!plan.gpuVision;

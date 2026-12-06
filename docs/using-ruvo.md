@@ -1,6 +1,6 @@
 # Using Ruvo and its tools
 
-A guide for the owner: three ways to use Ruvo, from most hands-off to most direct.
+A guide for using Ruvo: three ways to run tasks, from most hands-off to most direct.
 
 | Way | Uses the AI model? | Best for |
 |---|---|---|
@@ -8,7 +8,7 @@ A guide for the owner: three ways to use Ruvo, from most hands-off to most direc
 | [2. `ask.mjs`](#2-asking-from-a-terminal-askmjs) | Yes | Handing a task to an agent from a terminal, with a verdict |
 | [3. `tool.mjs`](#3-running-a-tool-directly-toolmjs) | **No** | Running one tool yourself: instant, exact, no model, no GPU |
 
-All commands run from the repo folder (for example `cd C:\Users\you\dev\agent-studio`, or `cd ~/agent-studio` on Linux).
+All commands run from the repo folder (for example `cd C:\Users\you\ruvo`, or `cd ~/ruvo` on Linux).
 They work in PowerShell 7, Git Bash and Linux shells.
 
 ---
@@ -151,7 +151,7 @@ node scripts/tool.mjs pc_health      # disk, memory, CPU and GPU temperatures, u
 node scripts/tool.mjs model_scout    # better local AI models that would fit this PC
 ```
 
-`backup` copies Ruvo's data (never sign-ins or financial records) to your personal Google Drive folder. It's also `node scripts/backup-drive.mjs`.
+`backup` copies Ruvo's data (never sign-ins or financial records) to your configured backup folder (`backupDir` in Settings). It's also `node scripts/backup-drive.mjs`.
 
 ### Tools only agents use
 
