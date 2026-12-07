@@ -4,22 +4,50 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Expert Use</title>
+<script src="/theme.js"></script>
 <style>
-  :root { --bg: #f7f7f5; --fg: #1d1d1b; --muted: #6b6b66; --card: #fff; --line: #e3e3de; }
-  @media (prefers-color-scheme: dark) { :root { --bg: #151514; --fg: #ecece8; --muted: #9a9a93; --card: #1f1f1d; --line: #33332f; } }
-  body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.45 system-ui, sans-serif; }
-  main { max-width: 1100px; margin: 0 auto; padding: 20px 16px 40px; }
-  h1 { font-size: 20px; margin: 0 0 4px; }
-  h2 { font-size: 16px; margin: 22px 0 4px; }
-  p.sub { color: var(--muted); margin: 0 0 12px; }
-  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 12px; }
-  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
-  .stat b { display: block; font-size: 20px; font-variant-numeric: tabular-nums; }
+  :root {
+    --bg: #090b0f; --fg: #eef1f6; --muted: #9aa3b5; --card: #0f1218;
+    --line: rgba(255, 255, 255, 0.08); --accent: #6e63ff;
+    --shadow: 0 2px 10px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    color-scheme: dark;
+  }
+  :root[data-theme="light"] {
+    --bg: #f6f7fa; --fg: #0f172a; --muted: #475569; --card: #ffffff;
+    --line: rgba(15, 23, 42, 0.09); --accent: #5546ee;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: light) {
+    :root[data-theme="auto"] {
+      --bg: #f6f7fa; --fg: #0f172a; --muted: #475569; --card: #ffffff;
+      --line: rgba(15, 23, 42, 0.09); --accent: #5546ee;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+      color-scheme: light;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background:
+      radial-gradient(ellipse 70% 35% at 50% -10%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 72%),
+      var(--bg);
+    color: var(--fg);
+    font: 14px/1.52 'Segoe UI Variable Text', 'Inter', 'Segoe UI', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  main { max-width: 1120px; margin: 0 auto; padding: 28px 20px 48px; }
+  h1 { font-size: 24px; font-weight: 700; letter-spacing: -0.02em; margin: 0 0 6px; }
+  h2 { font-size: 16px; font-weight: 650; letter-spacing: -0.015em; margin: 26px 0 4px; }
+  p.sub { color: var(--muted); margin: 0 0 14px; font-size: 13.5px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 11px; margin-bottom: 14px; }
+  .stat { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 13px 15px; box-shadow: var(--shadow); }
+  .stat b { display: block; font-size: 22px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; margin-bottom: 2px; }
   .stat span { color: var(--muted); font-size: 12px; }
-  .wrap { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px; overflow-x: auto; }
-  canvas { display: block; image-rendering: pixelated; width: 100%; min-width: 512px; }
-  .legend { color: var(--muted); font-size: 12px; margin-top: 8px; }
-  .empty { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 14px; color: var(--muted); }
+  .wrap { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; overflow-x: auto; box-shadow: var(--shadow); }
+  canvas { display: block; image-rendering: pixelated; width: 100%; min-width: 512px; border-radius: 6px; }
+  .legend { color: var(--muted); font-size: 12px; margin-top: 10px; }
+  .empty { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; color: var(--muted); font-size: 13.5px; }
 </style>
 </head>
 <body>

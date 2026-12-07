@@ -7,26 +7,94 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><filter id='gl' x='-30%' y='-30%' width='160%' height='160%'><feGaussianBlur stdDeviation='.7' result='b'/><feMerge><feMergeNode in='b'/><feMergeNode in='SourceGraphic'/></feMerge></filter><pattern id='sl' width='2' height='2' patternUnits='userSpaceOnUse'><rect width='2' height='1' fill='%23fff' opacity='.035'/></pattern></defs><rect width='32' height='32' rx='7' fill='%230a0f0c'/><rect width='32' height='32' rx='7' fill='url(%23sl)'/><rect x='.5' y='.5' width='31' height='31' rx='6.5' fill='none' stroke='%233dff8f' stroke-opacity='.35'/><g fill='%233dff8f' filter='url(%23gl)'><rect x='6.20' y='6.90' width='2.25' height='2.25' rx='.3'/><rect x='8.80' y='6.90' width='2.25' height='2.25' rx='.3'/><rect x='11.40' y='6.90' width='2.25' height='2.25' rx='.3'/><rect x='14.00' y='6.90' width='2.25' height='2.25' rx='.3'/><rect x='6.20' y='9.50' width='2.25' height='2.25' rx='.3'/><rect x='16.60' y='9.50' width='2.25' height='2.25' rx='.3'/><rect x='6.20' y='12.10' width='2.25' height='2.25' rx='.3'/><rect x='16.60' y='12.10' width='2.25' height='2.25' rx='.3'/><rect x='6.20' y='14.70' width='2.25' height='2.25' rx='.3'/><rect x='8.80' y='14.70' width='2.25' height='2.25' rx='.3'/><rect x='11.40' y='14.70' width='2.25' height='2.25' rx='.3'/><rect x='14.00' y='14.70' width='2.25' height='2.25' rx='.3'/><rect x='6.20' y='17.30' width='2.25' height='2.25' rx='.3'/><rect x='11.40' y='17.30' width='2.25' height='2.25' rx='.3'/><rect x='6.20' y='19.90' width='2.25' height='2.25' rx='.3'/><rect x='14.00' y='19.90' width='2.25' height='2.25' rx='.3'/><rect x='6.20' y='22.50' width='2.25' height='2.25' rx='.3'/><rect x='16.60' y='22.50' width='2.25' height='2.25' rx='.3'/><rect x='21' y='22.50' width='4.6' height='2.25' rx='.3'/></g></svg>">
   <script src="/theme.js"></script>
   <style>
-    :root { --bg: #0f1115; --panel: #151820; --line: #323848; --text: #e6e8ee; --muted: #a4abbb; --accent: #7c6cff; --red: #f06a6a; color-scheme: dark; }
-    :root[data-theme="light"] { --bg: #f6f7f9; --panel: #fff; --line: #d3d8e0; --text: #1a1d24; --muted: #555d6e; --accent: #5b4bf0; color-scheme: light; }
-    @media (prefers-color-scheme: light) { :root[data-theme="auto"] { --bg: #f6f7f9; --panel: #fff; --line: #d3d8e0; --text: #1a1d24; --muted: #555d6e; --accent: #5b4bf0; color-scheme: light; } }
+    :root {
+      --bg: #090b0f; --panel: #0f1218; --surface-2: #151a24;
+      --line: rgba(255, 255, 255, 0.09); --line-2: rgba(255, 255, 255, 0.16);
+      --text: #eef1f6; --muted: #9aa3b5; --accent: #6e63ff; --accent-2: #8c82ff;
+      --accent-bg: rgba(110, 99, 255, 0.14); --red: #f87171;
+      --shadow: 0 24px 64px rgba(0, 0, 0, 0.65), 0 2px 8px rgba(0, 0, 0, 0.35);
+      color-scheme: dark;
+    }
+    :root[data-theme="light"] {
+      --bg: #f6f7fa; --panel: #ffffff; --surface-2: #f1f3f8;
+      --line: rgba(15, 23, 42, 0.09); --line-2: rgba(15, 23, 42, 0.16);
+      --text: #0f172a; --muted: #475569; --accent: #5546ee; --accent-2: #4334d9;
+      --accent-bg: rgba(85, 70, 238, 0.11); --red: #dc2626;
+      --shadow: 0 20px 56px rgba(15, 23, 42, 0.12), 0 4px 12px rgba(15, 23, 42, 0.05);
+      color-scheme: light;
+    }
+    @media (prefers-color-scheme: light) {
+      :root[data-theme="auto"] {
+        --bg: #f6f7fa; --panel: #ffffff; --surface-2: #f1f3f8;
+        --line: rgba(15, 23, 42, 0.09); --line-2: rgba(15, 23, 42, 0.16);
+        --text: #0f172a; --muted: #475569; --accent: #5546ee; --accent-2: #4334d9;
+        --accent-bg: rgba(85, 70, 238, 0.11); --red: #dc2626;
+        --shadow: 0 20px 56px rgba(15, 23, 42, 0.12), 0 4px 12px rgba(15, 23, 42, 0.05);
+        color-scheme: light;
+      }
+    }
     * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: var(--bg); color: var(--text); font: 15px/1.5 'Segoe UI', system-ui, sans-serif; padding: 16px; }
-    form { width: min(380px, 100%); background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 26px; display: flex; flex-direction: column; gap: 14px; }
-    h1 { margin: 0; font-size: 20px; display: flex; align-items: center; gap: 10px; }
-    .logo { width: 28px; height: 28px; border-radius: 8px; background: linear-gradient(135deg, var(--accent), #b26cff); color: #fff; display: grid; place-items: center; font-size: 15px; }
-    p { margin: 0; color: var(--muted); font-size: 13.5px; }
-    input { font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--line); border-radius: 9px; padding: 10px 12px; outline: none; }
-    input:focus { border-color: var(--accent); }
-    button { font: inherit; font-weight: 600; color: #fff; background: var(--accent); border: none; border-radius: 9px; padding: 10px; cursor: pointer; }
-    button:disabled { opacity: 0.6; cursor: default; }
-    .error { color: var(--red); font-size: 13.5px; min-height: 1.2em; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background:
+        radial-gradient(ellipse 65% 45% at 50% 0%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 72%),
+        var(--bg);
+      color: var(--text);
+      font: 14.5px/1.52 'Segoe UI Variable Text', 'Inter', 'Segoe UI', system-ui, sans-serif;
+      padding: 20px;
+      -webkit-font-smoothing: antialiased;
+    }
+    form {
+      width: min(400px, 100%);
+      background: var(--panel);
+      border: 1px solid var(--line-2);
+      border-radius: 18px;
+      padding: 30px 28px 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+    h1 { margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.02em; display: flex; align-items: center; gap: 11px; }
+    .logo { width: 30px; height: 30px; border-radius: 8px; background: linear-gradient(135deg, var(--accent), #a855f7); color: #fff; display: grid; place-items: center; font-size: 15px; box-shadow: 0 3px 12px color-mix(in srgb, var(--accent) 32%, transparent); }
+    p { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.55; }
+    code { font-family: ui-monospace, 'Cascadia Code', Consolas, monospace; font-size: 0.88em; background: var(--surface-2); border: 1px solid var(--line); padding: 1.5px 5px; border-radius: 5px; color: var(--text); }
+    input {
+      font: inherit;
+      color: inherit;
+      background: var(--surface-2);
+      border: 1px solid var(--line-2);
+      border-radius: 10px;
+      padding: 10px 13px;
+      outline: none;
+      transition: border-color 0.14s, box-shadow 0.14s;
+    }
+    input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-bg); }
+    button {
+      font: inherit;
+      font-weight: 600;
+      color: #fff;
+      background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 88%, #fff), var(--accent));
+      border: 1px solid color-mix(in srgb, var(--accent) 80%, #fff 20%);
+      border-radius: 10px;
+      padding: 10px 14px;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25), 0 4px 14px color-mix(in srgb, var(--accent) 28%, transparent), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      transition: background 0.14s, box-shadow 0.14s, transform 0.08s;
+    }
+    button:hover { background: linear-gradient(180deg, color-mix(in srgb, var(--accent-2) 92%, #fff), var(--accent-2)); }
+    button:active:not(:disabled) { transform: translateY(0.5px); }
+    button:disabled { opacity: 0.55; cursor: default; }
+    .error { color: var(--red); font-size: 13px; min-height: 1.2em; }
   </style>
   <style>.logo { background: none !important; padding: 0; } .logo svg { display: block; }</style>
 </head>
 <body>
   <form id="f">
-    <h1><span class="logo"><svg width="100%" height="100%" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><defs><filter id="gl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation=".7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><pattern id="sl" width="2" height="2" patternUnits="userSpaceOnUse"><rect width="2" height="1" fill="#fff" opacity=".035"/></pattern></defs><rect width="32" height="32" rx="7" fill="#0a0f0c"/><rect width="32" height="32" rx="7" fill="url(#sl)"/><rect x=".5" y=".5" width="31" height="31" rx="6.5" fill="none" stroke="#3dff8f" stroke-opacity=".35"/><g fill="#3dff8f" filter="url(#gl)"><rect x="6.20" y="6.90" width="2.25" height="2.25" rx=".3"/><rect x="8.80" y="6.90" width="2.25" height="2.25" rx=".3"/><rect x="11.40" y="6.90" width="2.25" height="2.25" rx=".3"/><rect x="14.00" y="6.90" width="2.25" height="2.25" rx=".3"/><rect x="6.20" y="9.50" width="2.25" height="2.25" rx=".3"/><rect x="16.60" y="9.50" width="2.25" height="2.25" rx=".3"/><rect x="6.20" y="12.10" width="2.25" height="2.25" rx=".3"/><rect x="16.60" y="12.10" width="2.25" height="2.25" rx=".3"/><rect x="6.20" y="14.70" width="2.25" height="2.25" rx=".3"/><rect x="8.80" y="14.70" width="2.25" height="2.25" rx=".3"/><rect x="11.40" y="14.70" width="2.25" height="2.25" rx=".3"/><rect x="14.00" y="14.70" width="2.25" height="2.25" rx=".3"/><rect x="6.20" y="17.30" width="2.25" height="2.25" rx=".3"/><rect x="11.40" y="17.30" width="2.25" height="2.25" rx=".3"/><rect x="6.20" y="19.90" width="2.25" height="2.25" rx=".3"/><rect x="14.00" y="19.90" width="2.25" height="2.25" rx=".3"/><rect x="6.20" y="22.50" width="2.25" height="2.25" rx=".3"/><rect x="16.60" y="22.50" width="2.25" height="2.25" rx=".3"/><rect x="21" y="22.50" width="4.6" height="2.25" rx=".3"/></g></svg></span> Ruvo</h1>
+    <h1><span class="logo"><svg width="100%" height="100%" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><defs><filter id="gl" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation=".7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><pattern id="sl" width="2" height="2" patternUnits="userSpaceOnUse"><rect width="2" height="1" fill="#fff" opacity=".035"/></pattern></defs><rect width="32" height="32" rx="7" fill="#0a0f0c"/><rect width="32" height="32" rx="7" fill="url(#sl)"/><rect x=".5" y=".5" width="31" height="31" rx="6.5" fill="none" stroke="#3dff8f" stroke-opacity=".35"/><g fill="#3dff8f" filter="url(#gl)"><rect x="6.20" y="6.90" width="2.25" height="2.25" rx=".3"/><rect x="8.80" y="6.90" width="2.25" height="2.25" rx=".3"/><rect x="11.40" y="6.90" width="2.25" height="2.25" rx=".3"/><rect x="14.00" y="6.90" width="2.25" height="2.25" rx=".3"/><rect x="6.20" y="9.50" width="2.25" height="2.25" rx=".3"/><rect x="16.60" y="9.50" width="2.25" height="2.25" rx=".3"/><rect x="6.20" y="12.10" width="2.25" height="2.25" rx=".3"/><rect x="16.60" y="12.10" width="2.25" height="2.25" rx=".3"/><rect x="6.20" y="14.70" width="2.25" height="2.25" rx=".3"/><rect x="8.80" y="14.70" width="2.25" height="2.25" rx=".3"/><rect x="11.40" y="14.70" width="2.25" height="2.25" rx=".3"/><rect x="14.00" y="14.70" width="2.25" height="2.25" rx=".3"/><rect x="6.20" y="17.30" width="2.25" height="2.25" rx=".3"/><rect x="11.40" y="17.30" width="2.25" height="2.25" rx=".3"/><rect x="6.20" y="19.90" width="2.25" height="2.25" rx=".3"/><rect x="14.00" y="19.90" width="2.25" height="2.25" rx=".3"/><rect x="6.20" y="22.50" width="2.25" height="2.25" rx=".3"/><rect x="16.60" y="22.50" width="2.25" height="2.25" rx=".3"/><rect x="21" y="22.50" width="4.6" height="2.25" rx='.3'/></g></svg></span> Ruvo</h1>
     <p>Enter your password. The first password is in <code>data\initial-password.txt</code> on the computer running Ruvo.</p>
     <input id="pw" type="password" autocomplete="current-password" placeholder="Password" required autofocus>
     <button id="go" type="submit">Sign in</button>

@@ -4,6 +4,9 @@ Versions follow `MAJOR.MINOR.PATCH`: a new minor version for new abilities, a pa
 release is tagged in git (`git tag -l`); the running version shows at the bottom of the sidebar.
 
 ## Unreleased
+- **Enterprise UI polish:** redesigned `public/style.css` and `<style>` blocks in `public/login.html` and
+  `public/experts.html` (refined obsidian/porcelain dark & light palettes, hairline borders, frosted headers/menus,
+  elevated cards, tabular metrics, and smooth focus/hover states) with all existing controls and responsive layouts preserved.
 - **Planted-bug & mutation test coverage:** added 8 offline test suites (`cfaccess-test.mjs`, `schedules-test.mjs`,
   `gguf-test.mjs`, `sameplace-test.mjs`, `emailwatch-test.mjs`, `scope-test.mjs`, `recipelearn-test.mjs`,
   `mutate-test.mjs`) verified with `scripts/eval/mutate.mjs`, and expanded planted-bug checks in
