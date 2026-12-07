@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+# One-line install of Ruvo on Linux:
+#   curl -fsSL https://raw.githubusercontent.com/nri99/ruvo/main/scripts/install.sh | bash
+# Gets the code into ~/ruvo (or $RUVO_DIR), installs it, downloads the browser, the llama.cpp engine and a model,
+# then starts Ruvo. Running it again updates an existing install. It never uses sudo: it tells you what to install.
+# RUVO_REPO installs from another clone (testing). Unattended: RUVO_MODEL=8b|small|none picks the model without asking, RUVO_NO_START=1 skips starting it.
+set -euo pipefail
+
+DIR="${RUVO_DIR:-$HOME/ruvo}"
+REPO="${RUVO_REPO:-https://github.com/nri99/ruvo.git}"
+say() { printf '\n\033[1m%s\033[0m\n' "$*"; }
+# Questions read the terminal, not stdin: under `curl ... | bash` stdin is this script.
+ask() { local a=""; if [ -r /dev/tty ]; then read -r -p "$1" a </dev/tty || true; fi; printf '%s' "$a"; }
+
+say "Installing Ruvo into $DIR"
+
+missing=""
+command -v git >/dev/null 2>&1 || missing="$missing git"
+if ! command -v node >/dev/null 2>&1 || ! node -e "const [a,b]=process.versions.node.split('.').map(Number);process.exit(a>22||(a===22&&b>=19)?0:1)" 2>/dev/null; then
+  missing="$missing nodejs(22.19+)"
+fi
+if [ -n "$missing" ]; then
+  echo "Ruvo needs:$missing"
+  echo "  git:     install it with your package manager (apt install git, dnf install git, ...)"
+  echo "  Node.js: 22.19 or newer from https://nodejs.org (or: curl -fsSL https://fnm.vercel.app/install | bash, then fnm install --lts)"
+  echo "Then run this installer again."
+  exit 1
+fi
+command -v python3 >/dev/null 2>&1 || echo "Note: Python 3 isn't installed. Ruvo works without it, but agents can't run Python tasks until you add it."
+
+if [ -d "$DIR/.git" ]; then
+  say "Updating the existing install"
+  git -C "$DIR" pull --ff-only
+else
+  git clone --depth 1 "$REPO" "$DIR"
+fi
+cd "$DIR"
+
+say "Installing packages"
+npm ci --no-audit --no-fund
+
+echo
+echo "Ruvo runs a local AI model. Which one should it download?"
+echo "  1) Qwen3 8B, 5 GB: for a graphics card with 8 GB or more (recommended)"
+echo "  2) Qwen3 1.7B, 2 GB: no graphics card or a smaller one (runs on the CPU)"
+echo "  n) None for now (put your own .gguf file in $DIR/models later)"
+if [ -n "${RUVO_MODEL:-}" ]; then choice="$RUVO_MODEL"; echo "Choice: $choice (RUVO_MODEL)"; else choice="$(ask 'Choice [1]: ')"; fi
+case "${choice:-1}" in
+  1|8b) model=8b ;;
+  2|small) model=small ;;
+  *) model=none ;;
+esac
+
+say "Downloading the browser, the engine and the model (a few minutes)"
+npx playwright install chromium </dev/null
+node scripts/setup-engine.mjs --model "$model" </dev/null
+
+say "Done. Ruvo is in $DIR"
+echo "Start it any time with: $DIR/start.sh"
+echo "On first start, sign in with the password in $DIR/data/initial-password.txt"
+if [ -n "${RUVO_NO_START:-}" ]; then exit 0; fi
+start="$(ask 'Start Ruvo now? [Y/n]: ')"
+case "${start:-y}" in
+  [nN]*) exit 0 ;;
+esac
+exec ./start.sh

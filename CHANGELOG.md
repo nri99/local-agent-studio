@@ -4,6 +4,12 @@ Versions follow `MAJOR.MINOR.PATCH`: a new minor version for new abilities, a pa
 release is tagged in git (`git tag -l`); the running version shows at the bottom of the sidebar.
 
 ## Unreleased
+- **One-line install and a model at setup:** `scripts/install.ps1` (Windows, `irm … | iex`) and `scripts/install.sh`
+  (Linux, `curl … | bash`) check Git and Node.js (on Windows they offer winget), get the code, download the browser,
+  the engine and a model, then start Ruvo; running one again updates the install. `npm run setup` now offers to
+  download a starter model (Qwen3 8B for an 8 GB graphics card, Qwen3 1.7B for the CPU), or takes
+  `node scripts/setup-engine.mjs --model 8b|small|none`, so new users no longer hunt for a GGUF by hand. The repo is
+  now github.com/nri99/ruvo (the old address redirects).
 - **Enterprise UI polish:** redesigned `public/style.css` and `<style>` blocks in `public/login.html` and
   `public/experts.html` (refined obsidian/porcelain dark & light palettes, hairline borders, frosted headers/menus,
   elevated cards, tabular metrics, and smooth focus/hover states) with all existing controls and responsive layouts preserved.

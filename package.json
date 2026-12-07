@@ -6,12 +6,12 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/nri99/local-agent-studio.git"
+    "url": "https://github.com/nri99/ruvo.git"
   },
   "bugs": {
-    "url": "https://github.com/nri99/local-agent-studio/issues"
+    "url": "https://github.com/nri99/ruvo/issues"
   },
-  "homepage": "https://github.com/nri99/local-agent-studio#readme",
+  "homepage": "https://github.com/nri99/ruvo#readme",
   "engines": {
     "node": ">=22.19.0"
   },

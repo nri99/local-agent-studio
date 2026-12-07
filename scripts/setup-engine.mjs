@@ -46,7 +46,61 @@ export async function downloadArchive(url, dest, { fetchImpl = fetch, env = proc
   fs.writeFileSync(dest, Buffer.from(await res.arrayBuffer()));
 }
 
+// A model to start with (2026-12-07). A new user had to find a GGUF and download it by hand before anything worked.
+// `node scripts/setup-engine.mjs --model 8b|small|none` picks one (the one-line installers pass it); in a terminal setup asks.
+export const STARTER_MODELS = {
+  '8b': { file: 'Qwen3-8B-Q4_K_M.gguf', url: 'https://huggingface.co/Qwen/Qwen3-8B-GGUF/resolve/main/Qwen3-8B-Q4_K_M.gguf', size: '5 GB', fits: 'a graphics card with 8 GB or more' },
+  small: { file: 'Qwen3-1.7B-Q8_0.gguf', url: 'https://huggingface.co/Qwen/Qwen3-1.7B-GGUF/resolve/main/Qwen3-1.7B-Q8_0.gguf', size: '2 GB', fits: 'no graphics card or a smaller one (runs on the CPU)' },
+};
+
+/** The --model choice from the command line: '8b', 'small', 'none', or '' when not given. Throws on an unknown one. */
+export function modelArg(argv = []) {
+  let v = '';
+  argv.forEach((a, i) => {
+    if (a === '--model') v = String(argv[i + 1] ?? '');
+    else if (a.startsWith('--model=')) v = a.slice(8);
+  });
+  v = v.trim().toLowerCase();
+  if (!v) return '';
+  if (['none', 'no', 'n', 'skip'].includes(v)) return 'none';
+  if (['1', '8b', 'gpu'].includes(v)) return '8b';
+  if (['2', 'small', 'cpu', '1.7b'].includes(v)) return 'small';
+  throw new Error(`Unknown --model "${v}": use 8b, small or none.`);
+}
+
+/** Streams a starter model into dir via a .part file, so a broken download never looks like a model. Returns the path. */
+export async function downloadModel(key, dir, { fetchImpl = fetch, log = console.log } = {}) {
+  const m = STARTER_MODELS[key];
+  if (!m) throw new Error(`Unknown model "${key}".`);
+  const dest = path.join(dir, m.file);
+  if (fs.existsSync(dest)) { log(`${m.file} is already in ${dir}.`); return dest; }
+  const res = await fetchImpl(m.url, { headers: { 'user-agent': 'ruvo' } });
+  if (!res.ok || !res.body) throw new Error(`Failed to download ${m.file} (HTTP ${res.status}).`);
+  const total = Number(res.headers.get('content-length')) || 0;
+  fs.mkdirSync(dir, { recursive: true });
+  const part = `${dest}.part`;
+  const out = fs.createWriteStream(part);
+  let got = 0, shown = -1;
+  try {
+    for await (const chunk of res.body) {
+      got += chunk.length;
+      if (!out.write(chunk)) await new Promise((r) => { out.once('drain', r); });
+      const pct = total ? Math.floor((got / total) * 20) * 5 : -1;
+      if (pct > shown) { shown = pct; log(`  ${m.file}: ${pct}% of ${(total / 1e9).toFixed(1)} GB`); }
+    }
+    await new Promise((resolve, reject) => { out.end((e) => (e ? reject(e) : resolve())); });
+    if (total && got !== total) throw new Error(`The download of ${m.file} stopped early (${got} of ${total} bytes). Run setup again.`);
+  } catch (e) {
+    out.destroy();
+    fs.rmSync(part, { force: true });
+    throw e;
+  }
+  fs.renameSync(part, dest);
+  return dest;
+}
+
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) {
+  const wantedModel = modelArg(process.argv.slice(2));
   if (!PATTERN) {
     console.log('Automatic setup covers Windows and Linux. Install llama.cpp yourself (e.g. `brew install llama.cpp`) and set AGENT_STUDIO_LLAMA_SERVER to llama-server.');
     process.exit(0);
@@ -107,5 +161,25 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   // following the README as a new user on Debian). Make it and say what goes there.
   const MODELS = path.join(ROOT, 'models');
   fs.mkdirSync(MODELS, { recursive: true });
-  if (!fs.readdirSync(MODELS).some((f) => f.endsWith('.gguf'))) console.log(`\nNext: put a GGUF model in ${MODELS} (the README names one), then start Ruvo.`);
+  if (!fs.readdirSync(MODELS).some((f) => f.endsWith('.gguf'))) {
+    let choice = wantedModel;
+    if (!choice && process.stdin.isTTY) {
+      const { createInterface } = await import('node:readline/promises');
+      const rl = createInterface({ input: process.stdin, output: process.stdout });
+      console.log('\nNo model yet. Download one to start with?');
+      console.log(`  1) Qwen3 8B, ${STARTER_MODELS['8b'].size}: for ${STARTER_MODELS['8b'].fits}`);
+      console.log(`  2) Qwen3 1.7B, ${STARTER_MODELS.small.size}: for ${STARTER_MODELS.small.fits}`);
+      console.log('  n) Not now');
+      const a = (await rl.question('Choice [1]: ')).trim();
+      rl.close();
+      try { choice = modelArg(['--model', a || '1']); } catch { choice = 'none'; }
+    }
+    if (choice && choice !== 'none') {
+      console.log(`\nDownloading ${STARTER_MODELS[choice].file} (${STARTER_MODELS[choice].size}) into ${MODELS}…`);
+      await downloadModel(choice, MODELS);
+      console.log('Model ready. Start Ruvo with start.bat (Windows) or ./start.sh (Linux).');
+    } else {
+      console.log(`\nNext: put a GGUF model in ${MODELS} (or run node scripts/setup-engine.mjs --model 8b), then start Ruvo.`);
+    }
+  }
 }

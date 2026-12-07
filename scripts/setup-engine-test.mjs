@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { githubHeaders, psQuote, fetchLlamaAsset, downloadArchive } from './setup-engine.mjs';
+import { githubHeaders, psQuote, fetchLlamaAsset, downloadArchive, downloadModel, modelArg, STARTER_MODELS } from './setup-engine.mjs';
 
 let failed = 0;
 const check = (name, fn) => {
@@ -88,9 +88,61 @@ try {
     );
     assert.equal(fs.existsSync(bad), false);
   });
+  // Starter model (2026-12-07): setup downloads one so a new user can start without hunting for a GGUF.
+  const body = (parts) => new ReadableStream({ start(c) { for (const p of parts) c.enqueue(new TextEncoder().encode(p)); c.close(); } });
+  await checkAsync('downloadModel: streams the whole file into models/ under its real name, no .part left', async () => {
+    const dir = path.join(tmp, 'models');
+    let url = '';
+    const logs = [];
+    const p = await downloadModel('small', dir, {
+      fetchImpl: async (u) => { url = u; return new Response(body(['abc', 'defg', 'hij']), { status: 200, headers: { 'content-length': '10' } }); },
+      log: (s) => logs.push(s),
+    });
+    assert.equal(p, path.join(dir, 'Qwen3-1.7B-Q8_0.gguf'));
+    assert.equal(fs.readFileSync(p, 'utf8'), 'abcdefghij');
+    assert.equal(url, STARTER_MODELS.small.url);
+    assert.deepEqual(fs.readdirSync(dir), ['Qwen3-1.7B-Q8_0.gguf']);
+    assert.ok(logs.some((l) => /100%/.test(l)), logs.join('|'));
+  });
+  await checkAsync('downloadModel: a download cut short leaves no model file (it would look like a broken model)', async () => {
+    const dir = path.join(tmp, 'models-short');
+    await assert.rejects(
+      () => downloadModel('8b', dir, { fetchImpl: async () => new Response(body(['abc']), { status: 200, headers: { 'content-length': '10' } }), log: () => {} }),
+      /stopped early/,
+    );
+    assert.deepEqual(fs.readdirSync(dir), []);
+  });
+  await checkAsync('downloadModel: HTTP error writes nothing; an existing model is kept, not downloaded again', async () => {
+    const dir = path.join(tmp, 'models-err');
+    await assert.rejects(() => downloadModel('8b', dir, { fetchImpl: async () => new Response('no', { status: 404 }), log: () => {} }), /HTTP 404/);
+    assert.equal(fs.existsSync(path.join(dir, 'Qwen3-8B-Q4_K_M.gguf')), false);
+    fs.mkdirSync(dir, { recursive: true });
+    fs.writeFileSync(path.join(dir, 'Qwen3-8B-Q4_K_M.gguf'), 'mine');
+    let called = false;
+    await downloadModel('8b', dir, { fetchImpl: async () => { called = true; return new Response('x'); }, log: () => {} });
+    assert.equal(called, false);
+    assert.equal(fs.readFileSync(path.join(dir, 'Qwen3-8B-Q4_K_M.gguf'), 'utf8'), 'mine');
+  });
 } finally {
   fs.rmSync(tmp, { recursive: true, force: true });
 }
+
+check('modelArg: --model 8b / --model=small / none, nothing when absent, error on an unknown name', () => {
+  assert.equal(modelArg([]), '');
+  assert.equal(modelArg(['--model', '8b']), '8b');
+  assert.equal(modelArg(['--model=small']), 'small');
+  assert.equal(modelArg(['--model', 'CPU']), 'small');
+  assert.equal(modelArg(['--model', '1']), '8b');
+  assert.equal(modelArg(['--model', 'none']), 'none');
+  assert.equal(modelArg(['--model', 'n']), 'none');
+  assert.throws(() => modelArg(['--model', '70b']), /Unknown --model/);
+});
+check('STARTER_MODELS: both are Qwen3 GGUFs from Hugging Face whose file name matches the URL', () => {
+  for (const m of Object.values(STARTER_MODELS)) {
+    assert.match(m.file, /^Qwen3-.*\.gguf$/);
+    assert.ok(m.url.startsWith('https://huggingface.co/Qwen/') && m.url.endsWith(`/${m.file}`), m.url);
+  }
+});
 
 console.log(failed ? `\n${failed} check(s) failed` : '\nall checks passed');
 process.exitCode = failed ? 1 : 0;

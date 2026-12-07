@@ -4,14 +4,33 @@
 <br clear="left">
 
 
-[![tests](https://github.com/nri99/local-agent-studio/actions/workflows/tests.yml/badge.svg)](https://github.com/nri99/local-agent-studio/actions/workflows/tests.yml)
+[![tests](https://github.com/nri99/ruvo/actions/workflows/tests.yml/badge.svg)](https://github.com/nri99/ruvo/actions/workflows/tests.yml)
+[![release](https://img.shields.io/github/v/release/nri99/ruvo)](https://github.com/nri99/ruvo/releases)
+[![license: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
+**AI agents that run on your own PC.** They browse the web in a real browser, write and run code, work
+with your files and finish errands end to end, on a local model through llama.cpp. No cloud account and
+no subscription.
+
+- **Runs on an 8 GB graphics card**, or on the CPU with a smaller model.
+- **Private by default.** Your data stays on your machine. Cloud models are optional and off until you allow them.
+- **Asks before risky actions.** Sending, paying, booking and running downloaded programs wait for your OK,
+  enforced in code, so a malicious page can't talk the agent out of it.
+- **Checks its own answers** against the pages it actually read, and fixes what doesn't match.
+
+**Install in one line** (sets up everything, including a model, then opens Ruvo in your browser):
+
+```powershell
+# Windows (PowerShell)
+irm https://raw.githubusercontent.com/nri99/ruvo/main/scripts/install.ps1 | iex
+```
+
+```bash
+# Linux
+curl -fsSL https://raw.githubusercontent.com/nri99/ruvo/main/scripts/install.sh | bash
+```
 
 *Formerly Agent Studio.*
-
-**A private AI agent platform that runs entirely on your own PC.** Agents write and run code, drive a
-real browser, work with your files and carry out tasks on the internet end to end, on local models
-through llama.cpp. No cloud account is needed. Cloud models are an optional extra you can switch on
-when a task needs more power.
 
 ![Demo: a Ruvo researcher agent on a local 9B model researches high-yield savings accounts, reads the top pages in its own browser, writes a cited Word report, then corrects the numbers its checks flagged](docs/media/ruvo-demo.gif)
 
@@ -112,32 +131,40 @@ Every push runs the full test suite on Ubuntu and Windows (the badge above). It'
 
 ## Getting started
 
-**1. Get the code and set it up.**
+### One line (recommended)
+
+| | Run this |
+|---|---|
+| Windows (PowerShell) | `irm https://raw.githubusercontent.com/nri99/ruvo/main/scripts/install.ps1 \| iex` |
+| Linux | `curl -fsSL https://raw.githubusercontent.com/nri99/ruvo/main/scripts/install.sh \| bash` |
+
+The installer:
+1. Checks for Git and Node.js 22.19+. On Windows it offers to install them with winget; on Linux it says what to install.
+2. Downloads Ruvo into a `ruvo` folder in your home folder.
+3. Downloads the browser, the llama.cpp engine and a model you pick: Qwen3 8B (5 GB) for an 8 GB graphics
+   card, or Qwen3 1.7B (2 GB) for the CPU.
+4. Starts Ruvo at http://localhost:4777.
+
+Run it again any time to update. To read it first: [install.ps1](scripts/install.ps1), [install.sh](scripts/install.sh).
+
+### By hand
 
 ```
-git clone https://github.com/nri99/local-agent-studio.git ruvo
+git clone https://github.com/nri99/ruvo.git
 cd ruvo
 npm install
-npm run setup     # downloads Chromium and the llama.cpp engine; on Linux it also names
-                  # any system packages you need to install
+npm run setup     # downloads the browser and the llama.cpp engine, then offers to download a model;
+                  # on Linux it also names any system packages you need to install
 ```
 
-**2. Download a model** (GGUF format) into the `models/` folder:
+Then start it: double-click `start.bat` (Windows) or run `./start.sh` (Linux). Either one opens
+http://localhost:4777 once the server is up. Any GGUF model with tool calling works: put it in `models/`.
 
-- With a GPU (8 GB): [Qwen3-8B-Q4_K_M.gguf](https://huggingface.co/Qwen/Qwen3-8B-GGUF/resolve/main/Qwen3-8B-Q4_K_M.gguf), about 5 GB.
-- CPU only: [Qwen3-1.7B-Q8_0.gguf](https://huggingface.co/Qwen/Qwen3-1.7B-GGUF/resolve/main/Qwen3-1.7B-Q8_0.gguf), about 2 GB.
+### First start
 
-```
-curl -L -o models/Qwen3-8B-Q4_K_M.gguf https://huggingface.co/Qwen/Qwen3-8B-GGUF/resolve/main/Qwen3-8B-Q4_K_M.gguf
-```
-
-In Windows PowerShell, type `curl.exe` instead of `curl`. Any GGUF model with tool calling works.
-
-**3. Start it.** Double-click `start.bat` (Windows) or run `./start.sh` (Linux). Either one opens
-http://localhost:4777 once the server is up.
-
-**4. Sign in.** On first start, a random password is written to `data/initial-password.txt`. Sign in with
-it, change it, then choose your model in Settings → Engines and models.
+A random password is written to `data/initial-password.txt`. Sign in with it and change it, then check
+your model in Settings → Engines and models. Try one of the starter tasks on the home screen, such as
+**Research report**.
 
 - Full guide to every feature and setting: [docs/guide.md](docs/guide.md)
 - Using it and its tools: [docs/using-ruvo.md](docs/using-ruvo.md)
@@ -163,7 +190,7 @@ Nothing, unless a task or a setting you turned on needs it. There is no telemetr
 | "needs Node.js 22.19 or newer" | Install the current Node.js LTS from [nodejs.org](https://nodejs.org). |
 | "Port 4777 is already in use" | Ruvo is probably already running: open http://localhost:4777. To use another port, set `"port"` in `data/settings.json`. |
 | Linux: "missing system libraries" | Run `npm run setup-engine`. It prints the exact `apt`, `dnf`, `pacman` or `zypper` command. |
-| No models to choose from | Put a `.gguf` file in `models/` (step 2), then reopen Settings → Engines and models. |
+| No models to choose from | Run `node scripts/setup-engine.mjs --model 8b` (or `small` for the CPU), or put a `.gguf` file in `models/`, then reopen Settings → Engines and models. |
 | Answers are slow; a notice says the model is "in system RAM" | Other programs hold video memory. Close the ones the notice names, or pick a smaller model. |
 | No GPU, or the GPU driver fails | Ruvo falls back to the CPU on its own and re-checks automatically if the GPU/driver changes (delete `data/fit-cache.json` to force a re-test). A smaller model (1.7B to 4B) keeps it usable. |
 | "The task no longer fits the model's context" | Agents need about 16K of context. Free memory (8 GB of RAM or a GPU), or pick a smaller model. |
