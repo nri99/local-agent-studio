@@ -70,6 +70,15 @@ check('history: a cheaper date at the same price as today isn\'t named', !/other
 const old = read(); old['flight PNS-ATL 2026-09-01'] = [{ d: '2026-08-20', p: 200, src: 'x' }]; fs.writeFileSync(path.join(dir, 'price-history.json'), JSON.stringify(old));
 recordPrice(key, 339, 'Google Flights');
 check('history: a search for a trip over a month past is dropped', !read()['flight PNS-ATL 2026-09-01'] && !!read()[key]);
+{
+  const recentDate = new Date(Date.now() - 10 * 86400000).toISOString().slice(0, 10);
+  const recentKey = `flight SEA-DEN ${recentDate}`;
+  const state = read();
+  state[recentKey] = [{ d: '2026-11-25', p: 250, src: 'x' }];
+  fs.writeFileSync(path.join(dir, 'price-history.json'), JSON.stringify(state));
+  recordPrice(key, 338, 'Google Flights');
+  check('history: a trip only 10 days past is retained while >30 days past is pruned', !!read()[recentKey]);
+}
 
 // Sources that keep failing rest (sitehealth.js fromSource): an error is recorded as a failure, an empty
 // answer as working, and a resting source isn't called.
@@ -91,6 +100,15 @@ check('history: a search for a trip over a month past is dropped', !read()['flig
   recordPrice('flight PNS-DEN 2027-03-06..2027-03-09', 312, 'Google Flights');
   checked('google-flights', true);
   check('new data folder: price history and site health are written into it', JSON.parse(fs.readFileSync(path.join(fresh, 'price-history.json'), 'utf8'))['flight PNS-DEN 2027-03-06..2027-03-09']?.[0]?.p === 312 && JSON.parse(fs.readFileSync(path.join(fresh, 'site-health.json'), 'utf8'))['google-flights']?.ok === true);
+  const stale = path.join(dir, 'stale-health');
+  fs.mkdirSync(stale, { recursive: true });
+  fs.writeFileSync(path.join(stale, 'site-health.json'), JSON.stringify({
+    'old-site': { at: new Date(Date.now() - 35 * 86400000).toISOString(), ok: true, fails: 0 },
+    'recent-site': { at: new Date(Date.now() - 10 * 86400000).toISOString(), ok: true, fails: 0 },
+  }));
+  process.env.AGENT_STUDIO_DATA = stale;
+  check('siteStatus expires entries older than 30 days to unknown while keeping recent ones',
+    siteStatus('old-site') === 'unknown' && siteStatus('recent-site') === 'working');
   process.env.AGENT_STUDIO_DATA = dir;
 }
 

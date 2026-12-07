@@ -4,6 +4,10 @@ Versions follow `MAJOR.MINOR.PATCH`: a new minor version for new abilities, a pa
 release is tagged in git (`git tag -l`); the running version shows at the bottom of the sidebar.
 
 ## Unreleased
+- **Planted-bug & mutation test coverage:** added 8 offline test suites (`cfaccess-test.mjs`, `schedules-test.mjs`,
+  `gguf-test.mjs`, `sameplace-test.mjs`, `emailwatch-test.mjs`, `scope-test.mjs`, `recipelearn-test.mjs`,
+  `mutate-test.mjs`) verified with `scripts/eval/mutate.mjs`, and expanded planted-bug checks in
+  `bgjobs-test.mjs`, `lint-test.mjs`, `groceries-test.mjs`, `size-scan-test.mjs`, and `flights-test.mjs`.
 - **No made-up output for code that never ran** (found testing v0.29.0): asked to write `primes.py` and its tests and
   run them, with every run refused, an agent answered with "the expected output when run" (19 of the 20 primes) and
   "All tests passed!", and the run was graded clean. A refused action now tells the agent it saw no output, and an

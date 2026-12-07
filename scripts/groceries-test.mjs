@@ -105,5 +105,22 @@ check('"1/" before a price is just the price', formatItem({ merchant_name: 'Publ
   check('ads 11-06: each food with a deal keeps one, priced or not', rows.some((l) => /pasta/i.test(l)) && rows.some((l) => /butter/i.test(l)) && rows.some((l) => /ground turkey/i.test(l)) && rows.length === 25);
 }
 
+// Planted-bug edge: general search drops NOT_GROCERY chains (Best Buy), while an explicit item search keeps them.
+{
+  const { groceryDeals } = await import('../server/groceries.js');
+  const now = Date.UTC(2027, 4, 10, 12, 0, 0);
+  const adSource = async (_z, q) => {
+    if (q !== 'deals' && q !== 'milk') return [];
+    return [
+      { name: 'Gallon Milk', merchant_name: 'Best Buy', current_price: 2.99, valid_from: new Date(now - 864e5).toISOString(), valid_to: new Date(now + 3 * 864e5).toISOString() },
+      { name: 'Whole Milk', merchant_name: 'Publix', current_price: 3.49, valid_from: new Date(now - 864e5).toISOString(), valid_to: new Date(now + 3 * 864e5).toISOString() },
+    ];
+  };
+  const specific = await groceryDeals({ zip: '60614', query: 'milk' }, { adSource, now });
+  const general = await groceryDeals({ zip: '60614', query: 'deals' }, { adSource, now });
+  check('specific item query keeps NOT_GROCERY stores while general query drops them',
+    specific.includes('Best Buy: Gallon Milk') && !general.includes('Best Buy:') && general.includes('Publix: Whole Milk'));
+}
+
 console.log(failed ? `\n${failed} check(s) failed` : '\nall checks passed');
 process.exit(failed ? 1 : 0);

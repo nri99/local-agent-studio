@@ -47,6 +47,12 @@ const eslint = new ESLint({
 const planted = [
   ['server/_planted.js', 'export async function step(budget) {\n  const ctx = Math.min(8000, historyBudget);\n  const historyBudget = budget;\n  return ctx;\n}\n', 'no-use-before-define'],
   ['server/_planted.js', 'const handlers = { refresh() { return checkBilling(); } };\nif (handlers) { const checkBilling = () => 1; checkBilling(); }\nexport { handlers };\n', 'no-undef'],
+  ['server/_planted.js', 'export const dupes = { ok: 1, ok: 2 };\n', 'no-dupe-keys'],
+  ['server/_planted.js', 'const x = 1; x = 2;\nexport { x };\n', 'no-const-assign'],
+  ['server/_planted.js', 'export function unreachable() {\n  return 1;\n  return 2;\n}\n', 'no-unreachable'],
+  ['server/_planted.js', 'export function badNaN(v) { return v === NaN; }\n', 'use-isnan'],
+  ['server/_planted.js', 'export function badTypeof(v) { return typeof v === "strng"; }\n', 'valid-typeof'],
+  ['server/_planted.js', 'export function badNeg(a, b) { return !a in b; }\n', 'no-unsafe-negation'],
 ];
 let n = 0;
 for (const [filePath, code, rule] of planted) {

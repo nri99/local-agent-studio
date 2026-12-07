@@ -124,5 +124,33 @@ check('no results says the size/width rule', /lists the size and the width separ
   check('collection: pages 1-4 asked, 250 at a time, and no more after a short page', asked.length === 4 && asked.every((u, i) => u === `https://shoes.example.com/collections/hoka/products.json?limit=250&page=${i + 1}`), asked.join(' '));
 }
 
+// Planted-bug edges: variant v.title fallback when option1-3 are empty, and formatSizeScan turnedAway >= 5 threshold.
+{
+  const { sizeScan, formatSizeScan } = await import('../server/sizescan.js');
+  const titleOnly = {
+    title: 'Hoka Clifton 9 Men Wide',
+    handle: 'hoka-clifton-9-men-wide',
+    vendor: 'HOKA',
+    variants: [{ title: '10 / 2E Wide', available: true, price: '135.00' }],
+  };
+  const scan = await sizeScan({
+    query: 'hoka clifton',
+    gender: 'men',
+    sizes: ['10'],
+    width: 'wide',
+    max: 140,
+    stores: ['https://run.example.com/collections/shoes'],
+    json: async () => ({ products: [titleOnly] }),
+  });
+  check('variant falls back to v.title when option1-3 are absent',
+    scan.rows.length === 1 && scan.rows[0].variant === '10 / 2E Wide', JSON.stringify(scan.rows));
+
+  const queryMeta = { query: 'hoka clifton', gender: 'men', sizes: ['10'], width: 'wide' };
+  const at4 = formatSizeScan({ rows: [], scanned: 5, skipped: 0, turnedAway: 4 }, queryMeta);
+  const at5 = formatSizeScan({ rows: [], scanned: 5, skipped: 0, turnedAway: 5 }, queryMeta);
+  check('formatSizeScan warns on turnedAway >= 5 and stays normal at 4',
+    !/turned away/i.test(at4) && /turned away 5 requests/i.test(at5));
+}
+
 console.log(failed ? `\n${failed} check(s) failed` : '\nall checks passed');
 process.exit(failed ? 1 : 0);
