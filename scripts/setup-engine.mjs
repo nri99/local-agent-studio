@@ -46,6 +46,18 @@ export async function downloadArchive(url, dest, { fetchImpl = fetch, env = proc
   fs.writeFileSync(dest, Buffer.from(await res.arrayBuffer()));
 }
 
+// Unzipping on Windows (2026-12-07, found testing the one-line installer). Expand-Archive in powershell.exe failed
+// when setup ran from PowerShell 7: the child inherited PS7's PSModulePath, loaded PS7's Archive module ("Cannot find
+// an overload for ExtractToDirectory"), and setup still said "Installed" with engine/ empty. Windows 10+ ships bsdtar,
+// which reads zips; it's called by full path because Git's GNU tar on PATH can't. Without it, powershell.exe runs
+// with PSModulePath removed so it loads its own modules.
+export function zipExtractCommand(archive, dest, env = process.env, exists = fs.existsSync) {
+  const tar = path.join(env.SystemRoot || env.SYSTEMROOT || 'C:\\Windows', 'System32', 'tar.exe');
+  if (exists(tar)) return { file: tar, args: ['-xf', archive, '-C', dest], env };
+  const clean = Object.fromEntries(Object.entries(env).filter(([k]) => k.toLowerCase() !== 'psmodulepath'));
+  return { file: 'powershell.exe', args: ['-NoProfile', '-Command', `Expand-Archive -LiteralPath ${psQuote(archive)} -DestinationPath ${psQuote(dest)} -Force`], env: clean };
+}
+
 // A model to start with (2026-12-07). A new user had to find a GGUF and download it by hand before anything worked.
 // `node scripts/setup-engine.mjs --model 8b|small|none` picks one (the one-line installers pass it); in a terminal setup asks.
 export const STARTER_MODELS = {
@@ -114,7 +126,9 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
   fs.rmSync(DEST, { recursive: true, force: true });
   if (process.platform === 'win32') {
     fs.mkdirSync(DEST, { recursive: true });
-    execFileSync('powershell.exe', ['-NoProfile', '-Command', `Expand-Archive -LiteralPath ${psQuote(archive)} -DestinationPath ${psQuote(DEST)} -Force`], { stdio: 'inherit' });
+    const cmd = zipExtractCommand(archive, DEST);
+    execFileSync(cmd.file, cmd.args, { stdio: 'inherit', env: cmd.env });
+    if (!fs.existsSync(path.join(DEST, 'llama-server.exe'))) throw new Error(`llama-server.exe is missing after unpacking ${asset.name} into ${DEST}. Run npm run setup-engine again.`);
   } else {
     // The tarball keeps llama-server and its shared libraries in a subfolder: move that folder into place.
     const tmp = path.join(ROOT, 'engine', '.unpack');

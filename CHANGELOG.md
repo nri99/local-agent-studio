@@ -10,6 +10,7 @@ release is tagged in git (`git tag -l`); the running version shows at the bottom
   download a starter model (Qwen3 8B for an 8 GB graphics card, Qwen3 1.7B for the CPU), or takes
   `node scripts/setup-engine.mjs --model 8b|small|none`, so new users no longer hunt for a GGUF by hand. The repo is
   now github.com/nri99/ruvo (the old address redirects).
+- **Engine setup from PowerShell 7 left no engine** (found testing the installer): Windows PowerShell, started by`n  setup to unzip llama.cpp, loaded PowerShell 7's Archive module and failed, yet setup said "Installed" and Ruvo fell`n  back to Ollama or nothing. Setup now unzips with Windows' own `tar.exe` (or Windows PowerShell without PS7's module`n  path) and stops with an error if `llama-server.exe` is missing.
 - **Enterprise UI polish:** redesigned `public/style.css` and `<style>` blocks in `public/login.html` and
   `public/experts.html` (refined obsidian/porcelain dark & light palettes, hairline borders, frosted headers/menus,
   elevated cards, tabular metrics, and smooth focus/hover states) with all existing controls and responsive layouts preserved.

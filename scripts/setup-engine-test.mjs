@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { githubHeaders, psQuote, fetchLlamaAsset, downloadArchive, downloadModel, modelArg, STARTER_MODELS } from './setup-engine.mjs';
+import { githubHeaders, psQuote, fetchLlamaAsset, downloadArchive, downloadModel, modelArg, STARTER_MODELS, zipExtractCommand } from './setup-engine.mjs';
 
 let failed = 0;
 const check = (name, fn) => {
@@ -136,6 +136,17 @@ check('modelArg: --model 8b / --model=small / none, nothing when absent, error o
   assert.equal(modelArg(['--model', 'none']), 'none');
   assert.equal(modelArg(['--model', 'n']), 'none');
   assert.throws(() => modelArg(['--model', '70b']), /Unknown --model/);
+});
+check('zipExtractCommand: Windows tar.exe by full path when present; else powershell.exe without PS7\'s PSModulePath', () => {
+  const env = { SystemRoot: 'C:\\Windows', PSModulePath: 'C:\\program files\\powershell\\7\\Modules', PATH: 'x' };
+  const tarCmd = zipExtractCommand('C:\\r\\a.zip', 'C:\\r\\out', env, (p) => p === path.join('C:\\Windows', 'System32', 'tar.exe'));
+  assert.equal(tarCmd.file, path.join('C:\\Windows', 'System32', 'tar.exe'));
+  assert.deepEqual(tarCmd.args, ['-xf', 'C:\\r\\a.zip', '-C', 'C:\\r\\out']);
+  const ps = zipExtractCommand('C:\\r\\a.zip', 'C:\\r\\out', { ...env, psmodulepath: 'lower' }, () => false);
+  assert.equal(ps.file, 'powershell.exe');
+  assert.ok(!Object.keys(ps.env).some((k) => k.toLowerCase() === 'psmodulepath'), JSON.stringify(ps.env));
+  assert.equal(ps.env.PATH, 'x');
+  assert.match(ps.args.at(-1), /Expand-Archive -LiteralPath 'C:\\r\\a\.zip' -DestinationPath 'C:\\r\\out'/);
 });
 check('STARTER_MODELS: both are Qwen3 GGUFs from Hugging Face whose file name matches the URL', () => {
   for (const m of Object.values(STARTER_MODELS)) {
