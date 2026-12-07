@@ -7,6 +7,7 @@ let failed = 0;
 const check = (name, ok, info = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${info && !ok ? ` (${info})` : ''}`); if (!ok) failed++; };
 
 const { publicKey, privateKey } = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
+const { privateKey: wrongPrivateKey } = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
 const jwk = { ...publicKey.export({ format: 'jwk' }), kid: 'key-1', use: 'sig', alg: 'RS256' };
 const team = 'testteam.cloudflareaccess.com';
 const aud = 'aud-tag-123';
@@ -65,8 +66,16 @@ check('missing kid refuses',
   (await verifyAccessToken(signJwt(goodPayload(), { alg: 'RS256' }), cfg, getKeys)) === null);
 check('unknown kid after forced refresh refuses',
   (await verifyAccessToken(signJwt(goodPayload(), { alg: 'RS256', kid: 'missing' }), cfg, getKeys)) === null && /no Cloudflare key/.test(lastRefusal));
-check('tampered signature refuses',
-  (await verifyAccessToken(`${signJwt(goodPayload()).slice(0, -4)}AAAA`, cfg, getKeys)) === null && /signature/.test(lastRefusal));
+check('tampered signature refuses deterministically',
+  (await verifyAccessToken((() => {
+    const tok = signJwt(goodPayload());
+    const i = tok.lastIndexOf('.') + 1;
+    const flipped = tok[i] === 'A' ? 'B' : 'A';
+    return `${tok.slice(0, i)}${flipped}${tok.slice(i + 1)}`;
+  })(), cfg, getKeys)) === null && /signature/.test(lastRefusal));
+check('valid JWT signed by wrong RSA private key refuses with bad signature',
+  (await verifyAccessToken(signJwt(goodPayload(), { alg: 'RS256', kid: 'key-1' }, wrongPrivateKey), cfg, getKeys)) === null
+  && /bad signature/.test(lastRefusal));
 check('wrong issuer refuses',
   (await verifyAccessToken(signJwt(goodPayload({ iss: 'https://evil.cloudflareaccess.com' })), cfg, getKeys)) === null && /issuer/.test(lastRefusal));
 check('wrong audience refuses',
@@ -85,17 +94,31 @@ check('email not in allowlist refuses',
 // Built-in fetchKeys path (without custom getKeys): stub globalThis.fetch temporarily and restore.
 {
   const prevFetch = globalThis.fetch;
-  let fetchCalls = 0;
+  const fetchedUrls = [];
+  let errMode = false;
   try {
     globalThis.fetch = async (url) => {
-      fetchCalls++;
-      check('fetchKeys requests team certs endpoint', String(url) === `https://${team}/cdn-cgi/access/certs`);
+      fetchedUrls.push(String(url));
+      if (errMode) return { ok: false, status: 500, json: async () => ({ keys: [] }) };
       return { ok: true, json: async () => ({ keys: [jwk] }) };
     };
     const email1 = await verifyAccessToken(signJwt(goodPayload()), cfg);
     const email2 = await verifyAccessToken(signJwt(goodPayload()), cfg);
-    check('default fetchKeys verifies token and caches certs across calls',
-      email1 === 'alex@example.com' && email2 === 'alex@example.com' && fetchCalls === 1);
+    check('default fetchKeys requests team certs, verifies token, and caches certs across calls',
+      email1 === 'alex@example.com'
+      && email2 === 'alex@example.com'
+      && fetchedUrls.length === 1
+      && fetchedUrls[0] === `https://${team}/cdn-cgi/access/certs`,
+      JSON.stringify(fetchedUrls));
+
+    const errTeam = 'errteam.cloudflareaccess.com';
+    const errCfg = { teamDomain: errTeam, aud, emails: ['alex@example.com'] };
+    errMode = true;
+    const on500 = await verifyAccessToken(signJwt(goodPayload({ iss: `https://${errTeam}` })), errCfg);
+    errMode = false;
+    const afterRecover = await verifyAccessToken(signJwt(goodPayload({ iss: `https://${errTeam}` })), errCfg);
+    check('default fetchKeys refuses HTTP 500 without caching failure and succeeds on next 200',
+      on500 === null && afterRecover === 'alex@example.com' && fetchedUrls.length === 4);
   } finally {
     globalThis.fetch = prevFetch;
   }

@@ -8,16 +8,17 @@ const throws = (fn) => { try { fn(); return false; } catch { return true; } };
 
 // Fixed Friday Jan 15, 2027 10:00:00 local time.
 const now = new Date(2027, 0, 15, 10, 0, 0);
+const localYmdHm = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 
-// Relative durations
-check('in 30 minutes computes +30m',
-  Math.round((Date.parse(parseWhen('in 30 minutes', now).at) - now.getTime()) / 60000) === 30);
-check('in 2 hours computes +120m',
-  Math.round((Date.parse(parseWhen('in 2 hours', now).at) - now.getTime()) / 60000) === 120);
-check('in 3 days computes +3d',
-  Math.round((Date.parse(parseWhen('in 3 days', now).at) - now.getTime()) / 86400000) === 3);
-check('in 1 week computes +7d',
-  Math.round((Date.parse(parseWhen('in 1 week', now).at) - now.getTime()) / 86400000) === 7);
+// Relative durations (2027 calendar: Jan 15 = Fri, Jan 18 = Mon, Jan 22 = Fri)
+check('in 30 minutes computes 2027-01-15 10:30',
+  localYmdHm(new Date(parseWhen('in 30 minutes', now).at)) === '2027-01-15 10:30');
+check('in 2 hours computes 2027-01-15 12:00',
+  localYmdHm(new Date(parseWhen('in 2 hours', now).at)) === '2027-01-15 12:00');
+check('in 3 days computes 2027-01-18 10:00',
+  localYmdHm(new Date(parseWhen('in 3 days', now).at)) === '2027-01-18 10:00');
+check('in 1 week computes 2027-01-22 10:00',
+  localYmdHm(new Date(parseWhen('in 1 week', now).at)) === '2027-01-22 10:00');
 
 // Intervals
 check('every 15 minutes allowed (minimum boundary)',
@@ -36,10 +37,12 @@ check('daily at midnight', parseWhen('daily at midnight', now).time === '00:00')
 check('daily at 12am -> 00:00', parseWhen('daily at 12am', now).time === '00:00');
 check('daily at 12pm -> 12:00', parseWhen('daily at 12pm', now).time === '12:00');
 check('daily at 5pm -> 17:00', parseWhen('daily at 5pm', now).time === '17:00');
-check('daily at 23:59 succeeds while 24:00 is ignored/rejected',
-  parseWhen('daily at 23:59', now).time === '23:59' && parseWhen('daily at 24:00', now).time === '08:00');
-check('bare 5pm without "at" parses tomorrow 5pm',
-  new Date(parseWhen('tomorrow 5pm', now).at).getHours() === 17);
+check('daily at 23:59 succeeds while invalid hours/minutes are rejected',
+  parseWhen('daily at 23:59', now).time === '23:59'
+  && throws(() => parseWhen('at 24:00', now))
+  && throws(() => parseWhen('at 12:60', now)));
+check('bare 5pm without "at" parses 2027-01-16 17:00',
+  localYmdHm(new Date(parseWhen('tomorrow 5pm', now).at)) === '2027-01-16 17:00');
 check('every evening defaults 18:00', parseWhen('every evening', now).time === '18:00');
 check('every afternoon defaults 13:00', parseWhen('every afternoon', now).time === '13:00');
 check('every night defaults 21:00', parseWhen('every night', now).time === '21:00');
@@ -53,7 +56,8 @@ check('every night defaults 21:00', parseWhen('every night', now).time === '21:0
   const mf = parseWhen('every Monday and Friday at 5pm', now);
   check('every Monday and Friday parses [1,5] at 17:00', mf.type === 'weekly' && mf.days.join(',') === '1,5' && mf.time === '17:00');
   const oneFri = parseWhen('this Friday at 5pm', now);
-  check('"this Friday" is one-time, not weekly', oneFri.type === 'once');
+  check('"this Friday" is one-time on 2027-01-22 17:00, not weekly',
+    oneFri.type === 'once' && localYmdHm(new Date(oneFri.at)) === '2027-01-22 17:00');
 }
 
 // Monthly & yearly
@@ -92,8 +96,8 @@ check('every year without a date throws', throws(() => parseWhen('yearly at 9am'
     nextRun({ type: 'daily', time: '09:00' }, after).getDate() === 16
     && nextRun({ type: 'daily', time: '10:00' }, after).getDate() === 16
     && nextRun({ type: 'daily', time: '10:01' }, after).getDate() === 15);
-  check('nextRun weekly skips non-matching weekdays (Fri -> Mon)',
-    nextRun({ type: 'weekly', days: [1], time: '09:00' }, after).getDate() === 18);
+  check('nextRun weekly skips non-matching weekdays (Fri -> 2027-01-18 09:00 Mon)',
+    localYmdHm(nextRun({ type: 'weekly', days: [1], time: '09:00' }, after)) === '2027-01-18 09:00');
   check('nextRun monthly clamps 31st to Feb 28 in 2027 and Apr 30',
     (() => {
       const feb = nextRun({ type: 'monthly', dom: 31, time: '09:00' }, new Date(2027, 1, 1, 8, 0, 0));

@@ -98,8 +98,9 @@ function fakeShell() {
   check('pre-overflow read advances offset', readJob(j.id, 200000).includes('AAAA'));
   launched[0].opts.onOutput('B'.repeat(100000));
   const after = readJob(j.id, 200000);
-  check('MAX_KEEP sliding trim preserves unread new output without replaying trimmed chunk',
-    after.includes('B'.repeat(100)) && !after.includes('A'));
+  const body = after.slice(after.indexOf('\n') + 1);
+  check('MAX_KEEP sliding trim preserves exact 100000B unread output without replaying trimmed chunk',
+    body === 'B'.repeat(100000), `len=${body.length}`);
   launched[0].fail(new Error('spawn failed'));
   await Promise.resolve();
   check('rejected runShell appends error and finishes job', readJob(j.id).includes('spawn failed'));
@@ -124,8 +125,9 @@ function fakeShell() {
   launched[5].finish({ code: 0, killedFor: null });
   for (let i = 1; i < 5; i++) launched[i].finish({ code: 0, killedFor: null });
   await Promise.resolve();
-  check('finishing a job frees a slot for another job', !!extra.id);
-  for (const x of [...active, extra]) readJob(x.id);
+  check('finishing a job frees a slot for a distinct running job that finishes cleanly',
+    /^bg\d+$/.test(extra.id) && !active.some((a) => a.id === extra.id) && readJob(extra.id).includes('finished, exit code 0'));
+  for (const x of active) readJob(x.id);
 }
 
 {

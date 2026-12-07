@@ -35,12 +35,31 @@ const check = (name, ok, info = '') => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${
     'const j = arr.every(fn);',
     'const k = true;',
     'const l = false;',
-  ].join('\n');
-  const all = candidates(lines, 20);
-  check('candidates detects all 12 mutation patterns', all.length === 12, `got ${all.length}`);
-  const capped = candidates(lines, 4);
-  check('candidates caps output at per limit and spreads selections across file',
-    capped.length === 4 && capped[0].line > 0 && capped[3].line > capped[1].line, JSON.stringify(capped));
+  ];
+  const expectedMutated = [
+    'const a = x !== y;',
+    'const b = x === y;',
+    'const c = x > 1;',
+    'const d = x < 1;',
+    'const e = x >= 1;',
+    'const f = x <= 1;',
+    'const g = x || y;',
+    'const h = x && y;',
+    'const i = arr.every(fn);',
+    'const j = arr.some(fn);',
+    'const k = false;',
+    'const l = true;',
+  ];
+  const src = lines.join('\n');
+  const all = candidates(src, 20);
+  const actualMutated = all.map((c) => lines[c.line].replace(c.re, c.to));
+  check('candidates detects all 12 operators and applies exact expected replacements',
+    all.length === 12 && actualMutated.every((m, idx) => m === expectedMutated[idx]),
+    JSON.stringify(actualMutated));
+  const capped = candidates(src, 4);
+  // Independent spread formula: floor((k + 0.5) * 12 / 4) for k=0..3 -> [1, 4, 7, 10]
+  check('candidates caps output at per limit with exact spread indices [1,4,7,10]',
+    capped.map((c) => c.line).join(',') === '1,4,7,10', JSON.stringify(capped));
 }
 
 console.log(failed ? `\n${failed} check(s) failed` : '\nall checks passed');
